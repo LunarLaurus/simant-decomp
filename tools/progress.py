@@ -322,10 +322,19 @@ def _parts(code: CodeMap, done: Dict[int, int], failed: set) -> Dict[str, Part]:
 
 def main_line(entries: List[Entry], ghidra: List[int], library_start: int = LIBRARY_START,
               code: Optional[CodeMap] = None) -> Tuple[List[Entry], Summary]:
-    """The entries and the counts of the main line. Without the tables every file counts."""
-    if code:
-        entries = [e for e in entries if e.path.match(GATED)]
-    return entries, summarise(entries, ghidra, library_start)
+    """The entries and the counts of the main line. Without the tables every file counts. With them, a function the
+    tables name as run-time library or import thunk is left out, with its bytes, wherever the linker put it: Microsoft's
+    linker places a static library's objects among the program's own, so 'below the run-time library' alone counts
+    them."""
+    if not code:
+        return entries, summarise(entries, ghidra, library_start)
+    entries = [e for e in entries if e.path.match(GATED)]
+    library = {f.va: f.size for f in code.functions if f.part in ("runtime", "imports") and f.va < library_start}
+    summary = summarise(entries, [a for a in ghidra if a not in library], library_start)
+    span = library_start - min(a for a in ghidra if a < library_start) if any(a < library_start for a in ghidra) else 0
+    program_bytes = span - sum(library.values())  # the span from the first start of all, then the library taken out
+    return entries, summary._replace(program_bytes=program_bytes, percent=100.0 * summary.matched_bytes / program_bytes
+                                     if program_bytes else 0.0)
 
 
 def own_code(entries: List[Entry], ghidra: List[int], library_start: int, code: CodeMap) -> Tuple[List[Entry], Summary, List[str]]:
