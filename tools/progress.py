@@ -126,7 +126,7 @@ PARTS = {
 MADE = "of the program's own code: inline functions and those that the compiler writes"
 MAIN = "All code below the run-time library (main line)"
 # Who found a figure. Write "reproduced" here when the maintainer has repeated it.
-BASIS = {"main": "reproduced", "program": "contributor-claimed", "made": "contributor-claimed", "mfc": "contributor-claimed",
+BASIS = {"main": "contributor-claimed", "program": "contributor-claimed", "made": "contributor-claimed", "mfc": "contributor-claimed",
          "runtime": "contributor-claimed", "imports": "contributor-claimed"}
 
 
