@@ -24,7 +24,8 @@ here.
 | `.reddington/functions.toml` | the list the gate judges |
 | `ghidra_functions.txt` | every function start Ghidra finds in `SIMANT.EXE`; progress is counted against it |
 | `ghidra_functions_simantw.txt` | the same for `SIMANTW.EXE`, as `segment:offset` the way Ghidra numbers them |
-| `tables/functions.csv` | every function: extent, kind, callers and callees (`tools/build_map.py`, from the exe) |
+| `tables/functions.csv` | every function: extent, kind, callers and callees (`reddington-x86gate map`) |
+| `tables/candidates.csv` | code that only pointers or gaps suggest is a function; not counted |
 | `docs/TOOLCHAIN.md` | the compiler, and how it was identified |
 | `orig/` | put `SIMANT.EXE` and `SIMANTW.EXE` here; they are never committed |
 | `site/`, `tools/progress.py` | the progress page |

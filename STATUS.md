@@ -13,9 +13,12 @@ Matched functions: 431, 7,953 bytes of at most 36,864 (21.57 percent).
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
-| Import thunks | 12 | 72 | 0, 0 bytes | not recorded | contributor-claimed |
+| Import thunks | 13 | 78 | 0, 0 bytes | not recorded | contributor-claimed |
 
-The parts come from `tables/functions.csv` (`tools/build_map.py`). The run-time library is not separated yet.
+The parts come from `tables/functions.csv`, written by `reddington-x86gate map`. `tables/candidates.csv`
+holds 314 more that only pointers or gaps suggest, most of them small blocks that look like exception
+filters and handlers of the functions around them; they are not counted. The run-time library is not
+separated yet.
 
 Each one printed `SAME` from the Reddington x86 gate with Visual C++ 5.0 SP3 and `/O1`, with every call and
 global resolved against the original and no byte masked. Count a function only on that line.
