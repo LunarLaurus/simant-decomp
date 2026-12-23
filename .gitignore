@@ -11,3 +11,5 @@ __pycache__/
 *.rep/
 *.gzf
 *.jsonl
+# Private patterns for tools/public_check.py, one regular expression per line; never committed.
+/.public-check-local
