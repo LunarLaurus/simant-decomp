@@ -25,8 +25,10 @@ global resolved against the original and no byte masked. Count a function only o
 
 - The functions come from earlier matching work on SimAnt, imported and judged again here. That work steered
   call displacements with stub callees and zero padding arrays, and wrote some addresses as numbers. The
-  import took all of that out: each call and global is now named after its address (`fn_00405a45`,
-  `g_0040c41c`), and the gate checked every reference against the original.
+  import did not take all of that out, as was first written here. Counted on 2026-12-23: 305 sources still
+  define an empty `entry()`, 312 objects hold stub bodies beside the function, 153 sources hold padding arrays
+  and 152 write addresses as numbers (`((C*)4250300)`). Number literals compile to the same bytes, so the gate
+  compared them as bytes, not as resolved references. Removing all of it is the next job (see below).
 - An import thunk the earlier work had written as C (0x004011b6, `jmp` to `MSVCRT.dll!_initterm`) was
   removed: the linker writes it, so it is not the program's code.
 - 622 functions is Ghidra's count (`ghidra_functions.txt`, Ghidra 12.1.2). The C run-time library and the
@@ -35,9 +37,12 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## Next
 
-1. Separate the C run-time library and the import thunks from the program's own code.
-2. The one candidate of the earlier work that did not pass, and the 189 functions that nobody has written.
-3. More of `SIMANTW.EXE`, smallest functions first (see below).
+1. Take the rest of the earlier work's layout shaping out of the 431 sources (empty `entry()`, stub bodies,
+   padding arrays, addresses as numbers), one function per file, and generate the list with the scaffold's
+   `tools/function_list.py`. Each file is judged by the gate again.
+2. Separate the C run-time library and the import thunks from the program's own code.
+3. The one candidate of the earlier work that did not pass, and the 189 functions that nobody has written.
+4. More of `SIMANTW.EXE`, smallest functions first (see below).
 
 ## SIMANTW.EXE (16-bit)
 
