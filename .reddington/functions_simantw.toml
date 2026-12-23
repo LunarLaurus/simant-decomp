@@ -178,6 +178,14 @@ size = 11
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "DialogWait"
+symbol = "_DialogWait"
+source = "src/simantw/DialogWait.c"
+address = "1:9be0"
+size = 30
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "DialogDone"
 symbol = "_DialogDone"
 source = "src/simantw/DialogDone.c"

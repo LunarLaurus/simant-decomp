@@ -41,9 +41,9 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 124, 1,955 bytes of at most 334,099 in its seven code segments (0.59 percent; the C run-time
-library, segment 4, `_TEXT` in `SIMANTW.SYM`, is not separated yet). 40 of the 124 are empty functions.
-`KillSpider` needs the Reddington gate fix that compares each data item alone (Reddington PR 59). Each is `SAME`
+Matched functions: 125, 1,985 bytes of at most 334,099 in its seven code segments (0.59 percent; the C run-time
+library, segment 4, `_TEXT` in `SIMANTW.SYM`, is not separated yet). 40 of the 125 are empty functions.
+`KillSpider` needs the Reddington gate fix that compares each data item alone (Reddington PR 59, merged). Each is `SAME`
 in the Reddington gate's 16-bit mode with `--compiler msc-7.0` (Microsoft C/C++ 7.0 run as C7-R,
 `/AM /G2 /Ox /Gs`), every global and call resolved through `SIMANTW.SYM`, nothing masked. `SIMANTW.SYM`
 names 1,313 functions; Ghidra finds 1,366.
@@ -52,3 +52,7 @@ names 1,313 functions; Ghidra finds 1,366.
   ordinals, from a Windows 3.1 SDK import library (`LIBW.LIB`), which this repository does not have.
 - `UnpackSetBuf` (7:a79a) and `invert` (7:f846) look hand-written in assembly (`les`/`mov es` stores, `pop bp`
   without `leave`, `stosb` and `loop`), which C 7.0 does not produce at these switches.
+- Open, first difference: `DialogAbortAll` (1:9ce6) fills `depth+1` words with `rep stosw`; `memset` gives
+  `rep stosb` and loops give no string instruction. `SGRand` (5:14a4) keeps the second draw in `di`, where
+  `SGIRand`'s form keeps it in `ax`. `IsSamePlane`, `IsNotBarrier` and `IsLessThanHole` differ in whether the
+  argument is held in a register. `PlacePillTile` and `PillGetLife` swap `si` and `di`.
