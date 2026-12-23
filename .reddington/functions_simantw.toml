@@ -1,0 +1,170 @@
+# SIMANTW.EXE functions whose header says MATCH: segment:offset, size and switches only, no bytes.
+# Checked by reddington-x86gate with --compiler msc-7.0 and --symbols orig/SIMANTW.SYM.
+
+[[function]]
+name = "DoShiftHelp"
+symbol = "_DoShiftHelp"
+source = "src/simantw/DoShiftHelp.c"
+address = "1:96ac"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "BootUpGame"
+symbol = "_BootUpGame"
+source = "src/simantw/BootUpGame.c"
+address = "1:96b2"
+size = 3
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "TileIsVisible"
+symbol = "_TileIsVisible"
+source = "src/simantw/TileIsVisible.c"
+address = "1:96ca"
+size = 74
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ABS"
+symbol = "_ABS"
+source = "src/simantw/ABS.c"
+address = "1:9714"
+size = 20
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DialogDone"
+symbol = "_DialogDone"
+source = "src/simantw/DialogDone.c"
+address = "1:9cd4"
+size = 18
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetEditMode"
+symbol = "_SetEditMode"
+source = "src/simantw/SetEditMode.c"
+address = "1:9e72"
+size = 16
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GSetAttrib"
+symbol = "_GSetAttrib"
+source = "src/simantw/GSetAttrib.c"
+address = "2:19b4"
+size = 50
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GPicSize"
+symbol = "_GPicSize"
+source = "src/simantw/GPicSize.c"
+address = "2:3db2"
+size = 36
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GImgSize"
+symbol = "_GImgSize"
+source = "src/simantw/GImgSize.c"
+address = "2:3dd6"
+size = 35
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MyGetCapture"
+symbol = "_MyGetCapture"
+source = "src/simantw/MyGetCapture.c"
+address = "2:45f0"
+size = 9
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_Debugging"
+symbol = "_mem_Debugging"
+source = "src/simantw/mem_Debugging.c"
+address = "2:5486"
+size = 11
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_Age"
+symbol = "_mem_Age"
+source = "src/simantw/mem_Age.c"
+address = "2:5624"
+size = 8
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RallocSetType"
+symbol = "_RallocSetType"
+source = "src/simantw/RallocSetType.c"
+address = "2:5994"
+size = 15
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RallocType"
+symbol = "_RallocType"
+source = "src/simantw/RallocType.c"
+address = "2:59a4"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RallocSize"
+symbol = "_RallocSize"
+source = "src/simantw/RallocSize.c"
+address = "2:59b0"
+size = 16
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RallocMemorySoft"
+symbol = "_RallocMemorySoft"
+source = "src/simantw/RallocMemorySoft.c"
+address = "2:59c8"
+size = 4
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RallocFreed"
+symbol = "_RallocFreed"
+source = "src/simantw/RallocFreed.c"
+address = "2:59cc"
+size = 24
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetDebugFlag"
+symbol = "_SetDebugFlag"
+source = "src/simantw/SetDebugFlag.c"
+address = "2:63b4"
+size = 7
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mySoundIsDone"
+symbol = "_mySoundIsDone"
+source = "src/simantw/mySoundIsDone.c"
+address = "2:a188"
+size = 4
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ed_MoveTo"
+symbol = "_ed_MoveTo"
+source = "src/simantw/ed_MoveTo.c"
+address = "3:22e4"
+size = 22
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetExpTool"
+symbol = "_SetExpTool"
+source = "src/simantw/SetExpTool.c"
+address = "3:6e0c"
+size = 16
+flags = "/AM /G2 /Ox /Gs"

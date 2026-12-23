@@ -37,6 +37,11 @@ global resolved against the original and no byte masked. Count a function only o
 
 1. Separate the C run-time library and the import thunks from the program's own code.
 2. The one candidate of the earlier work that did not pass, and the 189 functions that nobody has written.
-3. The 16-bit program `SIMANTW.EXE`, which holds the game logic, once a 16-bit gate exists. Ghidra finds
-   1,366 functions in it (`ghidra_functions_simantw.txt`). Evidence so far points to Microsoft C 7.0
-   (`/AM /G2 /Ox /Gs` reproduces five small functions), not yet proven.
+3. More of `SIMANTW.EXE`, smallest functions first (see below).
+
+## SIMANTW.EXE (16-bit)
+
+Matched functions: 21, 401 bytes of at most 334,099 in its seven code segments (0.12 percent; the C run-time
+library is not separated yet). Each is `SAME` in the Reddington gate's 16-bit mode with `--compiler msc-7.0`
+(Microsoft C/C++ 7.0 run as C7-R, `/AM /G2 /Ox /Gs`), every global and call resolved through `SIMANTW.SYM`,
+nothing masked. `SIMANTW.SYM` names 1,313 functions; Ghidra finds 1,366.

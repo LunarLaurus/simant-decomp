@@ -41,6 +41,24 @@ Needed: address, size, compiler switches.
 Above each function write its address and state, for example `// 0x004031ab MATCH flags=/O1 size=57`.
 One function per file, `src/sa_<address>.cpp`. Identify functions by address and not by their bytes.
 
+## Matching one function of SIMANTW.EXE (16-bit)
+
+The compiler is Microsoft C/C++ 7.0, run as C7-R (the recompiled `msc7.exe` with its `toolset` beside it), with
+`/AM /G2 /Ox /Gs`. Functions are named by `segment:offset` from `orig/SIMANTW.SYM`, which also names the globals.
+
+1. Write plain C of 1992 in `src/simantw/<Name>.c`, the function's own name from the SYM file. A global the SYM
+   file names is `extern` with that name; one it does not name is a `static` of the module (`static int __far x;`
+   when the code reaches it through a selector).
+2. Compare:
+   ```sh
+   reddington-x86gate --target orig/SIMANTW.EXE --function <Name> --functions .reddington/functions_simantw.toml \
+       --compiler msc-7.0 --compiler-dir <C7-R folder> --symbols orig/SIMANTW.SYM --flags-from-header --max-masked 0
+   ```
+3. Only `SAME` counts. The gate resolves every global and call against the program, so a wrong name is
+   `DIFFERENT`, with the reason.
+
+The header is `// <segment>:<offset> MATCH flags=/AM /G2 /Ox /Gs size=<n>`.
+
 ## Reporting
 
 - Quote the tool's own line. Never report a match from memory.

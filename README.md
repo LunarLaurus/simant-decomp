@@ -12,9 +12,9 @@ Every one is plain C++: no inline assembly, no bytes written as data, no fixed a
 the layout. A function or global that is not written yet is named after its address (`fn_00405a45`,
 `g_0040c41c`), and the gate checks each such reference against the original.
 
-The game logic itself lives in the 16-bit program `SIMANTW.EXE`, the second target of this repository. Its
-matching starts once the Reddington gate handles 16-bit programs; Ghidra's list of its functions is already
-here.
+The game logic itself lives in the 16-bit program `SIMANTW.EXE`, the second target of this repository, built
+with Microsoft C/C++ 7.0. Its functions are in `src/simantw/`, matched with the Reddington gate's 16-bit mode
+and C7-R, a native recompilation of that compiler.
 
 ## Layout
 
@@ -27,7 +27,9 @@ here.
 | `tables/functions.csv` | every function: extent, kind, callers and callees (`reddington-x86gate map`) |
 | `tables/candidates.csv` | code that only pointers or gaps suggest is a function; not counted |
 | `docs/TOOLCHAIN.md` | the compiler, and how it was identified |
-| `orig/` | put `SIMANT.EXE` and `SIMANTW.EXE` here; they are never committed |
+| `src/simantw/` | the matched C of `SIMANTW.EXE`, one function per file, named as `SIMANTW.SYM` names it |
+| `.reddington/functions_simantw.toml` | segment:offset, size and switches of each matched `SIMANTW.EXE` function |
+| `orig/` | put `SIMANT.EXE`, `SIMANTW.EXE` and `SIMANTW.SYM` here; they are never committed |
 | `site/`, `tools/progress.py` | the progress page |
 
 ## Checking a function
