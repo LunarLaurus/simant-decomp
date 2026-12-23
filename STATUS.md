@@ -50,7 +50,11 @@ global resolved against the original and no byte masked. Count a function only o
    `SetWindowPos` through the import table (the gate resolves `__imp_` names since Reddington PR 63); the gate gives
    `496 SAME ... 1005 resolved references, 0 masked`. Three more are OPEN with their first difference.
 2. More of `SIMANTW.EXE`, smallest functions first (see below).
-3. Confirm the C run-time library's range in `SIMANTW.EXE` by matching the library's objects against segment 4.
+3. Confirm the C run-time library's range in `SIMANTW.EXE` byte by byte, by matching the objects of C 7.0's `MLIBCW.LIB`
+   and its companions against segment 4. By name it holds: 173 of the 182 `SIMANTW.SYM` names below `4:442c` are
+   publics of the retail libraries (`MLIBCW`, `MLIBFPW`, `MLIBFAW`, `LIBW`, `OLDNAMES`, `LIBH`; the other 9 are the
+   profiler hooks at `4:0010` to `4:0054` and `_matherr`), and none of the 72 names after it is a public of any of
+   the 74 libraries.
 
 ## SIMANTW.EXE (16-bit)
 

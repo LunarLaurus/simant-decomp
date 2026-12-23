@@ -75,4 +75,4 @@ bytes = 63580
 start = '4:0000'
 end = '4:442c'
 name = 'Microsoft C/C++ 7.0 run-time library'
-basis = "SIMANTW.SYM names the C library's functions from 4:0000 to 4:442c in segment 4 (_TEXT); the game's own code follows to the end of the segment"
+basis = "SIMANTW.SYM names the C library's functions from 4:0000 to 4:442c in segment 4 (_TEXT); the game's own code follows to the end of the segment. 173 of the 182 names there are publics of the C 7.0 retail libraries (MLIBCW, MLIBFPW, MLIBFAW, LIBW, OLDNAMES, LIBH; the other 9 are the profiler hooks and _matherr), and none of the 72 names after it is a public of any of them"
