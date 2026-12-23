@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SimAnt decompilation progress</title>
-  <meta name="description" content="Progress of a matching decompilation of SimAnt (Maxis, Win95 build).">
+  <meta name="description" content="Progress of a matching decompilation of SimAnt (Maxis, Windows 3.1 build (SIMANTW.EXE), shipped with a Win95 launcher by Macromedia (SIMANT.EXE)).">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <h1>SimAnt decompilation</h1>
-  <p class="sub">Maxis, Win95 build. A work in progress: C++ that Visual C++ 5.0 SP3 compiles to the original bytes.</p>
+  <p class="sub">Maxis, Windows 3.1 build (SIMANTW.EXE), shipped with a Win95 launcher by Macromedia (SIMANT.EXE). A work in progress: C++ that Microsoft C/C++ 7.0 (retail, 1992), run as C7-R, the native recompilation (msc7.exe) compiles to the original bytes.</p>
   <p><a id="repo" href="https://github.com/LunarLaurus/simant-decomp">Source and how to help</a></p>
 </header>
 
@@ -19,6 +19,15 @@
   <p id="error" class="error" hidden></p>
 
   <section id="summary" aria-label="Overall progress"></section>
+
+  <section id="programs-section" hidden>
+    <h2>The game's programs</h2>
+    <p id="programs-note" class="note"></p>
+    <table id="programs">
+      <thead><tr><th scope="col">Program</th><th scope="col">Whose</th><th scope="col">Maker</th><th scope="col" class="num">Code bytes</th><th scope="col">Matched</th><th scope="col">Own code</th><th scope="col">Built in</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
 
   <section id="parts-section" hidden>
     <h2>What the program consists of</h2>
@@ -33,8 +42,8 @@
   <section>
     <h2>Where to help</h2>
     <ol class="steps">
-      <li><a href="https://github.com/LunarLaurus/simant-decomp#checking-a-function">Set up</a>: your own copy of the game, Visual
-        C++ 5.0 SP3 and Python.</li>
+      <li><a href="https://github.com/LunarLaurus/simant-decomp#checking-a-function">Set up</a>: your own copy of the game,
+        Microsoft C/C++ 7.0 (retail, 1992), run as C7-R, the native recompilation (msc7.exe) and Python.</li>
       <li>Read the <a href="https://github.com/LunarLaurus/simant-decomp/blob/main/AGENTS.md">working rules</a>, which show
         how one function is matched, and the <a href="https://github.com/LunarLaurus/simant-decomp/blob/main/STATUS.md">status</a>.</li>
       <li>Take one function, match it, and <a href="https://github.com/LunarLaurus/simant-decomp/pulls">open a pull

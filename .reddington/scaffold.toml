@@ -1,0 +1,15 @@
+# The values reddington-x86gate scaffold filled into the template. "reddington-x86gate scaffold --refresh" writes the
+# template's own files (site/, tools/progress.py and the others) again from them; to change one of those files for this
+# project, change a value here and refresh. Every other file belongs to the project.
+
+id = 'simant-decomp'
+title = 'SimAnt'
+publisher = 'Maxis'
+build = 'Windows 3.1 build (SIMANTW.EXE), shipped with a Win95 launcher by Macromedia (SIMANT.EXE)'
+rights = 'Maxis or Electronic Arts'
+owner = 'LunarLaurus'
+prefix = 'sa'
+flags = '/O1'
+compiler = 'msc-7.0'
+exe = 'SIMANT.EXE'
+code_end = '0x40A000'

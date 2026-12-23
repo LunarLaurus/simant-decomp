@@ -56,7 +56,7 @@ def collect(src_dir: Path) -> List[Item]:
     entries = progress.scan(src_dir)
     paths = [entry.path for entry in entries]
     alone = {e.header.va for e in progress.drop_superseded(entries)[1]}  # in a file of its own and in a larger file:
-    entries = [e for e in entries if not (e.header and e.header.va in alone and not e.path.name.startswith("@@PREFIX@@_"))]  # list the first
+    entries = [e for e in entries if not (e.header and e.header.va in alone and not e.path.name.startswith("sa_"))]  # list the first
     for entry in entries:
         header = entry.header
         if header is None or header.state != "MATCH":
