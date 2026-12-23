@@ -12,8 +12,9 @@ Every one is plain C++: no inline assembly, no bytes written as data, no fixed a
 the layout. A function or global that is not written yet is named after its address (`fn_00405a45`,
 `g_0040c41c`), and the gate checks each such reference against the original.
 
-The game logic itself lives in the 16-bit program `SIMANTW.EXE`, which is a separate target and not covered
-here yet.
+The game logic itself lives in the 16-bit program `SIMANTW.EXE`, the second target of this repository. Its
+matching starts once the Reddington gate handles 16-bit programs; Ghidra's list of its functions is already
+here.
 
 ## Layout
 
@@ -22,9 +23,9 @@ here yet.
 | `src/sa_<address>.cpp` | one function each; its first line gives address, `MATCH`, switches and size |
 | `.reddington/functions.toml` | the list the gate judges |
 | `ghidra_functions.txt` | every function start Ghidra finds in `SIMANT.EXE`; progress is counted against it |
-| `tables/ghidra_functions.jsonl` | Ghidra's record of each function: extent, size, callers, callees; no bytes |
+| `ghidra_functions_simantw.txt` | the same for `SIMANTW.EXE`, as `segment:offset` the way Ghidra numbers them |
 | `docs/TOOLCHAIN.md` | the compiler, and how it was identified |
-| `orig/` | put `SIMANT.EXE` here; it is never committed |
+| `orig/` | put `SIMANT.EXE` and `SIMANTW.EXE` here; they are never committed |
 | `site/`, `tools/progress.py` | the progress page |
 
 ## Checking a function
