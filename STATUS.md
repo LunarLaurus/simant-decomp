@@ -54,7 +54,11 @@ global resolved against the original and no byte masked. Count a function only o
    and its companions against segment 4. By name it holds: 173 of the 182 `SIMANTW.SYM` names below `4:442c` are
    publics of the retail libraries (`MLIBCW`, `MLIBFPW`, `MLIBFAW`, `LIBW`, `OLDNAMES`, `LIBH`; the other 9 are the
    profiler hooks at `4:0010` to `4:0054` and `_matherr`), and none of the 72 names after it is a public of any of
-   the 74 libraries.
+   the 74 libraries. By bytes (`reddington-x86gate libmap`, Reddington 0.25): 31 modules of the retail `MLIBCW.LIB` set
+   sit exactly in segment 4 (4,938 bytes, all below `4:442c`), but most do not, because the program holds a different
+   build of the library: the retail functions open with the real-mode Windows prologue (`mov ax,ds; nop; inc bp;
+   push bp; mov bp,sp; push ds`) where the program's copies are shorter, and their argument offsets differ. VC++ 1.0's
+   medium-model Windows libraries place fewer (at most 1,814 bytes). Which build it is, is open.
 
 ## SIMANTW.EXE (16-bit)
 
