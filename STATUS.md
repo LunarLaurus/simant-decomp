@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 491, 8,861 bytes of at most 36,864 (24.04 percent).
+Matched functions: 495, 8,940 bytes of at most 36,864 (24.25 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 622 | 36,864 | 491, 8,861 bytes (24.04 percent) | not recorded | reproduced |
-| The program's own code | 605 | 28,841 | 491, 8,861 bytes (30.72 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 622 | 36,864 | 495, 8,940 bytes (24.25 percent) | not recorded | reproduced |
+| The program's own code | 605 | 28,841 | 495, 8,940 bytes (31.00 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 5 | 519 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -40,10 +40,11 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## Next
 
-1. The one candidate of the earlier work that did not pass, and the 114 functions that nobody has written. 60 small
+1. The one candidate of the earlier work that did not pass, and the 106 functions that nobody has written. 64 small
    ones are written: wrappers that call through the function tables `g_0040d99c` and `g_0040d9a4`
-   (`src/proc_tables.h`), two getters, two setters and two empty functions; the gate gives `491 SAME ... 999
-   resolved references, 0 masked`.
+   (`src/proc_tables.h`), two getters, two setters and two empty functions; the gate gives `495 SAME ... 1003
+   resolved references, 0 masked`. Four more are OPEN with their first difference; `sa_00404395.cpp` has equal code
+   but needs the gate to resolve calls through the import table (`__imp__SetWindowPos@28`).
 2. More of `SIMANTW.EXE`, smallest functions first (see below).
 3. Separate the C run-time library of `SIMANTW.EXE` (segment 4, `_TEXT` in `SIMANTW.SYM`).
 
