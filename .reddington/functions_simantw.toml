@@ -1000,3 +1000,243 @@ source = "src/simantw/win_MakeObjInvisible.c"
 address = "7:f424"
 size = 15
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "Beep"
+symbol = "_Beep"
+source = "src/simantw/Beep.c"
+address = "2:a266"
+size = 8
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SysBeep"
+symbol = "_SysBeep"
+source = "src/simantw/SysBeep.c"
+address = "2:828a"
+size = 8
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RallocMemoryFree"
+symbol = "_RallocMemoryFree"
+source = "src/simantw/RallocMemoryFree.c"
+address = "2:59c0"
+size = 8
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_MemoryFree"
+symbol = "_mem_MemoryFree"
+source = "src/simantw/mem_MemoryFree.c"
+address = "2:567a"
+size = 8
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_Flush"
+symbol = "_mem_Flush"
+source = "src/simantw/mem_Flush.c"
+address = "2:547c"
+size = 10
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ralloc_CompressMemory"
+symbol = "_ralloc_CompressMemory"
+source = "src/simantw/ralloc_CompressMemory.c"
+address = "2:5684"
+size = 10
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_Free"
+symbol = "_mem_Free"
+source = "src/simantw/mem_Free.c"
+address = "2:5580"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_Freshen"
+symbol = "_mem_Freshen"
+source = "src/simantw/mem_Freshen.c"
+address = "2:562c"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_Unlock"
+symbol = "_mem_Unlock"
+source = "src/simantw/mem_Unlock.c"
+address = "2:559c"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetMousePos"
+symbol = "_GetMousePos"
+source = "src/simantw/GetMousePos.c"
+address = "2:4a1c"
+size = 16
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "TickCount"
+symbol = "_TickCount"
+source = "src/simantw/TickCount.c"
+address = "2:18ac"
+size = 17
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_MakeDiscardable"
+symbol = "_mem_MakeDiscardable"
+source = "src/simantw/mem_MakeDiscardable.c"
+address = "2:55c2"
+size = 20
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RallocAge"
+symbol = "_RallocAge"
+source = "src/simantw/RallocAge.c"
+address = "2:596c"
+size = 18
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RallocFreshen"
+symbol = "_RallocFreshen"
+source = "src/simantw/RallocFreshen.c"
+address = "2:597e"
+size = 21
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_ToTop"
+symbol = "_win_ToTop"
+source = "src/simantw/win_ToTop.c"
+address = "7:d41e"
+size = 22
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_Zoom"
+symbol = "_win_Zoom"
+source = "src/simantw/win_Zoom.c"
+address = "7:c2ba"
+size = 24
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_Size"
+symbol = "_mem_Size"
+source = "src/simantw/mem_Size.c"
+address = "2:55aa"
+size = 23
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RedrawScreen"
+symbol = "_RedrawScreen"
+source = "src/simantw/RedrawScreen.c"
+address = "2:4038"
+size = 25
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "Error"
+symbol = "_Error"
+source = "src/simantw/Error.c"
+address = "2:1892"
+size = 26
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PopMsg"
+symbol = "_PopMsg"
+source = "src/simantw/PopMsg.c"
+address = "2:1878"
+size = 26
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_Type"
+symbol = "_mem_Type"
+source = "src/simantw/mem_Type.c"
+address = "2:5660"
+size = 26
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MyReleaseCapture"
+symbol = "_MyReleaseCapture"
+source = "src/simantw/MyReleaseCapture.c"
+address = "2:45d2"
+size = 29
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ClosePalette"
+symbol = "_ClosePalette"
+source = "src/simantw/ClosePalette.c"
+address = "1:4c0c"
+size = 23
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_Lock"
+symbol = "_mem_Lock"
+source = "src/simantw/mem_Lock.c"
+address = "2:558e"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ms_CheckKeyState"
+symbol = "_ms_CheckKeyState"
+source = "src/simantw/ms_CheckKeyState.c"
+address = "2:45fa"
+size = 16
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "StopSimulation"
+symbol = "_StopSimulation"
+source = "src/simantw/StopSimulation.c"
+address = "1:0000"
+size = 52
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RestartSimulation"
+symbol = "_RestartSimulation"
+source = "src/simantw/RestartSimulation.c"
+address = "1:0034"
+size = 28
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ProcMenuHelp"
+symbol = "_ProcMenuHelp"
+source = "src/simantw/ProcMenuHelp.c"
+address = "1:4fa6"
+size = 27
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DoWinHelp"
+symbol = "_DoWinHelp"
+source = "src/simantw/DoWinHelp.c"
+address = "1:5aac"
+size = 30
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_Freed"
+symbol = "_mem_Freed"
+source = "src/simantw/mem_Freed.c"
+address = "2:563a"
+size = 37
+flags = "/AM /G2 /Ox /Gs"

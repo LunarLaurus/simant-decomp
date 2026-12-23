@@ -1,0 +1,48 @@
+/* The Windows 3.x functions SimAnt calls, declared as the SDK's WINDOWS.H declares them. */
+
+typedef unsigned int WORD;
+typedef unsigned long DWORD;
+typedef unsigned int HANDLE;
+typedef unsigned int HWND;
+typedef struct tagPOINT { int x; int y; } POINT;
+
+void __far __pascal MessageBeep(WORD type);
+DWORD __far __pascal GetFreeSpace(WORD flags);
+DWORD __far __pascal GlobalCompact(DWORD minFree);
+HANDLE __far __pascal GlobalFree(HANDLE mem);
+HANDLE __far __pascal GlobalLRUNewest(HANDLE mem);
+void __far * __far __pascal GlobalLock(HANDLE mem);
+int __far __pascal GlobalUnlock(HANDLE mem);
+HANDLE __far __pascal GlobalReAlloc(HANDLE mem, DWORD bytes, WORD flags);
+DWORD __far __pascal GlobalSize(HANDLE mem);
+WORD __far __pascal GlobalFlags(HANDLE mem);
+void __far __pascal GetCursorPos(POINT __far *point);
+DWORD __far __pascal GetTickCount(void);
+int __far __pascal GetAsyncKeyState(int key);
+int __far __pascal DeleteObject(HANDLE object);
+void __far __pascal BringWindowToTop(HWND wnd);
+int __far __pascal ShowWindow(HWND wnd, int show);
+typedef struct tagRECT { int left; int top; int right; int bottom; } RECT;
+void __far __pascal InvalidateRect(HWND wnd, const RECT __far *rect, int erase);
+void __far __pascal UpdateWindow(HWND wnd);
+int __far __pascal MessageBox(HWND wnd, const char __far *text, const char __far *caption, WORD type);
+void __far __pascal ReleaseCapture(void);
+
+typedef int (__far __pascal *FARPROC)();
+typedef struct tagMSG { HWND hwnd; WORD message; WORD wParam; long lParam; DWORD time; POINT pt; } MSG;
+int __far __pascal KillTimer(HWND wnd, int id);
+WORD __far __pascal SetTimer(HWND wnd, int id, WORD elapse, FARPROC func);
+int __far __pascal PeekMessage(MSG __far *msg, HWND wnd, WORD first, WORD last, WORD remove);
+int __far __pascal WinHelp(HWND wnd, const char __far *file, WORD command, DWORD data);
+
+#define WM_TIMER 0x0113
+#define PM_REMOVE 0x0001
+#define PM_NOYIELD 0x0002
+#define HELP_CONTEXT 0x0001
+#define GMEM_DISCARDED 0x4000
+#define SW_SHOWMAXIMIZED 3
+#define MB_ICONHAND 0x0010
+#define MB_ICONASTERISK 0x0040
+
+#define GMEM_DISCARDABLE 0x0100
+#define GMEM_MODIFY 0x0080

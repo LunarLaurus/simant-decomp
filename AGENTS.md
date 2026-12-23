@@ -55,10 +55,16 @@ The compiler is Microsoft C/C++ 7.0, run as C7-R (the recompiled `msc7.exe` with
 2. Compare:
    ```sh
    reddington-x86gate --target orig/SIMANTW.EXE --function <Name> --functions .reddington/functions_simantw.toml \
-       --compiler msc-7.0 --compiler-dir <C7-R folder> --symbols orig/SIMANTW.SYM --flags-from-header --max-masked 0
+       --compiler msc-7.0 --compiler-dir <C7-R folder> --symbols orig/SIMANTW.SYM --flags-from-header --max-masked 0 \
+       --import-lib <LIBW.LIB>
    ```
+   `LIBW.LIB` is the Windows 3.1 import library (`MSVC\LIB\LIBW.LIB` on the Visual C++ 1.0 disc, which the maintainer
+   supplies; it is not in this repository). It names the `USER`, `KERNEL` and `GDI` ordinals the program calls.
 3. Only `SAME` counts. The gate resolves every global and call against the program, so a wrong name is
-   `DIFFERENT`, with the reason.
+   `DIFFERENT`, with the reason. A call to the wrong Windows function is `DIFFERENT` too, for example
+   `GETKEYSTATE is USER.106, the program calls USER.249`.
+4. Declare the Windows functions a source calls in `src/simantw/winapi.h`, as the SDK's `WINDOWS.H` declares them
+   (`__far __pascal`). After changing it, compare every function that includes it.
 
 The header is `// <segment>:<offset> MATCH flags=/AM /G2 /Ox /Gs size=<n>`.
 
