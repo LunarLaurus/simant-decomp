@@ -1,0 +1,7 @@
+/orig/*
+!/orig/README.md
+*.obj
+*.exe
+*.dll
+*.pdb
+__pycache__/
