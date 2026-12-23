@@ -22,6 +22,7 @@ notices = ['SmartHeap']
 compiler = 'msvc-5.0-sp3'
 tables = 'tables'
 sources = 'src/sa_*.cpp'
+gate = 'tables/gate.csv'
 
 [[module]]
 file = 'SIMANTW.EXE'
@@ -40,6 +41,7 @@ uses = []
 notices = []
 compiler = 'msc-7.0'
 sources = 'src/simantw/*.c'
+gate = 'tables/gate-simantw.csv'
 
 [[module.segments]]
 number = 1
