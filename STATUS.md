@@ -50,12 +50,15 @@ global resolved against the original and no byte masked. Count a function only o
    `SetWindowPos` through the import table (the gate resolves `__imp_` names since Reddington PR 63); the gate gives
    `496 SAME ... 1005 resolved references, 0 masked`. Three more are OPEN with their first difference.
 2. More of `SIMANTW.EXE`, smallest functions first (see below).
-3. Separate the C run-time library of `SIMANTW.EXE` (segment 4, `_TEXT` in `SIMANTW.SYM`).
+3. Confirm the C run-time library's range in `SIMANTW.EXE` by matching the library's objects against segment 4.
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 155, 2,595 bytes of at most 334,099 in its seven code segments (0.78 percent; the C run-time
-library, segment 4, `_TEXT` in `SIMANTW.SYM`, is not separated yet). 40 of the 155 are empty functions.
+Matched functions: 155, 2,595 bytes of its own 316,647 (0.82 percent). Its seven code segments hold 334,099 bytes;
+the C run-time library is 17,452 of them, `4:0000` to `4:442c` at the start of segment 4 (`_TEXT`), where
+`SIMANTW.SYM` names the library's functions. The rest of segment 4 is the game's own (tile, scroll and window routines,
+`_CheatKeys`, its NetBIOS and memory wrappers). The range is in `.reddington/modules.toml`; it rests on the names,
+so it is contributor-claimed. 40 of the 155 are empty functions.
 `KillSpider` needs the Reddington gate fix that compares each data item alone (Reddington PR 59, merged). Each is `SAME`
 in the Reddington gate's 16-bit mode with `--compiler msc-7.0` (Microsoft C/C++ 7.0 run as C7-R,
 `/AM /G2 /Ox /Gs`), every global and call resolved through `SIMANTW.SYM`, nothing masked. `SIMANTW.SYM`

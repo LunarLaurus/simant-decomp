@@ -40,3 +40,37 @@ uses = []
 notices = []
 compiler = 'msc-7.0'
 sources = 'src/simantw/*.c'
+
+[[module.segments]]
+number = 1
+bytes = 55696
+
+[[module.segments]]
+number = 2
+bytes = 41582
+
+[[module.segments]]
+number = 3
+bytes = 59882
+
+[[module.segments]]
+number = 4
+bytes = 33681
+
+[[module.segments]]
+number = 5
+bytes = 40010
+
+[[module.segments]]
+number = 6
+bytes = 39668
+
+[[module.segments]]
+number = 7
+bytes = 63580
+
+[[module.library]]
+start = '4:0000'
+end = '4:442c'
+name = 'Microsoft C/C++ 7.0 run-time library'
+basis = "SIMANTW.SYM names the C library's functions from 4:0000 to 4:442c in segment 4 (_TEXT); the game's own code follows to the end of the segment"
