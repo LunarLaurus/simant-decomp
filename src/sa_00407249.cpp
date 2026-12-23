@@ -8,10 +8,8 @@ struct S {
     int run();
 };
 
-int S::fn_00406ecd() { return (int)child; }
 
 
-bool S::fn_00406fd6() { return true; }
 
 
 int S::run() {

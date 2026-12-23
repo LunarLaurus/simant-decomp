@@ -1,10 +1,7 @@
 // 0x00406e19 MATCH flags=/O1 size=77
 extern "C" int _fltused = 0;
-extern "C" int g_note_sink;
 
-// Reconstructed state object: a counter, two scalar fields and a flag.
-// Member predicates/accessors stand in for neighbours whose bodies are out
-// of scope for this entry-body claim.
+// GUESS: a state object with a counter, two scalar fields and a flag.
 struct State {
     int state;
     int count;
@@ -32,6 +29,3 @@ State* State::TSM1_5(int arg)
     }
     return this;
 }
-void State::fn_00406f0a() { state += count; flag = 0; }
-bool State::fn_00406f14(void* p, int mode) { (void)p; (void)mode; return true; }
-extern "C" int g_note_sink = 0;

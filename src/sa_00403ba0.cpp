@@ -57,5 +57,3 @@ extern "C" int __stdcall FUN_00403BA0(int h, unsigned msg, int w, int l)
     return r;
 }
 
-char w126_pad[43109] = {0};
-Flags3ba0 g_0040d868 = {0};

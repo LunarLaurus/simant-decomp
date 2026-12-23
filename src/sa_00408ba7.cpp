@@ -1,7 +1,6 @@
 // 0x00408ba7 MATCH flags=/O1 size=16
-struct C { void fn_004070c4(int a); };
-extern "C" void entry(){}
+struct C { void fn_004070c4(void* a); };  // GUESS: the class and its argument
+extern C g_0040dbe4;
+extern "C" char g_0040cca8[];
 // src: EXPORT 0x8ba7
-void C::fn_004070c4(int a){(void)a;}
-extern "C" unsigned char pad[6868]={0};
-extern "C" void wrapper(){ ((C*)4250596)->fn_004070c4(4246696); }
+extern "C" void wrapper(){ g_0040dbe4.fn_004070c4(g_0040cca8); }

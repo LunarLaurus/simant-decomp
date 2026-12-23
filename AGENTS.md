@@ -27,7 +27,10 @@ Needed: address, size, compiler switches.
 3. Write plain C++ of the time. No inline assembly, byte arrays, fixed addresses, padding arrays or stub functions
    that only steer the layout. A function or global that is not written yet is named after its address:
    `fn_00405a45`, `g_0040c41c`.
-4. Compare with the Reddington gate:
+4. Write the list from the header lines (never edit it by hand): `python3 -I tools/function_list.py --write`.
+   It names the symbol only when the source holds `fn_<address>`; otherwise the gate takes the object's only
+   function, so a source defines exactly one.
+   Compare with the Reddington gate:
    ```sh
    reddington-x86gate --target orig/SIMANT.EXE --function sa_XXXXXXXX \
        --functions .reddington/functions.toml --functions-sha256 <sha256 of that file> \

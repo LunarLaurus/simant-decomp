@@ -6,8 +6,6 @@ struct Inner92 { int count; Inner92* fn_00406e66(Inner92*); Inner92* fn_00406df7
 struct Outer92 { Inner92* m; void TSM1_92_stub(bool flag); };
 extern "C" void* __cdecl fn_00409012(int);
 
-Inner92* Inner92::fn_00406df7() { return this; }
-Inner92* Inner92::fn_00406e66(Inner92* p) { (void)p; return this; }
 void Outer92::TSM1_92_stub(bool flag)
 {
     if (m->count <= 1) return;

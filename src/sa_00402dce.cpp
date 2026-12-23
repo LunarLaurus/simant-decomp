@@ -13,6 +13,3 @@ extern "C" void __stdcall f(int a, int b)
     fn_0040289f();
     fn_004064eb(p);
 }
-
-extern "C" unsigned char padA[36928] = {0};
-extern "C" int g_0040e040 = 0;

@@ -1,7 +1,6 @@
 // 0x00407527 MATCH flags=/O1 size=16
-struct C { void fn_004070c4(int a); };
-extern "C" void entry(){}
+struct C { void fn_004070c4(void* a); };  // GUESS: the class and its argument
+extern C g_0040da48;
+extern "C" char g_0040c5d0[];
 // src: EXPORT 0x7527
-void C::fn_004070c4(int a){(void)a;}
-extern "C" unsigned char pad[1108]={0};
-extern "C" void wrapper(){ ((C*)4250184)->fn_004070c4(4244944); }
+extern "C" void wrapper(){ g_0040da48.fn_004070c4(g_0040c5d0); }
