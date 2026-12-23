@@ -1,7 +1,7 @@
 {
-"generated": "2026-12-23T08:53:54Z",
-"commit": "4bcbc7f",
-"overall": {"matched":496,"matched_bytes":8966,"open":3,"program_functions":622,"program_bytes":36864,"matched_pct_bytes":24.32183159722222,"matched_pct_functions":79.7427652733119,"basis":"reproduced"},
+"generated": "2026-12-23T09:22:33Z",
+"commit": "8c0c97e",
+"overall": {"matched":496,"matched_bytes":8966,"open":3,"program_functions":622,"program_bytes":36267,"matched_pct_bytes":24.722199244492238,"matched_pct_functions":79.7427652733119,"basis":"reproduced"},
 "bands": [
 {"label":"1-16","total":207,"matched":195,"bytes_total":3017,"bytes_matched":2931},
 {"label":"17-32","total":270,"matched":267,"bytes_total":7455,"bytes_matched":4382},
