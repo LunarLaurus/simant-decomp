@@ -10,7 +10,7 @@ A file may hold several functions, each with its own header line.
 
 What is counted is the header lines that say MATCH. No tool runs here: the header says it, the gate or tools/check.py proves it.
 
-The main line, `Matched functions:` in STATUS.md, is the maintainer's figure: the files src/ww_*.cpp, one function each,
+The main line, `Matched functions:` in STATUS.md, is the maintainer's figure: the files src/sa_*.cpp, one function each,
 against every function start in `ghidra_functions.txt` below the start of the run-time library, up to that start. That is an
 upper bound which still holds MFC and the data between functions.
 
@@ -120,7 +120,7 @@ class CodeMap(NamedTuple):
 PARTS = {
     "program": "The program's own code",
     "mfc": "Microsoft's MFC library",
-    "runtime": "Borland run-time library",
+    "runtime": "The compiler's run-time library",
     "imports": "Import thunks",
 }
 MADE = "of the program's own code: inline functions and those that the compiler writes"
@@ -141,7 +141,7 @@ def parse_header(line: str) -> Optional[Header]:
 
 
 def drop_superseded(entries: List[Entry]) -> Tuple[List[Entry], List[Entry]]:
-    """Split off the `ww_ADDRESS.cpp` files whose one function also stands in a file that holds several functions.
+    """Split off the `sa_ADDRESS.cpp` files whose one function also stands in a file that holds several functions.
 
     Such a function is counted once, in the larger file. Two other files with the same address stay a problem."""
     per_file = collections.Counter(e.path for e in entries)
@@ -472,7 +472,7 @@ HISTORY_POINTS = 200
 def history(root: Path, sizes: Dict[int, int]) -> List[list]:
     """[time, matched functions, matched bytes] for each commit on this branch that changed src/, oldest first.
 
-    Counted like the main line: the files src/ww_*.cpp. A function's size is the one known today, because early header lines had none.
+    Counted like the main line: the files src/sa_*.cpp. A function's size is the one known today, because early header lines had none.
     A function that is too short is not counted, as in the total. Empty outside a git checkout."""
     def git(*args: str) -> str:
         try:

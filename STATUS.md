@@ -4,7 +4,18 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 432, 7,959 bytes of at most 36,864 (21.59 percent).
+Matched functions: 431, 7,953 bytes of at most 36,864 (21.57 percent).
+
+| part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
+|---|---|---|---|---|---|
+| All code below the run-time library (main line) | 622 | 36,864 | 431, 7,953 bytes (21.57 percent) | not recorded | reproduced |
+| The program's own code | 610 | 29,360 | 431, 7,953 bytes (27.09 percent) | not recorded | contributor-claimed |
+| of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
+| Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
+| The compiler's run-time library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
+| Import thunks | 12 | 72 | 0, 0 bytes | not recorded | contributor-claimed |
+
+The parts come from `tables/functions.csv` (`tools/build_map.py`). The run-time library is not separated yet.
 
 Each one printed `SAME` from the Reddington x86 gate with Visual C++ 5.0 SP3 and `/O1`, with every call and
 global resolved against the original and no byte masked. Count a function only on that line.
@@ -12,7 +23,9 @@ global resolved against the original and no byte masked. Count a function only o
 - The functions come from earlier matching work on SimAnt, imported and judged again here. That work steered
   call displacements with stub callees and zero padding arrays, and wrote some addresses as numbers. The
   import took all of that out: each call and global is now named after its address (`fn_00405a45`,
-  `g_0040c41c`), and the gate checked every reference (638) against the original.
+  `g_0040c41c`), and the gate checked every reference against the original.
+- An import thunk the earlier work had written as C (0x004011b6, `jmp` to `MSVCRT.dll!_initterm`) was
+  removed: the linker writes it, so it is not the program's code.
 - 622 functions is Ghidra's count (`ghidra_functions.txt`, Ghidra 12.1.2). The C run-time library and the
   import thunks are not separated from the program's own code yet, so every function counts as the
   program's own.

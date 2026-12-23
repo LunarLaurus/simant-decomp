@@ -7,7 +7,7 @@ You need your own copy of the game. This repository holds no game files and no c
 
 ## State
 
-See `STATUS.md`: 432 of the 622 functions Ghidra finds in `SIMANT.EXE` give `SAME` in the Reddington gate.
+See `STATUS.md`: 431 of the 622 functions Ghidra finds in `SIMANT.EXE` give `SAME` in the Reddington gate.
 Every one is plain C++: no inline assembly, no bytes written as data, no fixed addresses, no padding to steer
 the layout. A function or global that is not written yet is named after its address (`fn_00405a45`,
 `g_0040c41c`), and the gate checks each such reference against the original.
@@ -24,6 +24,7 @@ here.
 | `.reddington/functions.toml` | the list the gate judges |
 | `ghidra_functions.txt` | every function start Ghidra finds in `SIMANT.EXE`; progress is counted against it |
 | `ghidra_functions_simantw.txt` | the same for `SIMANTW.EXE`, as `segment:offset` the way Ghidra numbers them |
+| `tables/functions.csv` | every function: extent, kind, callers and callees (`tools/build_map.py`, from the exe) |
 | `docs/TOOLCHAIN.md` | the compiler, and how it was identified |
 | `orig/` | put `SIMANT.EXE` and `SIMANTW.EXE` here; they are never committed |
 | `site/`, `tools/progress.py` | the progress page |

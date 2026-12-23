@@ -1,14 +1,6 @@
 # The functions of SIMANT.EXE that the Reddington gate has judged SAME. One entry per function.
 
 [[function]]
-name = "sa_004011b6"
-source = "src/sa_004011b6.cpp"
-address = "0x004011b6"
-size = 6
-flags = "/O1"
-symbol = "?FUN_004011B6@@YGXXZ"
-
-[[function]]
 name = "sa_004017c5"
 source = "src/sa_004017c5.cpp"
 address = "0x004017c5"
