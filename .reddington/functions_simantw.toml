@@ -210,6 +210,14 @@ size = 13
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "GTextBox"
+symbol = "_GTextBox"
+source = "src/simantw/GTextBox.c"
+address = "2:0bbc"
+size = 35
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "GSetAttrib"
 symbol = "_GSetAttrib"
 source = "src/simantw/GSetAttrib.c"
@@ -282,6 +290,14 @@ size = 1
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "RallocInfo"
+symbol = "_RallocInfo"
+source = "src/simantw/RallocInfo.c"
+address = "2:568e"
+size = 25
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "RallocSetType"
 symbol = "_RallocSetType"
 source = "src/simantw/RallocSetType.c"
@@ -319,6 +335,22 @@ symbol = "_RallocFreed"
 source = "src/simantw/RallocFreed.c"
 address = "2:59cc"
 size = 24
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "font_CharWidth"
+symbol = "_font_CharWidth"
+source = "src/simantw/font_CharWidth.c"
+address = "2:608a"
+size = 36
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "font_FontHeight"
+symbol = "_font_FontHeight"
+source = "src/simantw/font_FontHeight.c"
+address = "2:60ae"
+size = 31
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -442,6 +474,30 @@ size = 16
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "DoTab"
+symbol = "_DoTab"
+source = "src/simantw/DoTab.c"
+address = "3:6ec8"
+size = 26
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsItWall"
+symbol = "_IsItWall"
+source = "src/simantw/IsItWall.c"
+address = "3:86fe"
+size = 26
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsValidSLoc"
+symbol = "_IsValidSLoc"
+source = "src/simantw/IsValidSLoc.c"
+address = "3:8ca4"
+size = 36
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "clip_SetWin"
 symbol = "_clip_SetWin"
 source = "src/simantw/clip_SetWin.c"
@@ -522,6 +578,30 @@ size = 11
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "DrawYardCursor"
+symbol = "_DrawYardCursor"
+source = "src/simantw/DrawYardCursor.c"
+address = "3:a998"
+size = 36
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "EraseYardCursor"
+symbol = "_EraseYardCursor"
+source = "src/simantw/EraseYardCursor.c"
+address = "3:a9bc"
+size = 36
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "TooFar"
+symbol = "_TooFar"
+source = "src/simantw/TooFar.c"
+address = "3:bddc"
+size = 39
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "DeinitMapFunctions"
 symbol = "_DeinitMapFunctions"
 source = "src/simantw/DeinitMapFunctions.c"
@@ -535,6 +615,14 @@ symbol = "_OpenMapWindow"
 source = "src/simantw/OpenMapWindow.c"
 address = "3:c646"
 size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "EraseMiniMapCursor"
+symbol = "_EraseMiniMapCursor"
+source = "src/simantw/EraseMiniMapCursor.c"
+address = "3:e8f6"
+size = 40
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -562,6 +650,30 @@ size = 20
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "InNestBounds"
+symbol = "_InNestBounds"
+source = "src/simantw/InNestBounds.c"
+address = "5:115c"
+size = 38
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsItDirt"
+symbol = "_IsItDirt"
+source = "src/simantw/IsItDirt.c"
+address = "5:1182"
+size = 26
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SGIRand"
+symbol = "_SGIRand"
+source = "src/simantw/SGIRand.c"
+address = "5:147c"
+size = 39
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "SetRRandSeed"
 symbol = "_SetRRandSeed"
 source = "src/simantw/SetRRandSeed.c"
@@ -578,11 +690,139 @@ size = 15
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "RRand"
+symbol = "_RRand"
+source = "src/simantw/RRand.c"
+address = "5:156e"
+size = 28
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RIsItDirt"
+symbol = "_RIsItDirt"
+source = "src/simantw/RIsItDirt.c"
+address = "5:26c4"
+size = 31
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MakeMap"
+symbol = "_MakeMap"
+source = "src/simantw/MakeMap.c"
+address = "5:3100"
+size = 32
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "KillSpider"
+symbol = "_KillSpider"
+source = "src/simantw/KillSpider.c"
+address = "5:53d4"
+size = 34
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SGetDis"
+symbol = "_SGetDis"
+source = "src/simantw/SGetDis.c"
+address = "5:56ba"
+size = 31
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsYellowAnt"
+symbol = "_IsYellowAnt"
+source = "src/simantw/IsYellowAnt.c"
+address = "5:5720"
+size = 27
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsThisEgg"
+symbol = "_IsThisEgg"
+source = "src/simantw/IsThisEgg.c"
+address = "5:5ec8"
+size = 28
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsThisGrass"
+symbol = "_IsThisGrass"
+source = "src/simantw/IsThisGrass.c"
+address = "5:5ee4"
+size = 32
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsItNFood"
+symbol = "_IsItNFood"
+source = "src/simantw/IsItNFood.c"
+address = "5:5f64"
+size = 26
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "DoMapUpdateDraw"
 symbol = "_DoMapUpdateDraw"
 source = "src/simantw/DoMapUpdateDraw.c"
 address = "5:66d4"
 size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "EndTargetMode"
+symbol = "_EndTargetMode"
+source = "src/simantw/EndTargetMode.c"
+address = "5:6726"
+size = 29
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "EndLifeTransferMode"
+symbol = "_EndLifeTransferMode"
+source = "src/simantw/EndLifeTransferMode.c"
+address = "5:678e"
+size = 29
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsValidA"
+symbol = "_IsValidA"
+source = "src/simantw/IsValidA.c"
+address = "5:9c02"
+size = 36
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsValidB"
+symbol = "_IsValidB"
+source = "src/simantw/IsValidB.c"
+address = "5:9c26"
+size = 36
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RandTurn"
+symbol = "_RandTurn"
+source = "src/simantw/RandTurn.c"
+address = "6:2a22"
+size = 30
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DecEatR"
+symbol = "_DecEatR"
+source = "src/simantw/DecEatR.c"
+address = "6:6c6a"
+size = 34
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsValidYard"
+symbol = "_IsValidYard"
+source = "src/simantw/IsValidYard.c"
+address = "7:2072"
+size = 36
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -594,11 +834,35 @@ size = 15
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "db_UnhookObject"
+symbol = "_db_UnhookObject"
+source = "src/simantw/db_UnhookObject.c"
+address = "7:847e"
+size = 38
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "FlushDB"
 symbol = "_FlushDB"
 source = "src/simantw/FlushDB.c"
 address = "7:8df6"
 size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ch_SetCacheHooks"
+symbol = "_ch_SetCacheHooks"
+source = "src/simantw/ch_SetCacheHooks.c"
+address = "7:9a66"
+size = 31
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_FillObjRect"
+symbol = "_win_FillObjRect"
+source = "src/simantw/win_FillObjRect.c"
+address = "7:b652"
+size = 35
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -618,6 +882,14 @@ size = 13
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "win_DrawObject"
+symbol = "_win_DrawObject"
+source = "src/simantw/win_DrawObject.c"
+address = "7:bb44"
+size = 32
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_DrawWinIcons"
 symbol = "_win_DrawWinIcons"
 source = "src/simantw/win_DrawWinIcons.c"
@@ -631,6 +903,14 @@ symbol = "_win_WinAddr"
 source = "src/simantw/win_WinAddr.c"
 address = "7:c3ce"
 size = 22
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetWinDrawHook"
+symbol = "_win_SetWinDrawHook"
+source = "src/simantw/win_SetWinDrawHook.c"
+address = "7:d59c"
+size = 34
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -687,6 +967,14 @@ symbol = "_win_LockWin"
 source = "src/simantw/win_LockWin.c"
 address = "7:e3a8"
 size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_StringSize"
+symbol = "_win_StringSize"
+source = "src/simantw/win_StringSize.c"
+address = "7:e3e0"
+size = 37
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
