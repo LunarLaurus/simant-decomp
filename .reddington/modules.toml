@@ -1,0 +1,42 @@
+# The modules of this game, written by "reddington-x86gate survey" from the game's folder. Do not edit the facts by
+# hand: they are read from each file again on every survey. A person owns "kind" once "confirmed = true", and owns
+# "compiler", "tables" and "sources"; the survey keeps those as they are.
+
+target = 'SIMANTW.EXE'
+
+[[module]]
+file = 'SIMANT.EXE'
+format = 'pe'
+kind = 'launcher'
+confirmed = true
+why = 'confirmed by a person: it names SIMANTW.EXE, and its version resource names Macromedia, Inc.'
+maker = 'Macromedia, Inc.'
+product = 'Macromedia Director'
+description = 'Director Player'
+version = '7.0r198'
+linker = '5.10'
+date = '1998-12-02'
+code_bytes = 32798
+uses = ['SIMANTW.EXE']
+notices = ['SmartHeap']
+compiler = 'msvc-5.0-sp3'
+tables = 'tables'
+sources = 'src/sa_*.cpp'
+
+[[module]]
+file = 'SIMANTW.EXE'
+format = 'ne'
+kind = 'game'
+confirmed = true
+why = "confirmed by a person: the game's program"
+maker = ''
+product = ''
+description = ''
+version = ''
+linker = ''
+date = ''
+code_bytes = 334099
+uses = []
+notices = []
+compiler = 'msc-7.0'
+sources = 'src/simantw/*.c'
