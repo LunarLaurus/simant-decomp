@@ -18,6 +18,14 @@ size = 12
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "MacTickCount"
+symbol = "_MacTickCount"
+source = "src/simantw/MacTickCount.c"
+address = "1:9694"
+size = 18
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "myButton"
 symbol = "_myButton"
 source = "src/simantw/myButton.c"
@@ -194,6 +202,14 @@ size = 12
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "Quit"
+symbol = "_Quit"
+source = "src/simantw/Quit.c"
+address = "1:d61a"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "GSetAttrib"
 symbol = "_GSetAttrib"
 source = "src/simantw/GSetAttrib.c"
@@ -239,6 +255,14 @@ symbol = "_mem_Debugging"
 source = "src/simantw/mem_Debugging.c"
 address = "2:5486"
 size = 11
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_malloc"
+symbol = "_mem_malloc"
+source = "src/simantw/mem_malloc.c"
+address = "2:54bc"
+size = 13
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -306,6 +330,22 @@ size = 7
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "hanim_PrintSet"
+symbol = "_hanim_PrintSet"
+source = "src/simantw/hanim_PrintSet.c"
+address = "2:63bc"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MusicInit"
+symbol = "_MusicInit"
+source = "src/simantw/MusicInit.c"
+address = "2:827c"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "myBeginSoundList"
 symbol = "_myBeginSoundList"
 source = "src/simantw/myBeginSoundList.c"
@@ -335,6 +375,14 @@ symbol = "_OpenEditWindow"
 source = "src/simantw/OpenEditWindow.c"
 address = "3:0e2c"
 size = 11
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MakeEditOpen"
+symbol = "_MakeEditOpen"
+source = "src/simantw/MakeEditOpen.c"
+address = "3:0e38"
+size = 24
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -506,11 +554,27 @@ size = 1
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "InitWater"
+symbol = "_InitWater"
+source = "src/simantw/InitWater.c"
+address = "5:0b76"
+size = 20
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "SetRRandSeed"
 symbol = "_SetRRandSeed"
 source = "src/simantw/SetRRandSeed.c"
 address = "5:1518"
 size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetRRandSeed"
+symbol = "_GetRRandSeed"
+source = "src/simantw/GetRRandSeed.c"
+address = "5:151a"
+size = 15
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -522,6 +586,14 @@ size = 1
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "db_ReleaseHandle"
+symbol = "_db_ReleaseHandle"
+source = "src/simantw/db_ReleaseHandle.c"
+address = "7:8416"
+size = 15
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "FlushDB"
 symbol = "_FlushDB"
 source = "src/simantw/FlushDB.c"
@@ -530,11 +602,35 @@ size = 1
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "win_RectOutline"
+symbol = "_win_RectOutline"
+source = "src/simantw/win_RectOutline.c"
+address = "7:b69e"
+size = 19
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_DrawButtonBorder"
+symbol = "_win_DrawButtonBorder"
+source = "src/simantw/win_DrawButtonBorder.c"
+address = "7:b702"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_DrawWinIcons"
 symbol = "_win_DrawWinIcons"
 source = "src/simantw/win_DrawWinIcons.c"
 address = "7:bb94"
 size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_WinAddr"
+symbol = "_win_WinAddr"
+source = "src/simantw/win_WinAddr.c"
+address = "7:c3ce"
+size = 22
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -591,4 +687,20 @@ symbol = "_win_LockWin"
 source = "src/simantw/win_LockWin.c"
 address = "7:e3a8"
 size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjVisible"
+symbol = "_win_MakeObjVisible"
+source = "src/simantw/win_MakeObjVisible.c"
+address = "7:f414"
+size = 15
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjInvisible"
+symbol = "_win_MakeObjInvisible"
+source = "src/simantw/win_MakeObjInvisible.c"
+address = "7:f424"
+size = 15
 flags = "/AM /G2 /Ox /Gs"

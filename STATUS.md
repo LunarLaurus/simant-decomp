@@ -41,8 +41,13 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 74, 552 bytes of at most 334,099 in its seven code segments (0.17 percent; the C run-time
-library, which looks to be segment 4, is not separated yet). 40 of the 74 are empty functions. Each is `SAME`
+Matched functions: 88, 780 bytes of at most 334,099 in its seven code segments (0.23 percent; the C run-time
+library, segment 4, `_TEXT` in `SIMANTW.SYM`, is not separated yet). 40 of the 88 are empty functions. Each is `SAME`
 in the Reddington gate's 16-bit mode with `--compiler msc-7.0` (Microsoft C/C++ 7.0 run as C7-R,
 `/AM /G2 /Ox /Gs`), every global and call resolved through `SIMANTW.SYM`, nothing masked. `SIMANTW.SYM`
 names 1,313 functions; Ghidra finds 1,366.
+
+- Calls to Windows (`USER`, `KERNEL`, `GDI` by ordinal) cannot be matched yet: the gate needs the names of those
+  ordinals, from a Windows 3.1 SDK import library (`LIBW.LIB`), which this repository does not have.
+- `UnpackSetBuf` (7:a79a) and `invert` (7:f846) look hand-written in assembly (`les`/`mov es` stores, `pop bp`
+  without `leave`, `stosb` and `loop`), which C 7.0 does not produce at these switches.
