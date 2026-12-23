@@ -64,8 +64,10 @@ names 1,313 functions; Ghidra finds 1,366.
 - Calls to Windows (`USER`, `KERNEL`, `GDI` by ordinal) resolve through `--import-lib LIBW.LIB` (Reddington PR 62,
   merged): 30 functions that call Windows are `SAME`, each call checked against its module and ordinal. The Windows
   declarations are in `src/simantw/winapi.h`.
-- Run the gate with `--jobs 1`: two C7-R compiles at once hang (C7-R returns one fixed process id, and the passes name
-  their temporary files from it).
+- C7-R gave every compile one fixed process id, from which the passes name their temporary files, so two compiles at
+  once hung. Its builds since 2026-12-23 give each compile its own: with one, the 155 give `155 SAME` at `--jobs 1` and
+  at `--jobs 2`. One `--jobs 2` run had three gate errors (a temporary folder of the gate itself was gone when it was
+  read), which is a gate fault still open; a run that shows `ERROR` is repeated, never counted.
 - `UnpackSetBuf` (7:a79a) and `invert` (7:f846) look hand-written in assembly (`les`/`mov es` stores, `pop bp`
   without `leave`, `stosb` and `loop`), which C 7.0 does not produce at these switches.
 - Open, first difference: `DialogAbortAll` (1:9ce6) fills `depth+1` words with `rep stosw`; `memset` gives
