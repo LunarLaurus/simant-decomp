@@ -1240,3 +1240,59 @@ source = "src/simantw/mem_Freed.c"
 address = "2:563a"
 size = 37
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "FullCount"
+symbol = "_FullCount"
+source = "src/simantw/FullCount.c"
+address = "5:07b4"
+size = 11
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "CountUpdate"
+symbol = "_CountUpdate"
+source = "src/simantw/CountUpdate.c"
+address = "5:07c0"
+size = 6
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DoEditAndMapUpdateDraw"
+symbol = "_DoEditAndMapUpdateDraw"
+source = "src/simantw/DoEditAndMapUpdateDraw.c"
+address = "5:66d6"
+size = 6
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_GetProxEvent"
+symbol = "_win_GetProxEvent"
+source = "src/simantw/win_GetProxEvent.c"
+address = "7:dd08"
+size = 4
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_NoWindowsShouldBeLocked"
+symbol = "_win_NoWindowsShouldBeLocked"
+source = "src/simantw/win_NoWindowsShouldBeLocked.c"
+address = "7:e39a"
+size = 3
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_IsWinLocked"
+symbol = "_win_IsWinLocked"
+source = "src/simantw/win_IsWinLocked.c"
+address = "7:e3a0"
+size = 3
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DbgPunt"
+symbol = "_DbgPunt"
+source = "src/simantw/DbgPunt.c"
+address = "7:e3aa"
+size = 3
+flags = "/AM /G2 /Ox /Gs"

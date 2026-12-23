@@ -54,11 +54,11 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 155, 2,595 bytes of its own 316,647 (0.82 percent). Its seven code segments hold 334,099 bytes;
+Matched functions: 162, 2,631 bytes of its own 316,647 (0.83 percent). Its seven code segments hold 334,099 bytes;
 the C run-time library is 17,452 of them, `4:0000` to `4:442c` at the start of segment 4 (`_TEXT`), where
 `SIMANTW.SYM` names the library's functions. The rest of segment 4 is the game's own (tile, scroll and window routines,
 `_CheatKeys`, its NetBIOS and memory wrappers). The range is in `.reddington/modules.toml`; it rests on the names,
-so it is contributor-claimed. 40 of the 155 are empty functions.
+so it is contributor-claimed. 40 of the 162 are empty functions.
 `KillSpider` needs the Reddington gate fix that compares each data item alone (Reddington PR 59, merged). Each is `SAME`
 in the Reddington gate's 16-bit mode with `--compiler msc-7.0` (Microsoft C/C++ 7.0 run as C7-R,
 `/AM /G2 /Ox /Gs`), every global and call resolved through `SIMANTW.SYM`, nothing masked. `SIMANTW.SYM`
@@ -69,11 +69,18 @@ names 1,313 functions; Ghidra finds 1,366.
   declarations are in `src/simantw/winapi.h`.
 - C7-R gave every compile one fixed process id, from which the passes name their temporary files, so two compiles at
   once hung. Its builds since 2026-12-23 give each compile its own: with one, the 155 give `155 SAME` at `--jobs 1` and
-  at `--jobs 2`. One `--jobs 2` run had three gate errors (a temporary folder of the gate itself was gone when it was
-  read), which is a gate fault still open; a run that shows `ERROR` is repeated, never counted.
+  at `--jobs 2`. One `--jobs 2` run had three gate errors: the gate's scan of the tree met another job's scratch
+  folder as it was removed. Reddington PR 73 (v0.24.1) fixed that; since then the 162 give `162 SAME` at `--jobs 2`
+  with no `ERROR`. A run that shows `ERROR` is still repeated, never counted.
 - `UnpackSetBuf` (7:a79a) and `invert` (7:f846) look hand-written in assembly (`les`/`mov es` stores, `pop bp`
   without `leave`, `stosb` and `loop`), which C 7.0 does not produce at these switches.
 - Open, first difference: `DialogAbortAll` (1:9ce6) fills `depth+1` words with `rep stosw`; `memset` gives
   `rep stosb` and loops give no string instruction. `SGRand` (5:14a4) keeps the second draw in `di`, where
   `SGIRand`'s form keeps it in `ax`. `IsSamePlane`, `IsNotBarrier` and `IsLessThanHole` differ in whether the
-  argument is held in a register. `PlacePillTile` and `PillGetLife` swap `si` and `di`.
+  argument is held in a register. `PlacePillTile` and `PillGetLife` swap `si` and `di`. `UnpackFileClose` (7:a84c,
+  `close(unpackHandle)`) drops the argument with `pop ax`: `/Ox` gives `add sp, 2`, `/Os` the right size but
+  `pop bx`, and a `void` prototype of `close` does not change it.
+- Not tried yet: `GetSRandSeed`, `SetSRandSeed` and `SeedSRand` (5:1506 to 5:152a) use a word at `10:cbf2`, after
+  `_edata`, which `SIMANTW.SYM` does not name. `ClearListB`, `ClearListR` and the two `Overlay...Tiles` (5:30e8,
+  5:30f4, 7:78b2, 7:78be) store into segment 9 (`ListIndexB`, `ListIndexR`, `Barrier`) with the segment read from
+  a word of `DGROUP` (`mov es, [0xc428]`) where `extern int __far` gives `mov ax, seg`.

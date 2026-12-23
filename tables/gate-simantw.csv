@@ -1,4 +1,4 @@
-# reddington-x86gate regress, 2026-12-23 10:54 UTC, 155 functions: 155 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 183 resolved references, 0 masked
+# reddington-x86gate regress, 2026-12-23 11:29 UTC, 162 functions: 162 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 188 resolved references, 0 masked
 address,size,verdict,resolved,masked
 0x0001552a,6,SAME,1,0
 0x00018a6a,12,SAME,1,0
@@ -155,3 +155,10 @@ address,size,verdict,resolved,masked
 0x00014fa6,27,SAME,4,0
 0x00015aac,30,SAME,4,0
 0x0002563a,37,SAME,1,0
+0x000507b4,11,SAME,2,0
+0x000507c0,6,SAME,1,0
+0x000566d6,6,SAME,1,0
+0x0007dd08,4,SAME,1,0
+0x0007e39a,3,SAME,0,0
+0x0007e3a0,3,SAME,0,0
+0x0007e3aa,3,SAME,0,0
