@@ -107,11 +107,27 @@ size = 36
 flags = "/O1"
 
 [[function]]
+name = "sa_0040489f"
+source = "src/sa_0040489f.cpp"
+address = "0x0040489f"
+size = 3
+flags = "/O1"
+symbol = "fn_0040489f"
+
+[[function]]
 name = "sa_004048dc"
 source = "src/sa_004048dc.cpp"
 address = "0x004048dc"
 size = 16
 flags = "/O1"
+
+[[function]]
+name = "sa_004048ec"
+source = "src/sa_004048ec.cpp"
+address = "0x004048ec"
+size = 3
+flags = "/O1"
+symbol = "fn_004048ec"
 
 [[function]]
 name = "sa_0040496f"
@@ -149,11 +165,27 @@ size = 16
 flags = "/O1"
 
 [[function]]
+name = "sa_00405b3d"
+source = "src/sa_00405b3d.cpp"
+address = "0x00405b3d"
+size = 15
+flags = "/O1"
+symbol = "fn_00405b3d"
+
+[[function]]
 name = "sa_00405b4c"
 source = "src/sa_00405b4c.cpp"
 address = "0x00405b4c"
 size = 19
 flags = "/O1"
+
+[[function]]
+name = "sa_00405b5f"
+source = "src/sa_00405b5f.cpp"
+address = "0x00405b5f"
+size = 15
+flags = "/O1"
+symbol = "fn_00405b5f"
 
 [[function]]
 name = "sa_00405b6e"
@@ -163,6 +195,22 @@ size = 36
 flags = "/O1"
 
 [[function]]
+name = "sa_00405b92"
+source = "src/sa_00405b92.cpp"
+address = "0x00405b92"
+size = 8
+flags = "/O1"
+symbol = "fn_00405b92"
+
+[[function]]
+name = "sa_00405b9a"
+source = "src/sa_00405b9a.cpp"
+address = "0x00405b9a"
+size = 15
+flags = "/O1"
+symbol = "fn_00405b9a"
+
+[[function]]
 name = "sa_00405bc2"
 source = "src/sa_00405bc2.cpp"
 address = "0x00405bc2"
@@ -170,11 +218,27 @@ size = 19
 flags = "/O1"
 
 [[function]]
+name = "sa_00405bd5"
+source = "src/sa_00405bd5.cpp"
+address = "0x00405bd5"
+size = 15
+flags = "/O1"
+symbol = "fn_00405bd5"
+
+[[function]]
 name = "sa_00405be4"
 source = "src/sa_00405be4.cpp"
 address = "0x00405be4"
 size = 19
 flags = "/O1"
+
+[[function]]
+name = "sa_00405bf7"
+source = "src/sa_00405bf7.cpp"
+address = "0x00405bf7"
+size = 15
+flags = "/O1"
+symbol = "fn_00405bf7"
 
 [[function]]
 name = "sa_00405c06"
@@ -191,6 +255,30 @@ size = 23
 flags = "/O1"
 
 [[function]]
+name = "sa_00405c34"
+source = "src/sa_00405c34.cpp"
+address = "0x00405c34"
+size = 15
+flags = "/O1"
+symbol = "fn_00405c34"
+
+[[function]]
+name = "sa_00405c43"
+source = "src/sa_00405c43.cpp"
+address = "0x00405c43"
+size = 15
+flags = "/O1"
+symbol = "fn_00405c43"
+
+[[function]]
+name = "sa_00405c52"
+source = "src/sa_00405c52.cpp"
+address = "0x00405c52"
+size = 15
+flags = "/O1"
+symbol = "fn_00405c52"
+
+[[function]]
 name = "sa_00405c61"
 source = "src/sa_00405c61.cpp"
 address = "0x00405c61"
@@ -203,6 +291,22 @@ source = "src/sa_00405c74.cpp"
 address = "0x00405c74"
 size = 23
 flags = "/O1"
+
+[[function]]
+name = "sa_00405c8b"
+source = "src/sa_00405c8b.cpp"
+address = "0x00405c8b"
+size = 15
+flags = "/O1"
+symbol = "fn_00405c8b"
+
+[[function]]
+name = "sa_00405c9a"
+source = "src/sa_00405c9a.cpp"
+address = "0x00405c9a"
+size = 11
+flags = "/O1"
+symbol = "fn_00405c9a"
 
 [[function]]
 name = "sa_00405ca5"
@@ -233,11 +337,51 @@ size = 33
 flags = "/O1"
 
 [[function]]
+name = "sa_00405d08"
+source = "src/sa_00405d08.cpp"
+address = "0x00405d08"
+size = 18
+flags = "/O1"
+symbol = "fn_00405d08"
+
+[[function]]
 name = "sa_00405d1a"
 source = "src/sa_00405d1a.cpp"
 address = "0x00405d1a"
 size = 22
 flags = "/O1"
+
+[[function]]
+name = "sa_00405d30"
+source = "src/sa_00405d30.cpp"
+address = "0x00405d30"
+size = 18
+flags = "/O1"
+symbol = "fn_00405d30"
+
+[[function]]
+name = "sa_00405d42"
+source = "src/sa_00405d42.cpp"
+address = "0x00405d42"
+size = 11
+flags = "/O1"
+symbol = "fn_00405d42"
+
+[[function]]
+name = "sa_00405d4d"
+source = "src/sa_00405d4d.cpp"
+address = "0x00405d4d"
+size = 11
+flags = "/O1"
+symbol = "fn_00405d4d"
+
+[[function]]
+name = "sa_00405d58"
+source = "src/sa_00405d58.cpp"
+address = "0x00405d58"
+size = 11
+flags = "/O1"
+symbol = "fn_00405d58"
 
 [[function]]
 name = "sa_00405d63"
@@ -254,6 +398,14 @@ size = 26
 flags = "/O1"
 
 [[function]]
+name = "sa_00405d9b"
+source = "src/sa_00405d9b.cpp"
+address = "0x00405d9b"
+size = 18
+flags = "/O1"
+symbol = "fn_00405d9b"
+
+[[function]]
 name = "sa_00405dad"
 source = "src/sa_00405dad.cpp"
 address = "0x00405dad"
@@ -268,11 +420,43 @@ size = 26
 flags = "/O1"
 
 [[function]]
+name = "sa_00405ddd"
+source = "src/sa_00405ddd.cpp"
+address = "0x00405ddd"
+size = 18
+flags = "/O1"
+symbol = "fn_00405ddd"
+
+[[function]]
+name = "sa_00405def"
+source = "src/sa_00405def.cpp"
+address = "0x00405def"
+size = 18
+flags = "/O1"
+symbol = "fn_00405def"
+
+[[function]]
+name = "sa_00405e01"
+source = "src/sa_00405e01.cpp"
+address = "0x00405e01"
+size = 18
+flags = "/O1"
+symbol = "fn_00405e01"
+
+[[function]]
 name = "sa_00405e13"
 source = "src/sa_00405e13.cpp"
 address = "0x00405e13"
 size = 22
 flags = "/O1"
+
+[[function]]
+name = "sa_00405e29"
+source = "src/sa_00405e29.cpp"
+address = "0x00405e29"
+size = 18
+flags = "/O1"
+symbol = "fn_00405e29"
 
 [[function]]
 name = "sa_00405e3b"
@@ -294,6 +478,14 @@ source = "src/sa_00405e6b.cpp"
 address = "0x00405e6b"
 size = 22
 flags = "/O1"
+
+[[function]]
+name = "sa_00405e81"
+source = "src/sa_00405e81.cpp"
+address = "0x00405e81"
+size = 18
+flags = "/O1"
+symbol = "fn_00405e81"
 
 [[function]]
 name = "sa_00405e93"
@@ -338,11 +530,27 @@ size = 22
 flags = "/O1"
 
 [[function]]
+name = "sa_00405f23"
+source = "src/sa_00405f23.cpp"
+address = "0x00405f23"
+size = 18
+flags = "/O1"
+symbol = "fn_00405f23"
+
+[[function]]
 name = "sa_00405f35"
 source = "src/sa_00405f35.cpp"
 address = "0x00405f35"
 size = 36
 flags = "/O1"
+
+[[function]]
+name = "sa_00405f59"
+source = "src/sa_00405f59.cpp"
+address = "0x00405f59"
+size = 18
+flags = "/O1"
+symbol = "fn_00405f59"
 
 [[function]]
 name = "sa_00405f6b"
@@ -415,11 +623,35 @@ size = 26
 flags = "/O1"
 
 [[function]]
+name = "sa_00406088"
+source = "src/sa_00406088.cpp"
+address = "0x00406088"
+size = 18
+flags = "/O1"
+symbol = "fn_00406088"
+
+[[function]]
+name = "sa_0040609a"
+source = "src/sa_0040609a.cpp"
+address = "0x0040609a"
+size = 18
+flags = "/O1"
+symbol = "fn_0040609a"
+
+[[function]]
 name = "sa_004060ac"
 source = "src/sa_004060ac.cpp"
 address = "0x004060ac"
 size = 22
 flags = "/O1"
+
+[[function]]
+name = "sa_004060c2"
+source = "src/sa_004060c2.cpp"
+address = "0x004060c2"
+size = 18
+flags = "/O1"
+symbol = "fn_004060c2"
 
 [[function]]
 name = "sa_004060d4"
@@ -436,6 +668,14 @@ size = 26
 flags = "/O1"
 
 [[function]]
+name = "sa_00406105"
+source = "src/sa_00406105.cpp"
+address = "0x00406105"
+size = 18
+flags = "/O1"
+symbol = "fn_00406105"
+
+[[function]]
 name = "sa_00406117"
 source = "src/sa_00406117.cpp"
 address = "0x00406117"
@@ -448,6 +688,38 @@ source = "src/sa_00406138.cpp"
 address = "0x00406138"
 size = 26
 flags = "/O1"
+
+[[function]]
+name = "sa_00406152"
+source = "src/sa_00406152.cpp"
+address = "0x00406152"
+size = 18
+flags = "/O1"
+symbol = "fn_00406152"
+
+[[function]]
+name = "sa_00406164"
+source = "src/sa_00406164.cpp"
+address = "0x00406164"
+size = 18
+flags = "/O1"
+symbol = "fn_00406164"
+
+[[function]]
+name = "sa_00406176"
+source = "src/sa_00406176.cpp"
+address = "0x00406176"
+size = 18
+flags = "/O1"
+symbol = "fn_00406176"
+
+[[function]]
+name = "sa_004061ac"
+source = "src/sa_004061ac.cpp"
+address = "0x004061ac"
+size = 18
+flags = "/O1"
+symbol = "fn_004061ac"
 
 [[function]]
 name = "sa_004061be"
@@ -478,6 +750,22 @@ size = 22
 flags = "/O1"
 
 [[function]]
+name = "sa_0040621e"
+source = "src/sa_0040621e.cpp"
+address = "0x0040621e"
+size = 18
+flags = "/O1"
+symbol = "fn_0040621e"
+
+[[function]]
+name = "sa_00406230"
+source = "src/sa_00406230.cpp"
+address = "0x00406230"
+size = 11
+flags = "/O1"
+symbol = "fn_00406230"
+
+[[function]]
 name = "sa_0040623b"
 source = "src/sa_0040623b.cpp"
 address = "0x0040623b"
@@ -485,11 +773,51 @@ size = 36
 flags = "/O1"
 
 [[function]]
+name = "sa_0040625f"
+source = "src/sa_0040625f.cpp"
+address = "0x0040625f"
+size = 18
+flags = "/O1"
+symbol = "fn_0040625f"
+
+[[function]]
+name = "sa_00406271"
+source = "src/sa_00406271.cpp"
+address = "0x00406271"
+size = 18
+flags = "/O1"
+symbol = "fn_00406271"
+
+[[function]]
+name = "sa_00406283"
+source = "src/sa_00406283.cpp"
+address = "0x00406283"
+size = 18
+flags = "/O1"
+symbol = "fn_00406283"
+
+[[function]]
+name = "sa_00406295"
+source = "src/sa_00406295.cpp"
+address = "0x00406295"
+size = 18
+flags = "/O1"
+symbol = "fn_00406295"
+
+[[function]]
 name = "sa_004062a7"
 source = "src/sa_004062a7.cpp"
 address = "0x004062a7"
 size = 22
 flags = "/O1"
+
+[[function]]
+name = "sa_004062bd"
+source = "src/sa_004062bd.cpp"
+address = "0x004062bd"
+size = 18
+flags = "/O1"
+symbol = "fn_004062bd"
 
 [[function]]
 name = "sa_004062cf"
@@ -506,11 +834,27 @@ size = 22
 flags = "/O1"
 
 [[function]]
+name = "sa_00406306"
+source = "src/sa_00406306.cpp"
+address = "0x00406306"
+size = 18
+flags = "/O1"
+symbol = "fn_00406306"
+
+[[function]]
 name = "sa_00406318"
 source = "src/sa_00406318.cpp"
 address = "0x00406318"
 size = 33
 flags = "/O1"
+
+[[function]]
+name = "sa_00406339"
+source = "src/sa_00406339.cpp"
+address = "0x00406339"
+size = 18
+flags = "/O1"
+symbol = "fn_00406339"
 
 [[function]]
 name = "sa_0040634b"
@@ -548,6 +892,22 @@ size = 23
 flags = "/O1"
 
 [[function]]
+name = "sa_004063cd"
+source = "src/sa_004063cd.cpp"
+address = "0x004063cd"
+size = 15
+flags = "/O1"
+symbol = "fn_004063cd"
+
+[[function]]
+name = "sa_004063dc"
+source = "src/sa_004063dc.cpp"
+address = "0x004063dc"
+size = 15
+flags = "/O1"
+symbol = "fn_004063dc"
+
+[[function]]
 name = "sa_004063eb"
 source = "src/sa_004063eb.cpp"
 address = "0x004063eb"
@@ -567,6 +927,14 @@ source = "src/sa_00406433.cpp"
 address = "0x00406433"
 size = 23
 flags = "/O1"
+
+[[function]]
+name = "sa_0040644a"
+source = "src/sa_0040644a.cpp"
+address = "0x0040644a"
+size = 15
+flags = "/O1"
+symbol = "fn_0040644a"
 
 [[function]]
 name = "sa_00406459"
@@ -604,6 +972,22 @@ size = 27
 flags = "/O1"
 
 [[function]]
+name = "sa_004064dc"
+source = "src/sa_004064dc.cpp"
+address = "0x004064dc"
+size = 15
+flags = "/O1"
+symbol = "fn_004064dc"
+
+[[function]]
+name = "sa_004064eb"
+source = "src/sa_004064eb.cpp"
+address = "0x004064eb"
+size = 15
+flags = "/O1"
+symbol = "fn_004064eb"
+
+[[function]]
 name = "sa_004064fa"
 source = "src/sa_004064fa.cpp"
 address = "0x004064fa"
@@ -632,11 +1016,35 @@ size = 19
 flags = "/O1"
 
 [[function]]
+name = "sa_0040654e"
+source = "src/sa_0040654e.cpp"
+address = "0x0040654e"
+size = 8
+flags = "/O1"
+symbol = "fn_0040654e"
+
+[[function]]
 name = "sa_00406556"
 source = "src/sa_00406556.cpp"
 address = "0x00406556"
 size = 23
 flags = "/O1"
+
+[[function]]
+name = "sa_0040656d"
+source = "src/sa_0040656d.cpp"
+address = "0x0040656d"
+size = 15
+flags = "/O1"
+symbol = "fn_0040656d"
+
+[[function]]
+name = "sa_0040657c"
+source = "src/sa_0040657c.cpp"
+address = "0x0040657c"
+size = 15
+flags = "/O1"
+symbol = "fn_0040657c"
 
 [[function]]
 name = "sa_0040658b"
@@ -667,6 +1075,14 @@ size = 19
 flags = "/O1"
 
 [[function]]
+name = "sa_004065e3"
+source = "src/sa_004065e3.cpp"
+address = "0x004065e3"
+size = 15
+flags = "/O1"
+symbol = "fn_004065e3"
+
+[[function]]
 name = "sa_004065f2"
 source = "src/sa_004065f2.cpp"
 address = "0x004065f2"
@@ -688,6 +1104,14 @@ size = 11
 flags = "/O1"
 
 [[function]]
+name = "sa_0040662d"
+source = "src/sa_0040662d.cpp"
+address = "0x0040662d"
+size = 18
+flags = "/O1"
+symbol = "fn_0040662d"
+
+[[function]]
 name = "sa_0040663f"
 source = "src/sa_0040663f.cpp"
 address = "0x0040663f"
@@ -700,6 +1124,14 @@ source = "src/sa_00406659.cpp"
 address = "0x00406659"
 size = 22
 flags = "/O1"
+
+[[function]]
+name = "sa_0040666f"
+source = "src/sa_0040666f.cpp"
+address = "0x0040666f"
+size = 18
+flags = "/O1"
+symbol = "fn_0040666f"
 
 [[function]]
 name = "sa_00406681"
@@ -758,6 +1190,22 @@ size = 22
 flags = "/O1"
 
 [[function]]
+name = "sa_00406735"
+source = "src/sa_00406735.cpp"
+address = "0x00406735"
+size = 18
+flags = "/O1"
+symbol = "fn_00406735"
+
+[[function]]
+name = "sa_00406747"
+source = "src/sa_00406747.cpp"
+address = "0x00406747"
+size = 18
+flags = "/O1"
+symbol = "fn_00406747"
+
+[[function]]
 name = "sa_00406759"
 source = "src/sa_00406759.cpp"
 address = "0x00406759"
@@ -791,6 +1239,38 @@ source = "src/sa_00406cd7.cpp"
 address = "0x00406cd7"
 size = 45
 flags = "/O1"
+
+[[function]]
+name = "sa_00406dd3"
+source = "src/sa_00406dd3.cpp"
+address = "0x00406dd3"
+size = 12
+flags = "/O1"
+symbol = "fn_00406dd3"
+
+[[function]]
+name = "sa_00406ddf"
+source = "src/sa_00406ddf.cpp"
+address = "0x00406ddf"
+size = 6
+flags = "/O1"
+symbol = "fn_00406ddf"
+
+[[function]]
+name = "sa_00406de5"
+source = "src/sa_00406de5.cpp"
+address = "0x00406de5"
+size = 12
+flags = "/O1"
+symbol = "fn_00406de5"
+
+[[function]]
+name = "sa_00406df1"
+source = "src/sa_00406df1.cpp"
+address = "0x00406df1"
+size = 6
+flags = "/O1"
+symbol = "fn_00406df1"
 
 [[function]]
 name = "sa_00406e19"
