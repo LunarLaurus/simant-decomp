@@ -9,16 +9,18 @@ Matched functions: 431, 7,953 bytes of at most 36,864 (21.57 percent).
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
 | All code below the run-time library (main line) | 622 | 36,864 | 431, 7,953 bytes (21.57 percent) | not recorded | reproduced |
-| The program's own code | 610 | 29,360 | 431, 7,953 bytes (27.09 percent) | not recorded | contributor-claimed |
+| The program's own code | 605 | 28,841 | 431, 7,953 bytes (27.58 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
-| The compiler's run-time library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
+| The compiler's run-time library | 5 | 519 | 0, 0 bytes | not recorded | contributor-claimed |
 | Import thunks | 13 | 78 | 0, 0 bytes | not recorded | contributor-claimed |
 
 The parts come from `tables/functions.csv`, written by `reddington-x86gate map`. `tables/candidates.csv`
 holds 314 more that only pointers or gaps suggest, most of them small blocks that look like exception
-filters and handlers of the functions around them; they are not counted. The run-time library is not
-separated yet.
+filters and handlers of the functions around them; they are not counted. The run-time library's five functions
+(`_WinMainCRTStartup`, `__setdefaultprecision`, `__setargv`, `__onexit`, `_atexit`) come from
+`tables/rtl_symbols.csv`, which `tools/rtl_symbols.py` writes by comparing the static objects of Visual C++ 5.0 SP3's
+`msvcrt.lib` with the program (`map --rtl tables/rtl_symbols.csv`). The rest of the C library is `MSVCRT.DLL`.
 
 Each one printed `SAME` from the Reddington x86 gate with Visual C++ 5.0 SP3 and `/O1`, with every call and
 global resolved against the original and no byte masked. Count a function only on that line.
@@ -34,15 +36,13 @@ global resolved against the original and no byte masked. Count a function only o
   change any function's bytes.
 - An import thunk the earlier work had written as C (0x004011b6, `jmp` to `MSVCRT.dll!_initterm`) was
   removed: the linker writes it, so it is not the program's code.
-- 622 functions is Ghidra's count (`ghidra_functions.txt`, Ghidra 12.1.2). The C run-time library and the
-  import thunks are not separated from the program's own code yet, so every function counts as the
-  program's own.
+- 622 functions is Ghidra's count (`ghidra_functions.txt`, Ghidra 12.1.2).
 
 ## Next
 
-1. Separate the C run-time library and the import thunks from the program's own code.
-2. The one candidate of the earlier work that did not pass, and the 189 functions that nobody has written.
-3. More of `SIMANTW.EXE`, smallest functions first (see below).
+1. The one candidate of the earlier work that did not pass, and the 189 functions that nobody has written.
+2. More of `SIMANTW.EXE`, smallest functions first (see below).
+3. Separate the C run-time library of `SIMANTW.EXE` (segment 4, `_TEXT` in `SIMANTW.SYM`).
 
 ## SIMANTW.EXE (16-bit)
 

@@ -1,0 +1,6 @@
+address,name
+0x00401000,_WinMainCRTStartup
+0x004011c0,__setdefaultprecision
+0x004011f0,__setargv
+0x00401200,__onexit
+0x00401230,_atexit
