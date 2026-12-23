@@ -2,10 +2,50 @@
 # Checked by reddington-x86gate with --compiler msc-7.0 and --symbols orig/SIMANTW.SYM.
 
 [[function]]
+name = "InitApplicationStuff"
+symbol = "_InitApplicationStuff"
+source = "src/simantw/InitApplicationStuff.c"
+address = "1:552a"
+size = 6
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OpenHistoryWindow"
+symbol = "_OpenHistoryWindow"
+source = "src/simantw/OpenHistoryWindow.c"
+address = "1:8a6a"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "myButton"
+symbol = "_myButton"
+source = "src/simantw/myButton.c"
+address = "1:96a6"
+size = 6
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "DoShiftHelp"
 symbol = "_DoShiftHelp"
 source = "src/simantw/DoShiftHelp.c"
 address = "1:96ac"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "initSimWindows"
+symbol = "_initSimWindows"
+source = "src/simantw/initSimWindows.c"
+address = "1:96ae"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetSimCursor"
+symbol = "_SetSimCursor"
+source = "src/simantw/SetSimCursor.c"
+address = "1:96b0"
 size = 1
 flags = "/AM /G2 /Ox /Gs"
 
@@ -15,6 +55,86 @@ symbol = "_BootUpGame"
 source = "src/simantw/BootUpGame.c"
 address = "1:96b2"
 size = 3
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "CheckItem"
+symbol = "_CheckItem"
+source = "src/simantw/CheckItem.c"
+address = "1:96b6"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ScrollDownS"
+symbol = "_ScrollDownS"
+source = "src/simantw/ScrollDownS.c"
+address = "1:96b8"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ScrollUpS"
+symbol = "_ScrollUpS"
+source = "src/simantw/ScrollUpS.c"
+address = "1:96ba"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ScrollUp"
+symbol = "_ScrollUp"
+source = "src/simantw/ScrollUp.c"
+address = "1:96bc"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ScrollDown"
+symbol = "_ScrollDown"
+source = "src/simantw/ScrollDown.c"
+address = "1:96be"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ScrollRight"
+symbol = "_ScrollRight"
+source = "src/simantw/ScrollRight.c"
+address = "1:96c0"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ScrollRightS"
+symbol = "_ScrollRightS"
+source = "src/simantw/ScrollRightS.c"
+address = "1:96c2"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "InvalQueenStorageDisp"
+symbol = "_InvalQueenStorageDisp"
+source = "src/simantw/InvalQueenStorageDisp.c"
+address = "1:96c4"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ScrollLeft"
+symbol = "_ScrollLeft"
+source = "src/simantw/ScrollLeft.c"
+address = "1:96c6"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MakeDMap"
+symbol = "_MakeDMap"
+source = "src/simantw/MakeDMap.c"
+address = "1:96c8"
+size = 1
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -34,6 +154,22 @@ size = 20
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "ErrorLog"
+symbol = "_ErrorLog"
+source = "src/simantw/ErrorLog.c"
+address = "1:9728"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "UpdateEverything"
+symbol = "_UpdateEverything"
+source = "src/simantw/UpdateEverything.c"
+address = "1:9b60"
+size = 11
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "DialogDone"
 symbol = "_DialogDone"
 source = "src/simantw/DialogDone.c"
@@ -47,6 +183,14 @@ symbol = "_SetEditMode"
 source = "src/simantw/SetEditMode.c"
 address = "1:9e72"
 size = 16
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GotoRQueen"
+symbol = "_GotoRQueen"
+source = "src/simantw/GotoRQueen.c"
+address = "1:ab84"
+size = 12
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -82,6 +226,14 @@ size = 9
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "ButtonHeldEnd"
+symbol = "_ButtonHeldEnd"
+source = "src/simantw/ButtonHeldEnd.c"
+address = "2:4c08"
+size = 6
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "mem_Debugging"
 symbol = "_mem_Debugging"
 source = "src/simantw/mem_Debugging.c"
@@ -95,6 +247,14 @@ symbol = "_mem_Age"
 source = "src/simantw/mem_Age.c"
 address = "2:5624"
 size = 8
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_DebugDump"
+symbol = "_mem_DebugDump"
+source = "src/simantw/mem_DebugDump.c"
+address = "2:5682"
+size = 1
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -146,11 +306,67 @@ size = 7
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "myBeginSoundList"
+symbol = "_myBeginSoundList"
+source = "src/simantw/myBeginSoundList.c"
+address = "2:8292"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "mySoundIsDone"
 symbol = "_mySoundIsDone"
 source = "src/simantw/mySoundIsDone.c"
 address = "2:a188"
 size = 4
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "myBeginSoundSection"
+symbol = "_myBeginSoundSection"
+source = "src/simantw/myBeginSoundSection.c"
+address = "2:a264"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OpenEditWindow"
+symbol = "_OpenEditWindow"
+source = "src/simantw/OpenEditWindow.c"
+address = "3:0e2c"
+size = 11
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ForceUpdateEdit"
+symbol = "_ForceUpdateEdit"
+source = "src/simantw/ForceUpdateEdit.c"
+address = "3:0e50"
+size = 6
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DoEditUpdateDraw"
+symbol = "_DoEditUpdateDraw"
+source = "src/simantw/DoEditUpdateDraw.c"
+address = "3:0e56"
+size = 6
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "UpdateEditWindow"
+symbol = "_UpdateEditWindow"
+source = "src/simantw/UpdateEditWindow.c"
+address = "3:1496"
+size = 6
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DrawEdit"
+symbol = "_DrawEdit"
+source = "src/simantw/DrawEdit.c"
+address = "3:14ee"
+size = 1
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
@@ -162,9 +378,217 @@ size = 22
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "PreDrawBalloons"
+symbol = "_PreDrawBalloons"
+source = "src/simantw/PreDrawBalloons.c"
+address = "3:57a4"
+size = 6
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "SetExpTool"
 symbol = "_SetExpTool"
 source = "src/simantw/SetExpTool.c"
 address = "3:6e0c"
 size = 16
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "clip_SetWin"
+symbol = "_clip_SetWin"
+source = "src/simantw/clip_SetWin.c"
+address = "3:8e44"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "clip_Off"
+symbol = "_clip_Off"
+source = "src/simantw/clip_Off.c"
+address = "3:8e46"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "clip_KillWin"
+symbol = "_clip_KillWin"
+source = "src/simantw/clip_KillWin.c"
+address = "3:8e48"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "clip_SubInclude"
+symbol = "_clip_SubInclude"
+source = "src/simantw/clip_SubInclude.c"
+address = "3:8e4a"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "clip_SubExclude"
+symbol = "_clip_SubExclude"
+source = "src/simantw/clip_SubExclude.c"
+address = "3:8e4c"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "clip_Pop"
+symbol = "_clip_Pop"
+source = "src/simantw/clip_Pop.c"
+address = "3:8e4e"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "clip_Push"
+symbol = "_clip_Push"
+source = "src/simantw/clip_Push.c"
+address = "3:8e50"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "clip_ToRect"
+symbol = "_clip_ToRect"
+source = "src/simantw/clip_ToRect.c"
+address = "3:8e52"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "clip_ToObj"
+symbol = "_clip_ToObj"
+source = "src/simantw/clip_ToObj.c"
+address = "3:8e54"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ClearLastFileName"
+symbol = "_ClearLastFileName"
+source = "src/simantw/ClearLastFileName.c"
+address = "3:a4b0"
+size = 11
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DeinitMapFunctions"
+symbol = "_DeinitMapFunctions"
+source = "src/simantw/DeinitMapFunctions.c"
+address = "3:c19a"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OpenMapWindow"
+symbol = "_OpenMapWindow"
+source = "src/simantw/OpenMapWindow.c"
+address = "3:c646"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SimAllocate"
+symbol = "_SimAllocate"
+source = "src/simantw/SimAllocate.c"
+address = "5:0240"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "CreateSimPats"
+symbol = "_CreateSimPats"
+source = "src/simantw/CreateSimPats.c"
+address = "5:04dc"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetRRandSeed"
+symbol = "_SetRRandSeed"
+source = "src/simantw/SetRRandSeed.c"
+address = "5:1518"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DoMapUpdateDraw"
+symbol = "_DoMapUpdateDraw"
+source = "src/simantw/DoMapUpdateDraw.c"
+address = "5:66d4"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "FlushDB"
+symbol = "_FlushDB"
+source = "src/simantw/FlushDB.c"
+address = "7:8df6"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_DrawWinIcons"
+symbol = "_win_DrawWinIcons"
+source = "src/simantw/win_DrawWinIcons.c"
+address = "7:bb94"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetGaugeValue"
+symbol = "_win_SetGaugeValue"
+source = "src/simantw/win_SetGaugeValue.c"
+address = "7:e394"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_GetGaugeValue"
+symbol = "_win_GetGaugeValue"
+source = "src/simantw/win_GetGaugeValue.c"
+address = "7:e396"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetGaugeUpdateHook"
+symbol = "_win_SetGaugeUpdateHook"
+source = "src/simantw/win_SetGaugeUpdateHook.c"
+address = "7:e398"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_LockInit"
+symbol = "_win_LockInit"
+source = "src/simantw/win_LockInit.c"
+address = "7:e39e"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_UnlockWin"
+symbol = "_win_UnlockWin"
+source = "src/simantw/win_UnlockWin.c"
+address = "7:e3a4"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_LockWinHigh"
+symbol = "_win_LockWinHigh"
+source = "src/simantw/win_LockWinHigh.c"
+address = "7:e3a6"
+size = 1
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_LockWin"
+symbol = "_win_LockWin"
+source = "src/simantw/win_LockWin.c"
+address = "7:e3a8"
+size = 1
 flags = "/AM /G2 /Ox /Gs"

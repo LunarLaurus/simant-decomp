@@ -59,6 +59,9 @@ The compiler is Microsoft C/C++ 7.0, run as C7-R (the recompiled `msc7.exe` with
 
 The header is `// <segment>:<offset> MATCH flags=/AM /G2 /Ox /Gs size=<n>`.
 
+`SIMANTW.SYM` names public functions and globals only. Every parameter name, every `static` name and every struct
+field name in `src/simantw/` is a guess until a string, a caller or another source says otherwise.
+
 ## Reporting
 
 - Quote the tool's own line. Never report a match from memory.
