@@ -86,6 +86,14 @@ size = 47
 flags = "/O1"
 
 [[function]]
+name = "sa_00404395"
+source = "src/sa_00404395.cpp"
+address = "0x00404395"
+size = 26
+flags = "/O1"
+symbol = "fn_00404395"
+
+[[function]]
 name = "sa_004043af"
 source = "src/sa_004043af.cpp"
 address = "0x004043af"
