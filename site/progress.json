@@ -1,6 +1,6 @@
 {
-"generated": "2026-12-23T01:07:43Z",
-"commit": "",
+"generated": "2026-12-23T01:47:28Z",
+"commit": "7335f4e",
 "overall": {"matched":432,"matched_bytes":7959,"open":0,"program_functions":622,"program_bytes":36864,"matched_pct_bytes":21.590169270833332,"matched_pct_functions":69.45337620578778},
 "bands": [
 {"label":"1-16","total":207,"matched":166,"bytes_total":3017,"bytes_matched":2569},
@@ -450,7 +450,9 @@
 [4231127,12]
 ],
 "regions": {"program":{"start":4198400,"end":4235264,"functions":622},"library":{"start":4235264,"end":4235264,"functions":0},"thunks":{"start":0,"functions":0}},
-"history": [],
+"history": [
+["2026-12-23T01:09:26Z",432,7959]
+],
 "documents": [
 ["docs/TOOLCHAIN.md","Toolchain"]
 ]

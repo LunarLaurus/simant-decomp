@@ -1,26 +1,31 @@
 # SimAnt decompilation
 
-C++ that the original compiler turns back into the bytes of SimAnt's Windows 95 program, `SIMANT.EXE` (Maxis).
+C++ that the original compiler turns back into the bytes of SimAnt's Windows 95 program, `SIMANT.EXE`
+(Maxis).
 
 You need your own copy of the game. This repository holds no game files and no compiler.
 
 ## State
 
-432 of the 622 functions Ghidra finds in `SIMANT.EXE` give `SAME` in the Reddington gate: 7,959 of 29,398 bytes. Every one is
-plain C++: no inline assembly, no bytes written as data, no fixed addresses, no padding to steer the layout. A function or global
-that is not written yet is named after its address (`fn_00405a45`, `g_0040c41c`), and the gate checks each such reference against
-the original.
+See `STATUS.md`: 432 of the 622 functions Ghidra finds in `SIMANT.EXE` give `SAME` in the Reddington gate.
+Every one is plain C++: no inline assembly, no bytes written as data, no fixed addresses, no padding to steer
+the layout. A function or global that is not written yet is named after its address (`fn_00405a45`,
+`g_0040c41c`), and the gate checks each such reference against the original.
 
-The game logic itself lives in the 16-bit program `SIMANTW.EXE`, which is a separate target and not covered here yet.
+The game logic itself lives in the 16-bit program `SIMANTW.EXE`, which is a separate target and not covered
+here yet.
 
 ## Layout
 
 | path | what |
 |---|---|
-| `src/sa_<address>.cpp` | one function each; the first line gives its address, `MATCH`, the compiler switches and its size |
+| `src/sa_<address>.cpp` | one function each; its first line gives address, `MATCH`, switches and size |
 | `.reddington/functions.toml` | the list the gate judges |
+| `ghidra_functions.txt` | every function start Ghidra finds in `SIMANT.EXE`; progress is counted against it |
+| `tables/ghidra_functions.jsonl` | Ghidra's record of each function: extent, size, callers, callees; no bytes |
 | `docs/TOOLCHAIN.md` | the compiler, and how it was identified |
 | `orig/` | put `SIMANT.EXE` here; it is never committed |
+| `site/`, `tools/progress.py` | the progress page |
 
 ## Checking a function
 
@@ -33,3 +38,9 @@ reddington-x86gate regress --target orig/SIMANT.EXE \
 ```
 
 Only `SAME` counts.
+
+## Progress
+
+```sh
+python3 -I tools/progress.py --status STATUS.md --output site/progress.json
+```
