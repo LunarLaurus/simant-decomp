@@ -1,19 +1,22 @@
 # SimAnt decompilation
 
-C++ that the original compiler turns back into the bytes of SimAnt's Windows 95 program, `SIMANT.EXE`
-(Maxis).
+C++ that the original compilers turn back into the bytes of SimAnt (Maxis): the game itself, the 16-bit Windows
+program `SIMANTW.EXE`, and the 32-bit launcher `SIMANT.EXE` it was shipped with.
 
 You need your own copy of the game. This repository holds no game files and no compiler.
 
 ## State
 
-See `STATUS.md`: 431 of the 622 functions Ghidra finds in `SIMANT.EXE` give `SAME` in the Reddington gate.
+`SIMANT.EXE` is not Maxis code. Its version resource names Macromedia Director Player 7.0r198 (`Otto.exe`, a
+Director projector, 1998-12-02); it carries a Director movie and starts `Setup.EXE` or `SIMANTW.EXE`. It is counted
+as a third party's module, apart from the game.
+
+See `STATUS.md`: 496 of the 622 functions Ghidra finds in `SIMANT.EXE` give `SAME` in the Reddington gate.
 Every one is plain C++: no inline assembly, no bytes written as data, no fixed addresses, no padding to steer
 the layout. A function or global that is not written yet is named after its address (`fn_00405a45`,
 `g_0040c41c`), and the gate checks each such reference against the original.
 
-The game logic itself lives in the 16-bit program `SIMANTW.EXE`, the second target of this repository, built
-with Microsoft C/C++ 7.0. Its functions are in `src/simantw/`, matched with the Reddington gate's 16-bit mode
+The game lives in the 16-bit program `SIMANTW.EXE`, built with Microsoft C/C++ 7.0. Its functions are in `src/simantw/`, matched with the Reddington gate's 16-bit mode
 and C7-R, a native recompilation of that compiler.
 
 ## Layout

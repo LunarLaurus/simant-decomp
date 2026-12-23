@@ -1,6 +1,7 @@
 # Toolchain
 
-`SIMANT.EXE` was built with Microsoft Visual C++ 5.0 Service Pack 3.
+`SIMANT.EXE`, Macromedia's Director 7 projector (the launcher, not Maxis code), was built with Microsoft Visual C++
+5.0 Service Pack 3.
 
 | tool | version |
 |---|---|

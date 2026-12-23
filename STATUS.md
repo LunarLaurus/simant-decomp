@@ -2,6 +2,10 @@
 
 Keep this to one page.
 
+The game is `SIMANTW.EXE` (see its section below). `SIMANT.EXE`, counted first here, is Macromedia's Director 7
+projector, the launcher the game was shipped with, not Maxis code; the progress page will show it as a third party's
+module, apart from the game's total.
+
 ## Count
 
 Matched functions: 496, 8,966 bytes of at most 36,267 (24.72 percent).
