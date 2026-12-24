@@ -25,6 +25,7 @@ and C7-R, a native recompilation of that compiler.
 |---|---|
 | `src/sa_<address>.cpp` | one function each; its first line gives address, `MATCH`, switches and size |
 | `.reddington/functions.toml` | the list the gate judges, written by `tools/function_list.py` from the header lines |
+| `.reddington/open.toml` | the launcher's program functions not matched yet, largest gap first; written by `reddington-x86gate open --table tables/functions.csv --matched .reddington/functions.toml --src src --out .reddington/open.toml` (Reddington v0.53.0), so a Reddington worker can take them |
 | `ghidra_functions.txt` | every function start Ghidra finds in `SIMANT.EXE`; progress is counted against it |
 | `ghidra_functions_simantw.txt` | the same for `SIMANTW.EXE`, as `segment:offset` the way Ghidra numbers them |
 | `tables/functions.csv` | every function: extent, kind, callers and callees (`reddington-x86gate map`) |
