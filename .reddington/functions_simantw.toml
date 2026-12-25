@@ -1360,3 +1360,35 @@ source = "src/simantw/_font_LineHeight.c"
 address = "7:adce"
 size = 17
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_RectVOutline"
+symbol = "_win_RectVOutline"
+source = "src/simantw/win_RectVOutline.c"
+address = "7:b6b2"
+size = 40
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_RectHOutline"
+symbol = "_win_RectHOutline"
+source = "src/simantw/win_RectHOutline.c"
+address = "7:b6da"
+size = 40
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaReAllocHandle"
+symbol = "_MaReAllocHandle"
+source = "src/simantw/MaReAllocHandle.c"
+address = "4:822e"
+size = 21
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "myBeginSoundReverse"
+symbol = "_myBeginSoundReverse"
+source = "src/simantw/myBeginSoundReverse.c"
+address = "2:a18c"
+size = 19
+flags = "/AM /G2 /Ox /Gs"

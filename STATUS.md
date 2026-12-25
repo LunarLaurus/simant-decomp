@@ -42,7 +42,7 @@ global resolved against the original and no byte masked. Count a function only o
   removed: the linker writes it, so it is not the program's code.
 - 622 functions is Ghidra's count (`ghidra_functions.txt`, Ghidra 12.1.2).
 
-- 18 more were matched on 2026-12-25 on a LAN host with a recompiled VC 5.0 SP3 compiler: `514 SAME ... 1038 resolved
+- 18 more were matched on 2026-12-25 with a recompiled Visual C++ 5.0 SP3 on a LAN host: `514 SAME ... 1038 resolved
   references, 0 masked`. Those 18 need `/G6` beside `/O1` (the header says `flags=/O1 /G6`): with `/O1` alone the
   compiler places `push esi` and the first loads in a different order. Three more are OPEN with their first
   difference in the file (`0x0040302d`, `0x00406ac7`, `0x0040680b`).
@@ -53,7 +53,7 @@ global resolved against the original and no byte masked. Count a function only o
    ones are written: wrappers that call through the function tables `g_0040d99c` and `g_0040d9a4`
    (`src/proc_tables.h`), two getters, two setters and two empty functions, and `fn_00404395`, which calls
    `SetWindowPos` through the import table (the gate resolves `__imp_` names since Reddington PR 63); the gate gives
-   `496 SAME ... 1005 resolved references, 0 masked`. Three more are OPEN with their first difference.
+   `496 SAME ... 1005 resolved references, 0 masked`. Three more are OPEN with their first difference (now `0x0040302d`, `0x00406ac7`, `0x0040680b`).
 2. More of `SIMANTW.EXE`, smallest functions first (see below).
 3. Confirm the C run-time library's range in `SIMANTW.EXE` byte by byte, by matching the objects of C 7.0's `MLIBCW.LIB`
    and its companions against segment 4. By name it holds: 173 of the 182 `SIMANTW.SYM` names below `4:442c` are
@@ -67,10 +67,15 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 170, 2,765 bytes of its own 316,647 (0.87 percent). The eight added on 2026-12-25 (`MaAlloc`,
-`MaFree`, `MaReAlloc`, `MaFreeHandle`, `MaLock`, `MaUnlock`, `_font_FontHeight`, `_font_LineHeight`) gave `170 SAME ...
-194 resolved references, 0 masked` with a recompiled C 7.0 on a LAN host; `.reddington/functions_simantw.toml` has no generator, so they were added
-by hand. Its seven code segments hold 334,099 bytes;
+Matched functions: 174, 2,885 bytes of its own 316,647 (0.91 percent). The twelve added on 2026-12-25 (`MaAlloc`,
+`MaFree`, `MaReAlloc`, `MaFreeHandle`, `MaReAllocHandle`, `MaLock`, `MaUnlock`, `_font_FontHeight`, `_font_LineHeight`,
+`win_RectVOutline`, `win_RectHOutline`, `myBeginSoundReverse`) gave `174 SAME ... 202 resolved references, 0 masked` with a
+recompiled C 7.0 on a LAN host. `.reddington/functions_simantw.toml` has no generator, so they were added by hand.
+`win_RectVOutline` and `win_RectHOutline` reach the exe's bytes only when the stack byte of edge flags is changed through
+a pointer to it (a guess at the original form). `win_RectFillOutline` (7:b676) is OPEN: the exe keeps `left` in `si` and
+loads `top` through `ax`; the compiler loads both at entry, with `si` and `di` the other way round. `SRand1` to
+`SRand256` (5:158a to 5:16ae) use the unnamed word at `10:cbf2`; a module `static` gave `DIFFERENT byte 22 (5:15c4): the
+module's _BSS starts at 10:8bfe by one use and 8900 by another`. Its seven code segments hold 334,099 bytes;
 the C run-time library is 17,452 of them, `4:0000` to `4:442c` at the start of segment 4 (`_TEXT`), where
 `SIMANTW.SYM` names the library's functions. The rest of segment 4 is the game's own (tile, scroll and window routines,
 `_CheatKeys`, its NetBIOS and memory wrappers). The range is in `.reddington/modules.toml`; it rests on the names,

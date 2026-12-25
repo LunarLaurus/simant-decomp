@@ -17,5 +17,6 @@ How it was identified:
   5.0 SP3 gives exactly such objects, and Reddington's `msvc-5.0-sp3` profile checks that.
 - All 432 functions in `src/` give `SAME` with this compiler and `/O1`.
 
-Switches: every function so far is `/O1`. The header line of each file records the switches it was checked
-with.
+Switches: `/O1`, and `/G6` beside it for the functions matched on 2026-12-25 (with `/O1` alone the compiler
+orders `push esi` and the first loads differently from the exe for these). The header line of each file records
+the switches it was checked with.
