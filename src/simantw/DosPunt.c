@@ -8,7 +8,8 @@ extern void __far __cdecl Punt(char __far *message, ...);
 void __far DosPunt(char __far *message)
 {
     if (errno == 24)
-        Punt("Too many files open.  You need a statement 'FILES=12' in\nyour config.sys file.  Please refer to your dos "
-             "manual\nfor more information.");
+        Punt("Too many files open.  You need a statement 'FILES=12' in\n"
+             "your config.sys file.  Please refer to your dos manual\n"
+             "for more information.");
     Punt("%s\nDos error: %d: %s", message, errno, sys_errlist[errno]);
 }

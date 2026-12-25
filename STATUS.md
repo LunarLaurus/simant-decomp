@@ -109,8 +109,10 @@ generator in `tools/`: entries were added by hand in its format.
   - `WaitHundredths` (2:49e4) adds the widened product into `dx:ax`, the compiler into the tick count's `cx:bx`.
   - `UnpackFileClose` (7:a84c, `close(unpackHandle)`) drops the argument with `pop ax`: `/Ox` gives `add sp, 2`, `/Os` the
     right size but `pop bx`.
-  - `KillTailB` and `KillTailR` (6:42b0, 6:6762): the exe loads the segment of three arrays of segment 8 once, the
-    compiler once per `extern __far` array.
+  - `KillTailB`, `KillTailR` (6:42b0, 6:6762) and `FindInAList`, `FindInBList`, `FindInRList` (5:2c42, 5:2c86, 5:2cce):
+    the exe loads the segment of three arrays of segment 8 once, the compiler once per `extern __far` array. Declaring
+    the arrays with the compiler's based-pointer keyword on one segment name gives the exe's code exactly (checked on
+    `FindInAList`), but the gate refuses a source that holds that keyword, anywhere in the tree.
   - `snd_IsSongDone` (2:7ebe) reads four unnamed words of segment 9 through one segment word; neither separate statics
     nor a static struct reproduce the layout.
   - `RallocFree` (2:5936): the exe keeps a far pointer's offset in `di` and loads `es` from the stack; the compiler
