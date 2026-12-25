@@ -1410,6 +1410,70 @@ size = 25
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "ConvColor"
+symbol = "_ConvColor"
+source = "src/simantw/ConvColor.c"
+address = "2:4c0e"
+size = 39
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GPutImgS"
+symbol = "_GPutImgS"
+source = "src/simantw/GPutImgS.c"
+address = "2:3d8a"
+size = 39
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjSelectable"
+symbol = "_win_MakeObjSelectable"
+source = "src/simantw/win_MakeObjSelectable.c"
+address = "7:ea02"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjUnselectable"
+symbol = "_win_MakeObjUnselectable"
+source = "src/simantw/win_MakeObjUnselectable.c"
+address = "7:ea30"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjAutoToggle"
+symbol = "_win_MakeObjAutoToggle"
+source = "src/simantw/win_MakeObjAutoToggle.c"
+address = "7:ea9e"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjUnAutoToggle"
+symbol = "_win_MakeObjUnAutoToggle"
+source = "src/simantw/win_MakeObjUnAutoToggle.c"
+address = "7:eacc"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjSelFlash"
+symbol = "_win_MakeObjSelFlash"
+source = "src/simantw/win_MakeObjSelFlash.c"
+address = "7:eb3a"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjUnSelFlash"
+symbol = "_win_MakeObjUnSelFlash"
+source = "src/simantw/win_MakeObjUnSelFlash.c"
+address = "7:eb68"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"
