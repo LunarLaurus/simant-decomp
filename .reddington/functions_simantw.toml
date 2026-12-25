@@ -1602,6 +1602,46 @@ size = 63
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "GRectInv"
+symbol = "_GRectInv"
+source = "src/simantw/GRectInv.c"
+address = "2:0eb2"
+size = 43
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GRectFill"
+symbol = "_GRectFill"
+source = "src/simantw/GRectFill.c"
+address = "2:0f98"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_LockLevel"
+symbol = "_mem_LockLevel"
+source = "src/simantw/mem_LockLevel.c"
+address = "2:5492"
+size = 41
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ms_Delay"
+symbol = "_ms_Delay"
+source = "src/simantw/ms_Delay.c"
+address = "2:462e"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GPutImg"
+symbol = "_GPutImg"
+source = "src/simantw/GPutImg.c"
+address = "2:3d02"
+size = 57
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"

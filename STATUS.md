@@ -67,7 +67,10 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 204, 4,248 bytes of its own 316,647 (1.34 percent). The four `JamScent` functions (6:94b6, 6:94f6,
+Matched functions: 209, 4,481 bytes of its own 316,647 (1.42 percent). `GRectInv`, `GRectFill`, `mem_LockLevel`,
+`ms_Delay` and `GPutImg` (2:0eb2, 2:0f98, 2:5492, 2:462e, 2:3d02) were added after (`209 SAME ... 281 resolved
+references, 0 masked`); `WaitHundredths` (2:49e4) is OPEN: the exe adds the widened product into `dx:ax`, the compiler
+into the tick count's `cx:bx`. The four `JamScent` functions (6:94b6, 6:94f6,
 6:9536, 6:9576; `BT` is far, the others near) were added after (`204 SAME ... 275 resolved references, 0 masked`).
 `KillTailB` and `KillTailR` (6:42b0, 6:6762) are OPEN: the exe loads the segment of three arrays of segment 8 once, the
 compiler once per `extern __far` array. The four `ColonySmell` decay loops over the
