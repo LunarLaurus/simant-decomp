@@ -48,7 +48,11 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## Next
 
-1. The 90 functions of the launcher that nobody has matched. Two are OPEN with their first difference in the file:
+1. The one candidate of the earlier work that did not pass, and the 90 functions that nobody has written (106 before
+   2026-12-25). 64 small ones were written earlier: wrappers that call through the function tables `g_0040d99c` and
+   `g_0040d9a4` (`src/proc_tables.h`), two getters, two setters and two empty functions, and `fn_00404395`, which
+   calls `SetWindowPos` through the import table (the gate resolves `__imp_` names since Reddington PR 63); the gate
+   gave `496 SAME ... 1005 resolved references, 0 masked` then. Two are OPEN with their first difference in the file:
    `0x0040302d` (the exe keeps the calls for levels 0 and 1 apart, the compiler joins them) and `0x0040680b` (the exe
    addresses `[eax+esi-1]`, the compiler adds the two first; one byte longer in the exe).
 2. More of `SIMANTW.EXE`, smallest functions first (see below).
@@ -77,13 +81,19 @@ resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `224 SAME .
 generator in `tools/`: entries were added by hand in its format.
 
 - Calls to Windows (`USER`, `KERNEL`, `GDI` by ordinal) resolve through `--import-lib LIBW.LIB` (Reddington PR 62,
-  merged). The Windows declarations are in `src/simantw/winapi.h`.
+  merged): 30 functions that call Windows were `SAME` before 2026-12-25, each call checked against its module and
+  ordinal. The Windows declarations are in `src/simantw/winapi.h`, which gained `IsWindowVisible`, `IsZoomed`,
+  `CheckMenuItem`, `ModifyMenu` and `RemoveFontResource` on 2026-12-25 (not yet checked against the SDK's
+  `WINDOWS.H`, the return type of `CheckMenuItem` first).
 - C7-R gave every compile one fixed process id, from which the passes name their temporary files, so two compiles at
-  once hung. Its builds since 2026-12-23 give each compile its own, and the list gives the same count at `--jobs 1` and
-  `--jobs 2`. A run that shows `ERROR` is still repeated, never counted.
+  once hung. Its builds since 2026-12-23 give each compile its own: with one, the 155 gave `155 SAME` at `--jobs 1` and
+  at `--jobs 2`. One `--jobs 2` run had three gate errors: the gate's scan of the tree met another job's scratch
+  folder as it was removed. Reddington PR 73 (v0.24.1) fixed that; since then the 162 gave `162 SAME` at `--jobs 2`
+  with no `ERROR`. The runs of 2026-12-25 were all at `--jobs 2`. A run that shows `ERROR` is still repeated, never
+  counted.
 - Patterns that matched on 2026-12-25 (62 functions; `db_Exists` calls far-pointer `sprintf` and `access`,
   `UpdateAllWindows` is a `PeekMessage(WM_PAINT)` loop, `DosPunt` compares its two strings (155 bytes), and
-  `SetAntLion` passes `x` as a `char`, so the exe does not clear the high byte):
+  `SetAntLion` reads three named arrays of segment 9, each segment loaded on its own):
   - A far global of segment 9 named by `SIMANTW.SYM` is `extern int __far Name;`: one use gives the exe's
     `mov es, [word of DGROUP]`. Words the SYM file does not name are `static ... __far` in the module, which the gate
     reports as the module's own data (a weaker check than a named global).
@@ -99,12 +109,17 @@ generator in `tools/`: entries were added by hand in its format.
   (`xchg ah, al`) and `SRand1` to `SRand256` (5:158a to 5:16ae; they also use the unnamed word at `10:cbf2`, and a
   module `static` gave `DIFFERENT byte 22 (5:15c4): the module's _BSS starts at 10:8bfe by one use and 8900 by
   another`).
-- Open, first difference (a switch sweep of `/Oa`, `/Ow`, `/Oe`, `/Og`, `/Oo`, `/Oz`, `/Os`, `/Ot` moved none of them):
+- Open, first difference. Switch sweeps of 2026-12-25: `win_RectFillOutline` with `/Ow /Oe /Oz /Op /Oi /Os /Ot /Oa`,
+  `IsNotBarrier` with `/Oa /Ow /Oe /Og /Oo /Ot`, `UnpackFileClose` with `/Oa /Ow /Oe /Og /Oo /Oz /Os /Ot` moved
+  nothing; `WaitHundredths` and `IsThisPebble` were tried with `/Oa` only. Added to every header of the 224, `/Oa` gives
+  222 `SAME` and 2 `DIFFERENT` (`win_RectVOutline` and `win_RectHOutline`, whose pointer form then differs), and so
+  does `/Ow`, so neither is shown to be the program's switch; `win_SortRect` alone records `/Oa`.
   - `DialogAbortAll` (1:9ce6) fills `depth+1` words with `rep stosw`; `memset` gives `rep stosb` and loops give no
     string instruction. `InitGrassMap` (7:2096) is the same with a constant count.
   - `SGRand` (5:14a4) keeps the second draw in `di`, where `SGIRand`'s form keeps it in `ax`.
-  - `IsSamePlane` (5:97aa, two bytes long), `IsNotBarrier` (5:94a0), `IsLessThanHole` (5:9784) and `IsThisPebble`
-    (5:5f32): the exe ends the second test with a conditional jump, the compiler with `jmp SHORT` and a `nop`.
+  - `IsNotBarrier` (5:94a0), `IsLessThanHole` (5:9784) and `IsThisPebble` (5:5f32): the exe ends the second test with
+    a conditional jump, the compiler with `jmp SHORT` and a `nop`. `IsSamePlane` (5:97aa) is 34 bytes against 32: the
+    exe keeps its parameter in memory, the compiler copies it into `bx` (the opposite of `IsNotBarrier`).
   - `PlacePillTile` and `PillGetLife` swap `si` and `di`; so does `win_RectFillOutline` (7:b676).
   - `WaitHundredths` (2:49e4) adds the widened product into `dx:ax`, the compiler into the tick count's `cx:bx`.
   - `UnpackFileClose` (7:a84c, `close(unpackHandle)`) drops the argument with `pop ax`: `/Ox` gives `add sp, 2`, `/Os` the
