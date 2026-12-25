@@ -100,7 +100,8 @@ to the exe's but the gate refuses it (a gate gap: it does not follow `DS` loaded
 past an `ss`-prefixed read), `AlarmHere2` (6:947e, near) keeps its third parameter in memory where the compiler
 enregisters it, and `mySongIsDone` (2:a1a0) differs in code layout. The words of the records at `9:8d06` and
 `9:a434` that several functions read are now in `src/simantw/sounddata.h` and `infodata.h` (still static far data per
-file, with a `STAND-IN` array); the five functions that use them still give `232 SAME ... 362 resolved references, 0
+file, with a `STAND-IN` array; one definition plus `extern` declarations is not possible yet: the gate compiles each
+function alone and resolves an `extern` only through a name in `SIMANTW.SYM`, which these words lack); the five functions that use them still give `232 SAME ... 362 resolved references, 0
 masked`. Eight more (`snd_IsSongDone`, `IsMMMidiAvail`,
 `IsMMWaveAvail`, `InvalidUpdateEdit`, `win_MapChanged`, `OpenInfoWindow`, `NotMowed`, `BitmapImageSize`) gave `232
 SAME ... 362 resolved references, 0 masked`: a static far word that the exe reaches through a segment word keeps its
