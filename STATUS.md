@@ -67,7 +67,9 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 215, 4,762 bytes of its own 316,647 (1.50 percent). `win_DrawObjectNum`, `win_PrintTextInObj` and
+Matched functions: 218, 4,931 bytes of its own 316,647 (1.56 percent). `DrawYard`, `UpdateYard` (3:aea4, 3:aedc, the
+same code twice) and `GetDis` (5:1122, the squared distance by `__aFulmul`) came last (`218 SAME ... 314 resolved
+references, 0 masked`). Before them: `win_DrawObjectNum`, `win_PrintTextInObj` and
 `GCloseFonts` (7:bb64, 7:c088, 2:1768; `GCloseFonts` calls `RemoveFontResource`, GDI.136, with the string "fontres.fon",
 whose 12 bytes the gate compared) are the newest (`215 SAME ... 300 resolved references, 0 masked`).
 `snd_IsSongDone` (2:7ebe) is OPEN: it reads four unnamed words of segment 9 through one segment word, and neither
