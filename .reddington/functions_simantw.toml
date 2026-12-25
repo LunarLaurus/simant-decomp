@@ -1506,6 +1506,38 @@ size = 55
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "win_IsWinOpen"
+symbol = "_win_IsWinOpen"
+source = "src/simantw/win_IsWinOpen.c"
+address = "7:c256"
+size = 49
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_IsWinZoomed"
+symbol = "_win_IsWinZoomed"
+source = "src/simantw/win_IsWinZoomed.c"
+address = "7:c288"
+size = 49
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_IsCursorInObj"
+symbol = "_win_IsCursorInObj"
+source = "src/simantw/win_IsCursorInObj.c"
+address = "7:f742"
+size = 50
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsThisFood"
+symbol = "_IsThisFood"
+source = "src/simantw/IsThisFood.c"
+address = "5:5f04"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"
