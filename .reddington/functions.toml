@@ -1378,6 +1378,14 @@ size = 11
 flags = "/O1"
 
 [[function]]
+name = "sa_00406ac7"
+source = "src/sa_00406ac7.cpp"
+address = "0x00406ac7"
+size = 64
+flags = "/O1 /G6"
+symbol = "fn_00406ac7"
+
+[[function]]
 name = "sa_00406cd7"
 source = "src/sa_00406cd7.cpp"
 address = "0x00406cd7"
