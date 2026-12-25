@@ -6,6 +6,7 @@
 
 /* GUESS: the names; a window procedure that tries three handlers before the default one. The record is 0x28 bytes,
    cleared by fn_00405e55. */
+// STAND-IN: int[10], the whole record at +0x00, members unknown
 struct Message {
     int d[10];
 };

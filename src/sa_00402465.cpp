@@ -1,9 +1,11 @@
 // 0x00402465 MATCH flags=/O1 /G6 size=136
 /* GUESS: the names of the types and fields; the sizes follow the block copies of the exe. */
+// STAND-IN: int[72], the whole block at +0x00, members unknown
 struct Block72 {
     int d[72];
 };
 
+// STAND-IN: int[8], the whole block at +0x00, members unknown
 struct Block8 {
     int d[8];
 };

@@ -1,5 +1,6 @@
 // 0x00404f14 MATCH flags=/O1 /G6 size=97
 /* GUESS: a record of 0x120 bytes, copied as a whole; its members are unknown. */
+// STAND-IN: int[72], the whole record at +0x00, members unknown
 struct Record {
     int d[72];
 };
