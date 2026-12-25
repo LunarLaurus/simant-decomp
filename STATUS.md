@@ -91,7 +91,17 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 232, 5,624 bytes of its own 316,647 (1.78 percent). Eight more (`snd_IsSongDone`, `IsMMMidiAvail`,
+Matched functions: 242, 6,242 bytes of its own 316,647 (1.97 percent). Ten more (`MultiMediaSong`, `StealFoodB`,
+`StealFoodR`, `SendBoyMsg`, `FloodNestB`, `DoPreLoadInits`, `ClearMapScentButtons`, `YellowHelp`, `DrawForSale`,
+`EraseMapCursor`) gave `242 SAME ... 424 resolved references, 0 masked`. `StealFoodB` and `StealFoodR` index `MapB`
+and `MapR` (DGROUP 0x48e8 and 0x58e8), not `LifeB` and `LifeR`: a first draft with `LifeB[x - 256]` also gave `SAME`
+because the two offsets differ by 0x4000, and was corrected to the named tables. `DecEatB` (6:48f8) has code identical
+to the exe's but the gate refuses it (a gate gap: it does not follow `DS` loaded with the segment of `EatCountB`
+past an `ss`-prefixed read), `AlarmHere2` (6:947e, near) keeps its third parameter in memory where the compiler
+enregisters it, and `mySongIsDone` (2:a1a0) differs in code layout. The words of the records at `9:8d06` and
+`9:a434` that several functions read are now in `src/simantw/sounddata.h` and `infodata.h` (still static far data per
+file, with a `STAND-IN` array); the five functions that use them still give `232 SAME ... 362 resolved references, 0
+masked`. Eight more (`snd_IsSongDone`, `IsMMMidiAvail`,
 `IsMMWaveAvail`, `InvalidUpdateEdit`, `win_MapChanged`, `OpenInfoWindow`, `NotMowed`, `BitmapImageSize`) gave `232
 SAME ... 362 resolved references, 0 masked`: a static far word that the exe reaches through a segment word keeps its
 offset when the unused words before it are written as a `// STAND-IN:` array, and a DGROUP variable reached through a
@@ -101,11 +111,11 @@ high byte into `ah`. Its seven code segments hold 334,099 bytes;
 the C run-time library is 17,452 of them, `4:0000` to `4:442c` at the start of segment 4 (`_TEXT`), where
 `SIMANTW.SYM` names the library's functions. The rest of segment 4 is the game's own (tile, scroll and window routines,
 `_CheatKeys`, its NetBIOS and memory wrappers). The range is in `.reddington/modules.toml`; it rests on the names,
-so it is contributor-claimed. 40 of the 232 are empty functions.
+so it is contributor-claimed. 40 of the 242 are empty functions.
 `KillSpider` needs the Reddington gate fix that compares each data item alone (Reddington PR 59, merged). Each is `SAME`
 in the Reddington gate's 16-bit mode with `--compiler msc-7.0` (Microsoft C/C++ 7.0 run as C7-R,
 `/AM /G2 /Ox /Gs`; `win_SortRect` also needs `/Oa`, which the header and the list record), every global and call
-resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `232 SAME ... 362 resolved references, 0 masked`.
+resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `242 SAME ... 424 resolved references, 0 masked`.
 `SIMANTW.SYM` names 1,313 functions; Ghidra finds 1,366. The list `.reddington/functions_simantw.toml` has no
 generator in `tools/`: entries were added by hand in its format.
 
@@ -160,5 +170,9 @@ generator in `tools/`: entries were added by hand in its format.
   - `RallocFree` (2:5936): the exe keeps a far pointer's offset in `di` and loads `es` from the stack; the compiler
     uses `les bx` (48 bytes against 53).
   - `mem_free` (2:54ca) cannot be written in this tree: its file name differs from `mem_Free.c` only in case.
+- Library candidates, skipped as not the program's own code (to be classified by bytes): `printf` (2:6388), `atoi`,
+  `isalpha`, `isupper`, `islower`, `isdigit`, `isxdigit`, `isspace`, `ispunct`, `isalnum`, `isprint`, `isgraph`
+  (4:3e8e to 4:3fb9), `_exchange` (4:6e05), and, in the game's own part of the code but looking like library helpers,
+  `FlipWord`, `FlipLong`, `BlockMove`, `MemRChr`, `ClearBuffer`, `InitTree`.
 - Not tried yet: `GetSRandSeed`, `SetSRandSeed` and `SeedSRand` (5:1506 to 5:152a), which use the unnamed word at
   `10:cbf2`.

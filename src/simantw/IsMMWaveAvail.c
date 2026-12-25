@@ -1,13 +1,12 @@
 // 2:773c MATCH flags=/AM /G2 /Ox /Gs size=42
-// GetProcAddress is KERNEL.50 in the exe's import. The module handle at 9:8d08 is not named by
-// SIMANTW.SYM; its name and type are guesses.
+// GetProcAddress is KERNEL.50 in the exe's import. The module handle is the first word of the record at 9:8d08
+// (sounddata.h; not named by SIMANTW.SYM, so its name and type are guesses).
 #include "winapi.h"
-
-static HANDLE __far mmModule;
+#include "sounddata.h"
 
 int __far IsMMWaveAvail(void)
 {
-    FARPROC proc = GetProcAddress(mmModule, "waveOutGetNumDevs");
+    FARPROC proc = GetProcAddress(songModule, "waveOutGetNumDevs");
 
     if (proc != 0)
         return proc();
