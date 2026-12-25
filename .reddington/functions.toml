@@ -57,6 +57,14 @@ flags = "/O1 /G6"
 symbol = "fn_00401872"
 
 [[function]]
+name = "sa_00401dd6"
+source = "src/sa_00401dd6.cpp"
+address = "0x00401dd6"
+size = 156
+flags = "/O1 /G6"
+symbol = "fn_00401dd6"
+
+[[function]]
 name = "sa_00402069"
 source = "src/sa_00402069.cpp"
 address = "0x00402069"
@@ -295,6 +303,14 @@ size = 103
 flags = "/O1"
 
 [[function]]
+name = "sa_00403fe6"
+source = "src/sa_00403fe6.cpp"
+address = "0x00403fe6"
+size = 153
+flags = "/O1 /G6"
+symbol = "fn_00403fe6"
+
+[[function]]
 name = "sa_004042a9"
 source = "src/sa_004042a9.cpp"
 address = "0x004042a9"
@@ -407,6 +423,14 @@ address = "0x00404f14"
 size = 97
 flags = "/O1 /G6"
 symbol = "fn_00404f14"
+
+[[function]]
+name = "sa_00405274"
+source = "src/sa_00405274.cpp"
+address = "0x00405274"
+size = 89
+flags = "/O1 /G6"
+symbol = "fn_00405274"
 
 [[function]]
 name = "sa_004052cd"
@@ -1698,6 +1722,14 @@ size = 5
 flags = "/O1"
 
 [[function]]
+name = "sa_00406f14"
+source = "src/sa_00406f14.cpp"
+address = "0x00406f14"
+size = 112
+flags = "/O1 /G6"
+symbol = "fn_00406f14"
+
+[[function]]
 name = "sa_00406f84"
 source = "src/sa_00406f84.cpp"
 address = "0x00406f84"
@@ -1740,11 +1772,40 @@ size = 12
 flags = "/O1"
 
 [[function]]
+name = "sa_00407078"
+source = "src/sa_00407078.cpp"
+address = "0x00407078"
+size = 76
+flags = "/O1 /G6"
+
+[[function]]
+name = "sa_004070c4"
+source = "src/sa_004070c4.cpp"
+address = "0x004070c4"
+size = 82
+flags = "/O1 /G6"
+
+[[function]]
+name = "sa_00407146"
+source = "src/sa_00407146.cpp"
+address = "0x00407146"
+size = 76
+flags = "/O1 /G6"
+
+[[function]]
 name = "sa_00407192"
 source = "src/sa_00407192.cpp"
 address = "0x00407192"
 size = 7
 flags = "/O1"
+
+[[function]]
+name = "sa_00407199"
+source = "src/sa_00407199.cpp"
+address = "0x00407199"
+size = 107
+flags = "/O1 /G6"
+symbol = "fn_00407199"
 
 [[function]]
 name = "sa_00407204"
@@ -1809,6 +1870,14 @@ source = "src/sa_00407309.cpp"
 address = "0x00407309"
 size = 7
 flags = "/O1"
+
+[[function]]
+name = "sa_00407310"
+source = "src/sa_00407310.cpp"
+address = "0x00407310"
+size = 77
+flags = "/O1 /G6"
+symbol = "fn_00407310"
 
 [[function]]
 name = "sa_0040735d"
