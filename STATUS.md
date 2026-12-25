@@ -67,8 +67,10 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 188, 3,345 bytes of its own 316,647 (1.06 percent). Eight more of 2026-12-25 gave `188 SAME ...
-235 resolved references, 0 masked`: the six `win_MakeObj...` flag setters (7:ea02 to 7:eb68, each locks the window,
+Matched functions: 192, 3,588 bytes of its own 316,647 (1.13 percent). `win_SetObjSelectableState`,
+`win_SetObjAutoToggleState`, `win_SetObjSelFlashState` and `win_IsObjSelected` (7:e9c4, 7:ea5e, 7:eafa, 7:f70a) match
+with the object's flag word written as a bit-field: assigning a bit-field from a variable gives the exe's
+xor-and-xor sequence. Eight more of 2026-12-25 gave `188 SAME ... 235 resolved references, 0 masked`: the six `win_MakeObj...` flag setters (7:ea02 to 7:eb68, each locks the window,
 sets or clears one flag byte of `win_ObjAddr(obj)` and unlocks), `ConvColor` and `GPutImgS` (which builds a two-word
 struct from its first two arguments, as the exe does). Six more (`ClearListB`,
 `ClearListR`, `OverlayOutsideTiles`, `OverlayInsideTiles`, `ButtonHeldInit`, `win_DrawInfoWindow`) store into segment 9

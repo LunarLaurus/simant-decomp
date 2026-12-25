@@ -1474,6 +1474,38 @@ size = 46
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "win_SetObjSelectableState"
+symbol = "_win_SetObjSelectableState"
+source = "src/simantw/win_SetObjSelectableState.c"
+address = "7:e9c4"
+size = 62
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetObjAutoToggleState"
+symbol = "_win_SetObjAutoToggleState"
+source = "src/simantw/win_SetObjAutoToggleState.c"
+address = "7:ea5e"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetObjSelFlashState"
+symbol = "_win_SetObjSelFlashState"
+source = "src/simantw/win_SetObjSelFlashState.c"
+address = "7:eafa"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_IsObjSelected"
+symbol = "_win_IsObjSelected"
+source = "src/simantw/win_IsObjSelected.c"
+address = "7:f70a"
+size = 55
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"
