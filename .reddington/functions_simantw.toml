@@ -1666,6 +1666,30 @@ size = 48
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "win_DrawObjectNum"
+symbol = "_win_DrawObjectNum"
+source = "src/simantw/win_DrawObjectNum.c"
+address = "7:bb64"
+size = 47
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_PrintTextInObj"
+symbol = "_win_PrintTextInObj"
+source = "src/simantw/win_PrintTextInObj.c"
+address = "7:c088"
+size = 41
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GCloseFonts"
+symbol = "_GCloseFonts"
+source = "src/simantw/GCloseFonts.c"
+address = "2:1768"
+size = 42
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"

@@ -67,7 +67,11 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 212, 4,632 bytes of its own 316,647 (1.46 percent). `SetMenuItemState`, `SetMenuOptionState` and
+Matched functions: 215, 4,762 bytes of its own 316,647 (1.50 percent). `win_DrawObjectNum`, `win_PrintTextInObj` and
+`GCloseFonts` (7:bb64, 7:c088, 2:1768; `GCloseFonts` calls `RemoveFontResource`, GDI.136, with the string "fontres.fon",
+whose 12 bytes the gate compared) are the newest (`215 SAME ... 300 resolved references, 0 masked`).
+`snd_IsSongDone` (2:7ebe) is OPEN: it reads four unnamed words of segment 9 through one segment word, and neither
+separate statics nor a static struct reproduce the layout. `SetMenuItemState`, `SetMenuOptionState` and
 `SetMenuOptionText` (2:4c36, 2:4c6c, 2:4c9e; `CheckMenuItem` USER.154 and `ModifyMenu` USER.414 added to `winapi.h`)
 went in last (`212 SAME ... 287 resolved references, 0 masked`); their sixteen menu handles at `9:7262` are a `static
 far` of the module, which the gate reports as the module's own data. Before them: `GRectInv`, `GRectFill`, `mem_LockLevel`,
