@@ -1746,6 +1746,22 @@ size = 58
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "DosPunt"
+symbol = "_DosPunt"
+source = "src/simantw/DosPunt.c"
+address = "7:8f0c"
+size = 57
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetAntLion"
+symbol = "_SetAntLion"
+source = "src/simantw/SetAntLion.c"
+address = "7:4ad8"
+size = 57
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"

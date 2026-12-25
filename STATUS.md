@@ -64,15 +64,15 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 222, 5,147 bytes of its own 316,647 (1.63 percent). Its seven code segments hold 334,099 bytes;
+Matched functions: 224, 5,261 bytes of its own 316,647 (1.66 percent). Its seven code segments hold 334,099 bytes;
 the C run-time library is 17,452 of them, `4:0000` to `4:442c` at the start of segment 4 (`_TEXT`), where
 `SIMANTW.SYM` names the library's functions. The rest of segment 4 is the game's own (tile, scroll and window routines,
 `_CheatKeys`, its NetBIOS and memory wrappers). The range is in `.reddington/modules.toml`; it rests on the names,
-so it is contributor-claimed. 40 of the 222 are empty functions.
+so it is contributor-claimed. 40 of the 224 are empty functions.
 `KillSpider` needs the Reddington gate fix that compares each data item alone (Reddington PR 59, merged). Each is `SAME`
 in the Reddington gate's 16-bit mode with `--compiler msc-7.0` (Microsoft C/C++ 7.0 run as C7-R,
 `/AM /G2 /Ox /Gs`; `win_SortRect` also needs `/Oa`, which the header and the list record), every global and call
-resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `222 SAME ... 323 resolved references, 0 masked`.
+resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `224 SAME ... 337 resolved references, 0 masked`.
 `SIMANTW.SYM` names 1,313 functions; Ghidra finds 1,366. The list `.reddington/functions_simantw.toml` has no
 generator in `tools/`: entries were added by hand in its format.
 
@@ -81,8 +81,9 @@ generator in `tools/`: entries were added by hand in its format.
 - C7-R gave every compile one fixed process id, from which the passes name their temporary files, so two compiles at
   once hung. Its builds since 2026-12-23 give each compile its own, and the list gives the same count at `--jobs 1` and
   `--jobs 2`. A run that shows `ERROR` is still repeated, never counted.
-- Patterns that matched on 2026-12-25 (60 functions; `db_Exists` calls far-pointer `sprintf` and `access`, and
-  `UpdateAllWindows` is a `PeekMessage(WM_PAINT)` loop):
+- Patterns that matched on 2026-12-25 (62 functions; `db_Exists` calls far-pointer `sprintf` and `access`,
+  `UpdateAllWindows` is a `PeekMessage(WM_PAINT)` loop, `DosPunt` compares its two strings (155 bytes), and
+  `SetAntLion` passes `x` as a `char`, so the exe does not clear the high byte):
   - A far global of segment 9 named by `SIMANTW.SYM` is `extern int __far Name;`: one use gives the exe's
     `mov es, [word of DGROUP]`. Words the SYM file does not name are `static ... __far` in the module, which the gate
     reports as the module's own data (a weaker check than a named global).
