@@ -8,12 +8,12 @@ module, apart from the game's total.
 
 ## Count
 
-Matched functions: 496, 8,966 bytes of at most 36,267 (24.72 percent).
+Matched functions: 515, 9,885 bytes of at most 36,267 (27.26 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 605 | 36,267 | 496, 8,966 bytes (24.72 percent) | not recorded | contributor-claimed |
-| The program's own code | 605 | 28,841 | 496, 8,966 bytes (31.09 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 605 | 36,267 | 515, 9,885 bytes (27.26 percent) | not recorded | contributor-claimed |
+| The program's own code | 605 | 28,841 | 515, 9,885 bytes (34.27 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 5 | 519 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -41,14 +41,22 @@ global resolved against the original and no byte masked. Count a function only o
 - An import thunk the earlier work had written as C (0x004011b6, `jmp` to `MSVCRT.dll!_initterm`) was
   removed: the linker writes it, so it is not the program's code.
 - 622 functions is Ghidra's count (`ghidra_functions.txt`, Ghidra 12.1.2).
+- 19 more were matched on 2026-12-25 with a recompiled Visual C++ 5.0 SP3 on a LAN host. 18 need `/G6`
+  beside `/O1` (the header says `flags=/O1 /G6`): with `/O1` alone the compiler places `push esi` and the first loads
+  in a different order from the exe. `0x00406ac7` returns the global it sets, as the exe leaves it in `eax`. The gate
+  gives `515 SAME ... 1042 resolved references, 0 masked` on the whole list. With `/G6` added to the header of every
+  one of the 515 (a scratch copy of the tree), the gate also gives `515 SAME ... 1042 resolved references, 0 masked`,
+  so `/G6` fits the whole program; the headers of the 496 older functions were left as they were, for the maintainer.
 
 ## Next
 
-1. The one candidate of the earlier work that did not pass, and the 106 functions that nobody has written. 64 small
-   ones are written: wrappers that call through the function tables `g_0040d99c` and `g_0040d9a4`
-   (`src/proc_tables.h`), two getters, two setters and two empty functions, and `fn_00404395`, which calls
-   `SetWindowPos` through the import table (the gate resolves `__imp_` names since Reddington PR 63); the gate gives
-   `496 SAME ... 1005 resolved references, 0 masked`. Three more are OPEN with their first difference.
+1. The one candidate of the earlier work that did not pass, and the 90 functions that nobody has written (106 before
+   2026-12-25). 64 small ones were written earlier: wrappers that call through the function tables `g_0040d99c` and
+   `g_0040d9a4` (`src/proc_tables.h`), two getters, two setters and two empty functions, and `fn_00404395`, which
+   calls `SetWindowPos` through the import table (the gate resolves `__imp_` names since Reddington PR 63); the gate
+   gave `496 SAME ... 1005 resolved references, 0 masked` then. Two are OPEN with their first difference in the file:
+   `0x0040302d` (the exe keeps the calls for levels 0 and 1 apart, the compiler joins them) and `0x0040680b` (the exe
+   addresses `[eax+esi-1]`, the compiler adds the two first; one byte longer in the exe).
 2. More of `SIMANTW.EXE`, smallest functions first (see below).
 3. Confirm the C run-time library's range in `SIMANTW.EXE` byte by byte, by matching the objects of C 7.0's `MLIBCW.LIB`
    and its companions against segment 4. By name it holds: 173 of the 182 `SIMANTW.SYM` names below `4:442c` are
@@ -62,33 +70,70 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 162, 2,631 bytes of its own 316,647 (0.83 percent). Its seven code segments hold 334,099 bytes;
+Matched functions: 224, 5,261 bytes of its own 316,647 (1.66 percent). Its seven code segments hold 334,099 bytes;
 the C run-time library is 17,452 of them, `4:0000` to `4:442c` at the start of segment 4 (`_TEXT`), where
 `SIMANTW.SYM` names the library's functions. The rest of segment 4 is the game's own (tile, scroll and window routines,
 `_CheatKeys`, its NetBIOS and memory wrappers). The range is in `.reddington/modules.toml`; it rests on the names,
-so it is contributor-claimed. 40 of the 162 are empty functions.
+so it is contributor-claimed. 40 of the 224 are empty functions.
 `KillSpider` needs the Reddington gate fix that compares each data item alone (Reddington PR 59, merged). Each is `SAME`
 in the Reddington gate's 16-bit mode with `--compiler msc-7.0` (Microsoft C/C++ 7.0 run as C7-R,
-`/AM /G2 /Ox /Gs`), every global and call resolved through `SIMANTW.SYM`, nothing masked. `SIMANTW.SYM`
-names 1,313 functions; Ghidra finds 1,366.
+`/AM /G2 /Ox /Gs`; `win_SortRect` also needs `/Oa`, which the header and the list record), every global and call
+resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `224 SAME ... 337 resolved references, 0 masked`.
+`SIMANTW.SYM` names 1,313 functions; Ghidra finds 1,366. The list `.reddington/functions_simantw.toml` has no
+generator in `tools/`: entries were added by hand in its format.
 
 - Calls to Windows (`USER`, `KERNEL`, `GDI` by ordinal) resolve through `--import-lib LIBW.LIB` (Reddington PR 62,
-  merged): 30 functions that call Windows are `SAME`, each call checked against its module and ordinal. The Windows
-  declarations are in `src/simantw/winapi.h`.
+  merged): 30 functions that call Windows were `SAME` before 2026-12-25, each call checked against its module and
+  ordinal. The Windows declarations are in `src/simantw/winapi.h`, which gained `IsWindowVisible`, `IsZoomed`,
+  `CheckMenuItem`, `ModifyMenu` and `RemoveFontResource` on 2026-12-25 (not yet checked against the SDK's
+  `WINDOWS.H`, the return type of `CheckMenuItem` first).
 - C7-R gave every compile one fixed process id, from which the passes name their temporary files, so two compiles at
-  once hung. Its builds since 2026-12-23 give each compile its own: with one, the 155 give `155 SAME` at `--jobs 1` and
+  once hung. Its builds since 2026-12-23 give each compile its own: with one, the 155 gave `155 SAME` at `--jobs 1` and
   at `--jobs 2`. One `--jobs 2` run had three gate errors: the gate's scan of the tree met another job's scratch
-  folder as it was removed. Reddington PR 73 (v0.24.1) fixed that; since then the 162 give `162 SAME` at `--jobs 2`
-  with no `ERROR`. A run that shows `ERROR` is still repeated, never counted.
+  folder as it was removed. Reddington PR 73 (v0.24.1) fixed that; since then the 162 gave `162 SAME` at `--jobs 2`
+  with no `ERROR`. The runs of 2026-12-25 were all at `--jobs 2`. A run that shows `ERROR` is still repeated, never
+  counted.
+- Patterns that matched on 2026-12-25 (62 functions; `db_Exists` calls far-pointer `sprintf` and `access`,
+  `UpdateAllWindows` is a `PeekMessage(WM_PAINT)` loop, `DosPunt` compares its two strings (155 bytes), and
+  `SetAntLion` reads three named arrays of segment 9, each segment loaded on its own):
+  - A far global of segment 9 named by `SIMANTW.SYM` is `extern int __far Name;`: one use gives the exe's
+    `mov es, [word of DGROUP]`. Words the SYM file does not name are `static ... __far` in the module, which the gate
+    reports as the module's own data (a weaker check than a named global).
+  - Assigning a bit-field from a variable gives the exe's xor-and-xor store (`win_SetObj...State`).
+  - `GPutImg` and `GPutImgS` build a two-word struct from their first two arguments, as the exe does.
+  - The `ColonySmell` and `JamScent` functions over `PherMap..` are `__near` (`JamScentBT` is far), with two-dimensional
+    `PherMap..[64][32]` indexing for the decay loops.
+  - `win_SortRect` needs `/Oa` (or `/Ow`) beside `/Ox`: found by a switch sweep.
+  - `win_RectVOutline` and `win_RectHOutline` reach the exe's bytes only when the stack byte of edge flags is changed
+    through a pointer to it (a guess at the original form).
 - `UnpackSetBuf` (7:a79a) and `invert` (7:f846) look hand-written in assembly (`les`/`mov es` stores, `pop bp`
-  without `leave`, `stosb` and `loop`), which C 7.0 does not produce at these switches.
-- Open, first difference: `DialogAbortAll` (1:9ce6) fills `depth+1` words with `rep stosw`; `memset` gives
-  `rep stosb` and loops give no string instruction. `SGRand` (5:14a4) keeps the second draw in `di`, where
-  `SGIRand`'s form keeps it in `ax`. `IsSamePlane`, `IsNotBarrier` and `IsLessThanHole` differ in whether the
-  argument is held in a register. `PlacePillTile` and `PillGetLife` swap `si` and `di`. `UnpackFileClose` (7:a84c,
-  `close(unpackHandle)`) drops the argument with `pop ax`: `/Ox` gives `add sp, 2`, `/Os` the right size but
-  `pop bx`, and a `void` prototype of `close` does not change it.
-- Not tried yet: `GetSRandSeed`, `SetSRandSeed` and `SeedSRand` (5:1506 to 5:152a) use a word at `10:cbf2`, after
-  `_edata`, which `SIMANTW.SYM` does not name. `ClearListB`, `ClearListR` and the two `Overlay...Tiles` (5:30e8,
-  5:30f4, 7:78b2, 7:78be) store into segment 9 (`ListIndexB`, `ListIndexR`, `Barrier`) with the segment read from
-  a word of `DGROUP` (`mov es, [0xc428]`) where `extern int __far` gives `mov ax, seg`.
+  without `leave`, `stosb` and `loop`), which C 7.0 does not produce at these switches. So do `FlipWord` and `FlipLong`
+  (`xchg ah, al`) and `SRand1` to `SRand256` (5:158a to 5:16ae; they also use the unnamed word at `10:cbf2`, and a
+  module `static` gave `DIFFERENT byte 22 (5:15c4): the module's _BSS starts at 10:8bfe by one use and 8900 by
+  another`).
+- Open, first difference. Switch sweeps of 2026-12-25: `win_RectFillOutline` with `/Ow /Oe /Oz /Op /Oi /Os /Ot /Oa`,
+  `IsNotBarrier` with `/Oa /Ow /Oe /Og /Oo /Ot`, `UnpackFileClose` with `/Oa /Ow /Oe /Og /Oo /Oz /Os /Ot` moved
+  nothing; `WaitHundredths` and `IsThisPebble` were tried with `/Oa` only. Added to every header of the 224, `/Oa` gives
+  222 `SAME` and 2 `DIFFERENT` (`win_RectVOutline` and `win_RectHOutline`, whose pointer form then differs), and so
+  does `/Ow`, so neither is shown to be the program's switch; `win_SortRect` alone records `/Oa`.
+  - `DialogAbortAll` (1:9ce6) fills `depth+1` words with `rep stosw`; `memset` gives `rep stosb` and loops give no
+    string instruction. `InitGrassMap` (7:2096) is the same with a constant count.
+  - `SGRand` (5:14a4) keeps the second draw in `di`, where `SGIRand`'s form keeps it in `ax`.
+  - `IsNotBarrier` (5:94a0), `IsLessThanHole` (5:9784) and `IsThisPebble` (5:5f32): the exe ends the second test with
+    a conditional jump, the compiler with `jmp SHORT` and a `nop`. `IsSamePlane` (5:97aa) is 34 bytes against 32: the
+    exe keeps its parameter in memory, the compiler copies it into `bx` (the opposite of `IsNotBarrier`).
+  - `PlacePillTile` and `PillGetLife` swap `si` and `di`; so does `win_RectFillOutline` (7:b676).
+  - `WaitHundredths` (2:49e4) adds the widened product into `dx:ax`, the compiler into the tick count's `cx:bx`.
+  - `UnpackFileClose` (7:a84c, `close(unpackHandle)`) drops the argument with `pop ax`: `/Ox` gives `add sp, 2`, `/Os` the
+    right size but `pop bx`.
+  - `KillTailB`, `KillTailR` (6:42b0, 6:6762) and `FindInAList`, `FindInBList`, `FindInRList` (5:2c42, 5:2c86, 5:2cce):
+    the exe loads the segment of three arrays of segment 8 once, the compiler once per `extern __far` array. Declaring
+    the arrays with the compiler's based-pointer keyword on one segment name gives the exe's code exactly (checked on
+    `FindInAList`), but the gate refuses a source that holds that keyword, anywhere in the tree.
+  - `snd_IsSongDone` (2:7ebe) reads four unnamed words of segment 9 through one segment word; neither separate statics
+    nor a static struct reproduce the layout.
+  - `RallocFree` (2:5936): the exe keeps a far pointer's offset in `di` and loads `es` from the stack; the compiler
+    uses `les bx` (48 bytes against 53).
+  - `mem_free` (2:54ca) cannot be written in this tree: its file name differs from `mem_Free.c` only in case.
+- Not tried yet: `GetSRandSeed`, `SetSRandSeed` and `SeedSRand` (5:1506 to 5:152a), which use the unnamed word at
+  `10:cbf2`.

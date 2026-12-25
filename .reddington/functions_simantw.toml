@@ -1296,3 +1296,499 @@ source = "src/simantw/DbgPunt.c"
 address = "7:e3aa"
 size = 3
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaAlloc"
+symbol = "_MaAlloc"
+source = "src/simantw/MaAlloc.c"
+address = "4:81b8"
+size = 15
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaFree"
+symbol = "_MaFree"
+source = "src/simantw/MaFree.c"
+address = "4:81c8"
+size = 16
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaReAlloc"
+symbol = "_MaReAlloc"
+source = "src/simantw/MaReAlloc.c"
+address = "4:81d8"
+size = 19
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaFreeHandle"
+symbol = "_MaFreeHandle"
+source = "src/simantw/MaFreeHandle.c"
+address = "4:8244"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaLock"
+symbol = "_MaLock"
+source = "src/simantw/MaLock.c"
+address = "4:8252"
+size = 23
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaUnlock"
+symbol = "_MaUnlock"
+source = "src/simantw/MaUnlock.c"
+address = "4:826a"
+size = 18
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "_font_FontHeight"
+symbol = "__font_FontHeight"
+source = "src/simantw/_font_FontHeight.c"
+address = "7:adc0"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "_font_LineHeight"
+symbol = "__font_LineHeight"
+source = "src/simantw/_font_LineHeight.c"
+address = "7:adce"
+size = 17
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ClearListB"
+symbol = "_ClearListB"
+source = "src/simantw/ClearListB.c"
+address = "5:30e8"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ClearListR"
+symbol = "_ClearListR"
+source = "src/simantw/ClearListR.c"
+address = "5:30f4"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OverlayOutsideTiles"
+symbol = "_OverlayOutsideTiles"
+source = "src/simantw/OverlayOutsideTiles.c"
+address = "7:78b2"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OverlayInsideTiles"
+symbol = "_OverlayInsideTiles"
+source = "src/simantw/OverlayInsideTiles.c"
+address = "7:78be"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ButtonHeldInit"
+symbol = "_ButtonHeldInit"
+source = "src/simantw/ButtonHeldInit.c"
+address = "2:4a2c"
+size = 33
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_DrawInfoWindow"
+symbol = "_win_DrawInfoWindow"
+source = "src/simantw/win_DrawInfoWindow.c"
+address = "4:534e"
+size = 25
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ConvColor"
+symbol = "_ConvColor"
+source = "src/simantw/ConvColor.c"
+address = "2:4c0e"
+size = 39
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GPutImgS"
+symbol = "_GPutImgS"
+source = "src/simantw/GPutImgS.c"
+address = "2:3d8a"
+size = 39
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjSelectable"
+symbol = "_win_MakeObjSelectable"
+source = "src/simantw/win_MakeObjSelectable.c"
+address = "7:ea02"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjUnselectable"
+symbol = "_win_MakeObjUnselectable"
+source = "src/simantw/win_MakeObjUnselectable.c"
+address = "7:ea30"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjAutoToggle"
+symbol = "_win_MakeObjAutoToggle"
+source = "src/simantw/win_MakeObjAutoToggle.c"
+address = "7:ea9e"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjUnAutoToggle"
+symbol = "_win_MakeObjUnAutoToggle"
+source = "src/simantw/win_MakeObjUnAutoToggle.c"
+address = "7:eacc"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjSelFlash"
+symbol = "_win_MakeObjSelFlash"
+source = "src/simantw/win_MakeObjSelFlash.c"
+address = "7:eb3a"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeObjUnSelFlash"
+symbol = "_win_MakeObjUnSelFlash"
+source = "src/simantw/win_MakeObjUnSelFlash.c"
+address = "7:eb68"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetObjSelectableState"
+symbol = "_win_SetObjSelectableState"
+source = "src/simantw/win_SetObjSelectableState.c"
+address = "7:e9c4"
+size = 62
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetObjAutoToggleState"
+symbol = "_win_SetObjAutoToggleState"
+source = "src/simantw/win_SetObjAutoToggleState.c"
+address = "7:ea5e"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetObjSelFlashState"
+symbol = "_win_SetObjSelFlashState"
+source = "src/simantw/win_SetObjSelFlashState.c"
+address = "7:eafa"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_IsObjSelected"
+symbol = "_win_IsObjSelected"
+source = "src/simantw/win_IsObjSelected.c"
+address = "7:f70a"
+size = 55
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_IsWinOpen"
+symbol = "_win_IsWinOpen"
+source = "src/simantw/win_IsWinOpen.c"
+address = "7:c256"
+size = 49
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_IsWinZoomed"
+symbol = "_win_IsWinZoomed"
+source = "src/simantw/win_IsWinZoomed.c"
+address = "7:c288"
+size = 49
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_IsCursorInObj"
+symbol = "_win_IsCursorInObj"
+source = "src/simantw/win_IsCursorInObj.c"
+address = "7:f742"
+size = 50
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsThisFood"
+symbol = "_IsThisFood"
+source = "src/simantw/IsThisFood.c"
+address = "5:5f04"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ColonySmellBN"
+symbol = "_ColonySmellBN"
+source = "src/simantw/ColonySmellBN.c"
+address = "6:92aa"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ColonySmellRN"
+symbol = "_ColonySmellRN"
+source = "src/simantw/ColonySmellRN.c"
+address = "6:92d8"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ColonySmellBT"
+symbol = "_ColonySmellBT"
+source = "src/simantw/ColonySmellBT.c"
+address = "6:9306"
+size = 62
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ColonySmellRT"
+symbol = "_ColonySmellRT"
+source = "src/simantw/ColonySmellRT.c"
+address = "6:9344"
+size = 60
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "JamScentBN"
+symbol = "_JamScentBN"
+source = "src/simantw/JamScentBN.c"
+address = "6:94b6"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "JamScentRN"
+symbol = "_JamScentRN"
+source = "src/simantw/JamScentRN.c"
+address = "6:94f6"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "JamScentBT"
+symbol = "_JamScentBT"
+source = "src/simantw/JamScentBT.c"
+address = "6:9536"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "JamScentRT"
+symbol = "_JamScentRT"
+source = "src/simantw/JamScentRT.c"
+address = "6:9576"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GRectInv"
+symbol = "_GRectInv"
+source = "src/simantw/GRectInv.c"
+address = "2:0eb2"
+size = 43
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GRectFill"
+symbol = "_GRectFill"
+source = "src/simantw/GRectFill.c"
+address = "2:0f98"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "mem_LockLevel"
+symbol = "_mem_LockLevel"
+source = "src/simantw/mem_LockLevel.c"
+address = "2:5492"
+size = 41
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ms_Delay"
+symbol = "_ms_Delay"
+source = "src/simantw/ms_Delay.c"
+address = "2:462e"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GPutImg"
+symbol = "_GPutImg"
+source = "src/simantw/GPutImg.c"
+address = "2:3d02"
+size = 57
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetMenuItemState"
+symbol = "_SetMenuItemState"
+source = "src/simantw/SetMenuItemState.c"
+address = "2:4c36"
+size = 53
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetMenuOptionState"
+symbol = "_SetMenuOptionState"
+source = "src/simantw/SetMenuOptionState.c"
+address = "2:4c6c"
+size = 50
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetMenuOptionText"
+symbol = "_SetMenuOptionText"
+source = "src/simantw/SetMenuOptionText.c"
+address = "2:4c9e"
+size = 48
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_DrawObjectNum"
+symbol = "_win_DrawObjectNum"
+source = "src/simantw/win_DrawObjectNum.c"
+address = "7:bb64"
+size = 47
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_PrintTextInObj"
+symbol = "_win_PrintTextInObj"
+source = "src/simantw/win_PrintTextInObj.c"
+address = "7:c088"
+size = 41
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GCloseFonts"
+symbol = "_GCloseFonts"
+source = "src/simantw/GCloseFonts.c"
+address = "2:1768"
+size = 42
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DrawYard"
+symbol = "_DrawYard"
+source = "src/simantw/DrawYard.c"
+address = "3:aea4"
+size = 56
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "UpdateYard"
+symbol = "_UpdateYard"
+source = "src/simantw/UpdateYard.c"
+address = "3:aedc"
+size = 56
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetDis"
+symbol = "_GetDis"
+source = "src/simantw/GetDis.c"
+address = "5:1122"
+size = 57
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SortRect"
+symbol = "_win_SortRect"
+source = "src/simantw/win_SortRect.c"
+address = "7:e3ae"
+size = 50
+flags = "/AM /G2 /Ox /Oa /Gs"
+
+[[function]]
+name = "db_Exists"
+symbol = "_db_Exists"
+source = "src/simantw/db_Exists.c"
+address = "7:8176"
+size = 54
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OpenMapYard"
+symbol = "_OpenMapYard"
+source = "src/simantw/OpenMapYard.c"
+address = "1:9b2a"
+size = 54
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "UpdateAllWindows"
+symbol = "_UpdateAllWindows"
+source = "src/simantw/UpdateAllWindows.c"
+address = "7:d116"
+size = 58
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DosPunt"
+symbol = "_DosPunt"
+source = "src/simantw/DosPunt.c"
+address = "7:8f0c"
+size = 57
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetAntLion"
+symbol = "_SetAntLion"
+source = "src/simantw/SetAntLion.c"
+address = "7:4ad8"
+size = 57
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_RectVOutline"
+symbol = "_win_RectVOutline"
+source = "src/simantw/win_RectVOutline.c"
+address = "7:b6b2"
+size = 40
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_RectHOutline"
+symbol = "_win_RectHOutline"
+source = "src/simantw/win_RectHOutline.c"
+address = "7:b6da"
+size = 40
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaReAllocHandle"
+symbol = "_MaReAllocHandle"
+source = "src/simantw/MaReAllocHandle.c"
+address = "4:822e"
+size = 21
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "myBeginSoundReverse"
+symbol = "_myBeginSoundReverse"
+source = "src/simantw/myBeginSoundReverse.c"
+address = "2:a18c"
+size = 19
+flags = "/AM /G2 /Ox /Gs"
