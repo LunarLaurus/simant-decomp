@@ -1,7 +1,4 @@
-// 0x004014d3 OPEN flags=/O1 /G6 size=139
-// OPEN: first difference at byte 0x68 (0x0040153b): the exe copies the result of 0x0040634b into esi and tests esi
-// (mov esi, eax; test esi, esi); the compiler tests eax, because it drops the dead store to the flag. Tried the
-// assignment inside the condition. 
+// 0x004014d3 MATCH flags=/O1 /G6 size=139
 #include <windows.h>
 
 /* GUESS: the names; a window procedure that tries three handlers before the default one. The record is 0x28 bytes,
@@ -27,7 +24,9 @@ extern "C" LRESULT __stdcall fn_004014d3(HWND window, UINT id, WPARAM wParam, LP
         handled = 1;
         result = fn_00406339(&message);
     }
-    if (!handled && !(handled = fn_0040634b(window, id, wParam, lParam, &result)))
+    if (!handled)
+        handled = fn_0040634b(window, id, wParam, lParam, &result);
+    if (!handled)
         result = DefWindowProcA(window, id, wParam, lParam);
     return result;
 }
