@@ -81,7 +81,10 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 232, 5,624 bytes of its own 316,647 (1.78 percent). Eight more (`snd_IsSongDone`, `IsMMMidiAvail`,
+Matched functions: 232, 5,624 bytes of its own 316,647 (1.78 percent). The words of the records at `9:8d08` and
+`9:a434` that several functions read are now in `src/simantw/sounddata.h` and `infodata.h` (still static far data per
+file, with a `STAND-IN` array); the five functions that use them still give `232 SAME ... 362 resolved references, 0
+masked`. Eight more (`snd_IsSongDone`, `IsMMMidiAvail`,
 `IsMMWaveAvail`, `InvalidUpdateEdit`, `win_MapChanged`, `OpenInfoWindow`, `NotMowed`, `BitmapImageSize`) gave `232
 SAME ... 362 resolved references, 0 masked`: a static far word that the exe reaches through a segment word keeps its
 offset when the unused words before it are written as a `// STAND-IN:` array, and a DGROUP variable reached through a
