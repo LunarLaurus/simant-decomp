@@ -101,7 +101,12 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 242, 6,242 bytes of its own 316,647 (1.97 percent). Ten more (`MultiMediaSong`, `StealFoodB`,
+Matched functions: 251, 6,958 bytes of its own 316,647 (2.20 percent). Nine more (`mem_Alloc`, `mem_Realloc`,
+`mem_SetType`, `font_SetFont`, `font_StringWidth`, `win_ObjAddr`, `win_WinObjAddr`, `win_FlushEvents`, `MyGetTopWindow`)
+gave `251 SAME ... 459 resolved references, 0 masked`; the window record behind `win_handles` is in
+`src/simantw/window.h` (with a `STAND-IN` array), and `winapi.h` gained `GlobalAlloc`, `GetTopWindow`, `GetNextWindow`
+and `GetWindow`. `win_GetObjRect` (7:c2d2) is OPEN: 94 bytes against 91, the exe keeping the object index in `bx` and
+the window pointer in `si`. Ten before them (`MultiMediaSong`, `StealFoodB`,
 `StealFoodR`, `SendBoyMsg`, `FloodNestB`, `DoPreLoadInits`, `ClearMapScentButtons`, `YellowHelp`, `DrawForSale`,
 `EraseMapCursor`) gave `242 SAME ... 424 resolved references, 0 masked`. `StealFoodB` and `StealFoodR` index `MapB`
 and `MapR` (DGROUP 0x48e8 and 0x58e8), not `LifeB` and `LifeR`: a first draft with `LifeB[x - 256]` also gave `SAME`
@@ -110,7 +115,8 @@ to the exe's but the gate refuses it (a gate gap: it does not follow `DS` loaded
 past an `ss`-prefixed read), `AlarmHere2` (6:947e, near) keeps its third parameter in memory where the compiler
 enregisters it, and `mySongIsDone` (2:a1a0) differs in code layout. The words of the records at `9:8d06` and
 `9:a434` that several functions read are now in `src/simantw/sounddata.h` and `infodata.h` (still static far data per
-file, with a `STAND-IN` array); the five functions that use them still give `232 SAME ... 362 resolved references, 0
+file, with a `STAND-IN` array; one definition plus `extern` declarations is not possible yet: the gate compiles each
+function alone and resolves an `extern` only through a name in `SIMANTW.SYM`, which these words lack); the five functions that use them still give `232 SAME ... 362 resolved references, 0
 masked`. Eight more (`snd_IsSongDone`, `IsMMMidiAvail`,
 `IsMMWaveAvail`, `InvalidUpdateEdit`, `win_MapChanged`, `OpenInfoWindow`, `NotMowed`, `BitmapImageSize`) gave `232
 SAME ... 362 resolved references, 0 masked`: a static far word that the exe reaches through a segment word keeps its
@@ -121,11 +127,11 @@ high byte into `ah`. Its seven code segments hold 334,099 bytes;
 the C run-time library is 17,452 of them, `4:0000` to `4:442c` at the start of segment 4 (`_TEXT`), where
 `SIMANTW.SYM` names the library's functions. The rest of segment 4 is the game's own (tile, scroll and window routines,
 `_CheatKeys`, its NetBIOS and memory wrappers). The range is in `.reddington/modules.toml`; it rests on the names,
-so it is contributor-claimed. 40 of the 242 are empty functions.
+so it is contributor-claimed. 40 of the 251 are empty functions.
 `KillSpider` needs the Reddington gate fix that compares each data item alone (Reddington PR 59, merged). Each is `SAME`
 in the Reddington gate's 16-bit mode with `--compiler msc-7.0` (Microsoft C/C++ 7.0 run as C7-R,
 `/AM /G2 /Ox /Gs`; `win_SortRect` also needs `/Oa`, which the header and the list record), every global and call
-resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `242 SAME ... 424 resolved references, 0 masked`.
+resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `251 SAME ... 459 resolved references, 0 masked`.
 `SIMANTW.SYM` names 1,313 functions; Ghidra finds 1,366. The list `.reddington/functions_simantw.toml` has no
 generator in `tools/`: entries were added by hand in its format.
 
