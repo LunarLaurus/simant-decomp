@@ -23,8 +23,13 @@ The parts come from `tables/functions.csv`, written by `reddington-x86gate map`.
 holds 314 more that only pointers or gaps suggest, most of them small blocks that look like exception
 filters and handlers of the functions around them; they are not counted. The run-time library's five functions
 (`_WinMainCRTStartup`, `__setdefaultprecision`, `__setargv`, `__onexit`, `_atexit`) come from
-`tables/rtl_symbols.csv`, which `tools/rtl_symbols.py` writes by comparing the static objects of Visual C++ 5.0 SP3's
-`msvcrt.lib` with the program (`map --rtl tables/rtl_symbols.csv`). The rest of the C library is `MSVCRT.DLL`.
+`tables/rtl_symbols.csv`, which `reddington-x86gate libmatch` writes by comparing the static objects of Visual C++ 5.0 SP3's
+`msvcrt.lib` with the program: `reddington-x86gate libmatch --target orig/SIMANT.EXE --table tables/functions.csv --write
+tables/rtl_symbols.csv msvcrt.lib` (`map --rtl tables/rtl_symbols.csv` reads it). The rest of the C library is `MSVCRT.DLL`.
+The launcher does not link MFC statically: it imports no MFC DLL, holds no MFC string, and the same command with Visual
+C++ 5.0 SP3's `nafxcw.lib` (sha256 `66b1a6039a983a5ba1d0d8921e5cae66dda2023f20fcef0f12be0b77166fd0f4`), `nafxis.lib` or `uafxcw.lib`
+finds only one or two tiny functions that fit by shape alone (such as a `DeleteObject` wrapper), so the MFC row stays 0 and
+no `tables/mfc_functions.csv` is written.
 
 Each one printed `SAME` from the Reddington x86 gate with Visual C++ 5.0 SP3 and `/O1`, with every call and
 global resolved against the original and no byte masked. Count a function only on that line.
