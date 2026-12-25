@@ -8,12 +8,12 @@ module, apart from the game's total.
 
 ## Count
 
-Matched functions: 515, 9,885 bytes of at most 36,267 (27.26 percent).
+Matched functions: 526, 10,779 bytes of at most 36,267 (29.72 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 605 | 36,267 | 515, 9,885 bytes (27.26 percent) | not recorded | contributor-claimed |
-| The program's own code | 605 | 28,841 | 515, 9,885 bytes (34.27 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 605 | 36,267 | 526, 10,779 bytes (29.72 percent) | not recorded | contributor-claimed |
+| The program's own code | 605 | 28,841 | 526, 10,779 bytes (37.37 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 5 | 519 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -47,11 +47,14 @@ global resolved against the original and no byte masked. Count a function only o
   gives `515 SAME ... 1042 resolved references, 0 masked` on the whole list. With `/G6` added to the header of every
   one of the 515 (a scratch copy of the tree), the gate also gives `515 SAME ... 1042 resolved references, 0 masked`,
   so `/G6` fits the whole program; the headers of the 496 older functions were left as they were, for the maintainer.
+- 11 more launcher functions were matched on 2026-12-25, each with `/O1 /G6`; the gate gives
+  `526 SAME ... 1081 resolved references, 0 masked` on the whole list. `0x0040546f` stays OPEN: the exe keeps its first
+  argument in `edi`, the compiler in `esi`.
 
 ## Next
 
-1. The one candidate of the earlier work that did not pass, and the 90 functions that nobody has written (106 before
-   2026-12-25). 64 small ones were written earlier: wrappers that call through the function tables `g_0040d99c` and
+1. The one candidate of the earlier work that did not pass, and the 90 functions that nobody had written on 2026-12-25 (106 before;
+   12 of the 90 are written since: 11 matched, `0x0040546f` OPEN). 64 small ones were written earlier: wrappers that call through the function tables `g_0040d99c` and
    `g_0040d9a4` (`src/proc_tables.h`), two getters, two setters and two empty functions, and `fn_00404395`, which
    calls `SetWindowPos` through the import table (the gate resolves `__imp_` names since Reddington PR 63); the gate
    gave `496 SAME ... 1005 resolved references, 0 masked` then. Two are OPEN with their first difference in the file:
