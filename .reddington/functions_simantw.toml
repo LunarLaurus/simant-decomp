@@ -1296,3 +1296,67 @@ source = "src/simantw/DbgPunt.c"
 address = "7:e3aa"
 size = 3
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaAlloc"
+symbol = "_MaAlloc"
+source = "src/simantw/MaAlloc.c"
+address = "4:81b8"
+size = 15
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaFree"
+symbol = "_MaFree"
+source = "src/simantw/MaFree.c"
+address = "4:81c8"
+size = 16
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaReAlloc"
+symbol = "_MaReAlloc"
+source = "src/simantw/MaReAlloc.c"
+address = "4:81d8"
+size = 19
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaFreeHandle"
+symbol = "_MaFreeHandle"
+source = "src/simantw/MaFreeHandle.c"
+address = "4:8244"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaLock"
+symbol = "_MaLock"
+source = "src/simantw/MaLock.c"
+address = "4:8252"
+size = 23
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaUnlock"
+symbol = "_MaUnlock"
+source = "src/simantw/MaUnlock.c"
+address = "4:826a"
+size = 18
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "_font_FontHeight"
+symbol = "__font_FontHeight"
+source = "src/simantw/_font_FontHeight.c"
+address = "7:adc0"
+size = 13
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "_font_LineHeight"
+symbol = "__font_LineHeight"
+source = "src/simantw/_font_LineHeight.c"
+address = "7:adce"
+size = 17
+flags = "/AM /G2 /Ox /Gs"

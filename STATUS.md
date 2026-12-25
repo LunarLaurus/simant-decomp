@@ -67,7 +67,10 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 162, 2,631 bytes of its own 316,647 (0.83 percent). Its seven code segments hold 334,099 bytes;
+Matched functions: 170, 2,765 bytes of its own 316,647 (0.87 percent). The eight added on 2026-12-25 (`MaAlloc`,
+`MaFree`, `MaReAlloc`, `MaFreeHandle`, `MaLock`, `MaUnlock`, `_font_FontHeight`, `_font_LineHeight`) gave `170 SAME ...
+194 resolved references, 0 masked` with a recompiled C 7.0 on a LAN host; `.reddington/functions_simantw.toml` has no generator, so they were added
+by hand. Its seven code segments hold 334,099 bytes;
 the C run-time library is 17,452 of them, `4:0000` to `4:442c` at the start of segment 4 (`_TEXT`), where
 `SIMANTW.SYM` names the library's functions. The rest of segment 4 is the game's own (tile, scroll and window routines,
 `_CheatKeys`, its NetBIOS and memory wrappers). The range is in `.reddington/modules.toml`; it rests on the names,
