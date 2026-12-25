@@ -36,6 +36,7 @@ void __far __pascal ReleaseCapture(void);
 typedef int (__far __pascal *FARPROC)();
 typedef struct tagMSG { HWND hwnd; WORD message; WORD wParam; long lParam; DWORD time; POINT pt; } MSG;
 int __far __pascal KillTimer(HWND wnd, int id);
+FARPROC __far __pascal GetProcAddress(HANDLE module, const char __far *name);
 WORD __far __pascal SetTimer(HWND wnd, int id, WORD elapse, FARPROC func);
 int __far __pascal PeekMessage(MSG __far *msg, HWND wnd, WORD first, WORD last, WORD remove);
 int __far __pascal WinHelp(HWND wnd, const char __far *file, WORD command, DWORD data);
