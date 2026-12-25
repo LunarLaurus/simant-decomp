@@ -8,12 +8,12 @@ module, apart from the game's total.
 
 ## Count
 
-Matched functions: 535, 11,548 bytes of at most 36,267 (31.84 percent).
+Matched functions: 545, 12,768 bytes of at most 36,267 (35.21 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 605 | 36,267 | 535, 11,548 bytes (31.84 percent) | not recorded | contributor-claimed |
-| The program's own code | 605 | 28,841 | 535, 11,548 bytes (40.04 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 605 | 36,267 | 545, 12,768 bytes (35.21 percent) | not recorded | contributor-claimed |
+| The program's own code | 605 | 28,841 | 545, 12,768 bytes (44.27 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 5 | 519 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -50,6 +50,9 @@ global resolved against the original and no byte masked. Count a function only o
 - 20 more launcher functions were matched on 2026-12-25, each with `/O1 /G6`; the gate gives
   `535 SAME ... 1128 resolved references, 0 masked` on the whole list. `0x0040546f` and `0x00403715` stay OPEN: the exe keeps an argument in `edi` where the
   compiler uses `esi`.
+- 10 more launcher functions were matched later the same day, each with `/O1 /G6`; the gate gives
+  `545 SAME ... 1193 resolved references, 0 masked` on the whole list. `0x004014d3` stays OPEN: the exe copies the result of a call into `esi` and tests `esi`,
+  the compiler tests `eax`.
 
 ## Next
 
