@@ -8,12 +8,12 @@ module, apart from the game's total.
 
 ## Count
 
-Matched functions: 545, 12,768 bytes of at most 36,267 (35.21 percent).
+Matched functions: 554, 13,696 bytes of at most 36,267 (37.76 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 605 | 36,267 | 545, 12,768 bytes (35.21 percent) | not recorded | contributor-claimed |
-| The program's own code | 605 | 28,841 | 545, 12,768 bytes (44.27 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 605 | 36,267 | 554, 13,696 bytes (37.76 percent) | not recorded | contributor-claimed |
+| The program's own code | 605 | 28,841 | 554, 13,696 bytes (47.49 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 5 | 519 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -53,6 +53,11 @@ global resolved against the original and no byte masked. Count a function only o
 - 10 more launcher functions were matched later the same day, each with `/O1 /G6`; the gate gives
   `545 SAME ... 1193 resolved references, 0 masked` on the whole list. `0x004014d3` stays OPEN: the exe copies the result of a call into `esi` and tests `esi`,
   the compiler tests `eax`.
+- 9 more launcher functions were matched later the same day, each with `/O1 /G6`; the gate gives
+  `554 SAME ... 1248 resolved references, 0 masked` on the whole list. Six of them are members of the counted-string
+  classes (`0x00407078`, `0x004070c4`, `0x00407146`, `0x00407199`, `0x00406f14`) or of the registry-key class
+  (`0x00407310`), written with members named after their addresses. `0x00404f75` stays OPEN: the exe keeps two
+  locals in memory where the compiler uses registers.
 
 ## Next
 
