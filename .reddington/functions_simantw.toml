@@ -1538,6 +1538,38 @@ size = 46
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "ColonySmellBN"
+symbol = "_ColonySmellBN"
+source = "src/simantw/ColonySmellBN.c"
+address = "6:92aa"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ColonySmellRN"
+symbol = "_ColonySmellRN"
+source = "src/simantw/ColonySmellRN.c"
+address = "6:92d8"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ColonySmellBT"
+symbol = "_ColonySmellBT"
+source = "src/simantw/ColonySmellBT.c"
+address = "6:9306"
+size = 62
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ColonySmellRT"
+symbol = "_ColonySmellRT"
+source = "src/simantw/ColonySmellRT.c"
+address = "6:9344"
+size = 60
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"

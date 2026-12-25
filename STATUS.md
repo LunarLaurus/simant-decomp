@@ -67,7 +67,10 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 196, 3,782 bytes of its own 316,647 (1.19 percent). `win_IsWinOpen`, `win_IsWinZoomed`,
+Matched functions: 200, 3,996 bytes of its own 316,647 (1.26 percent). The four `ColonySmell` decay loops over the
+pheromone maps (`BN`, `RN`, `BT`, `RT`, 6:92aa to 6:9344; two-dimensional `PherMap..[64][32]`, `__near`) gave `200 SAME
+... 263 resolved references, 0 masked`; `IsThisPebble` (5:5f32) is OPEN, the exe ending its second test with `jle` to a
+shared `mov ax, 1` where the compiler jumps to the first test and pads. Before them: `win_IsWinOpen`, `win_IsWinZoomed`,
 `win_IsCursorInObj` and `IsThisFood` were added after (`196 SAME ... 255 resolved references, 0 masked`;
 `winapi.h` gained `IsWindowVisible` and `IsZoomed`); `win_SortRect` (7:e3ae) is OPEN, the exe loading `left` straight
 into `cx` where the compiler goes through `ax`. `win_SetObjSelectableState`,
