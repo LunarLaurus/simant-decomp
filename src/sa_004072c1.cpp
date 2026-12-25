@@ -1,6 +1,4 @@
-// 0x004072c1 OPEN flags=/O1 size=28
-// OPEN: first try differs at byte 2 (DISTANCE order=2): the exe compares name with eax (xor eax, eax first), then
-// pushes esi.
+// 0x004072c1 MATCH flags=/O1 /G6 size=28
 #include <windows.h>
 
 extern "C" HKEY __stdcall fn_004072dd(const char* name);  // GUESS: creates a key (it calls RegCreateKeyExA)
