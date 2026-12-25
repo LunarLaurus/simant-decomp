@@ -8,12 +8,12 @@ module, apart from the game's total.
 
 ## Count
 
-Matched functions: 526, 10,779 bytes of at most 36,267 (29.72 percent).
+Matched functions: 535, 11,548 bytes of at most 36,267 (31.84 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 605 | 36,267 | 526, 10,779 bytes (29.72 percent) | not recorded | contributor-claimed |
-| The program's own code | 605 | 28,841 | 526, 10,779 bytes (37.37 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 605 | 36,267 | 535, 11,548 bytes (31.84 percent) | not recorded | contributor-claimed |
+| The program's own code | 605 | 28,841 | 535, 11,548 bytes (40.04 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 5 | 519 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -47,9 +47,9 @@ global resolved against the original and no byte masked. Count a function only o
   gives `515 SAME ... 1042 resolved references, 0 masked` on the whole list. With `/G6` added to the header of every
   one of the 515 (a scratch copy of the tree), the gate also gives `515 SAME ... 1042 resolved references, 0 masked`,
   so `/G6` fits the whole program; the headers of the 496 older functions were left as they were, for the maintainer.
-- 11 more launcher functions were matched on 2026-12-25, each with `/O1 /G6`; the gate gives
-  `526 SAME ... 1081 resolved references, 0 masked` on the whole list. `0x0040546f` stays OPEN: the exe keeps its first
-  argument in `edi`, the compiler in `esi`.
+- 20 more launcher functions were matched on 2026-12-25, each with `/O1 /G6`; the gate gives
+  `535 SAME ... 1128 resolved references, 0 masked` on the whole list. `0x0040546f` and `0x00403715` stay OPEN: the exe keeps an argument in `edi` where the
+  compiler uses `esi`.
 
 ## Next
 
