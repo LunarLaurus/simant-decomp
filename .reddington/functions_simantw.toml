@@ -1362,6 +1362,54 @@ size = 17
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "ClearListB"
+symbol = "_ClearListB"
+source = "src/simantw/ClearListB.c"
+address = "5:30e8"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ClearListR"
+symbol = "_ClearListR"
+source = "src/simantw/ClearListR.c"
+address = "5:30f4"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OverlayOutsideTiles"
+symbol = "_OverlayOutsideTiles"
+source = "src/simantw/OverlayOutsideTiles.c"
+address = "7:78b2"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OverlayInsideTiles"
+symbol = "_OverlayInsideTiles"
+source = "src/simantw/OverlayInsideTiles.c"
+address = "7:78be"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ButtonHeldInit"
+symbol = "_ButtonHeldInit"
+source = "src/simantw/ButtonHeldInit.c"
+address = "2:4a2c"
+size = 33
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_DrawInfoWindow"
+symbol = "_win_DrawInfoWindow"
+source = "src/simantw/win_DrawInfoWindow.c"
+address = "4:534e"
+size = 25
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"

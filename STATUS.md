@@ -67,7 +67,12 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 174, 2,885 bytes of its own 316,647 (0.91 percent). The twelve added on 2026-12-25 (`MaAlloc`,
+Matched functions: 180, 2,991 bytes of its own 316,647 (0.94 percent). Six more of 2026-12-25 (`ClearListB`,
+`ClearListR`, `OverlayOutsideTiles`, `OverlayInsideTiles`, `ButtonHeldInit`, `win_DrawInfoWindow`) store into segment 9
+and gave `180 SAME ... 214 resolved references, 0 masked`: `extern int __far Name;` makes the compiler read the
+segment from a word of `DGROUP` (`mov es, [word]`), as the exe does. Words that `SIMANTW.SYM` does not name are
+`static ... __far` in the module; the gate resolves them as the module's own data and says so ("references to the
+module's own uninitialised data"), which is a weaker check than a named global. The twelve before them (`MaAlloc`,
 `MaFree`, `MaReAlloc`, `MaFreeHandle`, `MaReAllocHandle`, `MaLock`, `MaUnlock`, `_font_FontHeight`, `_font_LineHeight`,
 `win_RectVOutline`, `win_RectHOutline`, `myBeginSoundReverse`) gave `174 SAME ... 202 resolved references, 0 masked` with a
 recompiled C 7.0 on a LAN host. `.reddington/functions_simantw.toml` has no generator, so they were added by hand.
@@ -102,6 +107,5 @@ names 1,313 functions; Ghidra finds 1,366.
   `close(unpackHandle)`) drops the argument with `pop ax`: `/Ox` gives `add sp, 2`, `/Os` the right size but
   `pop bx`, and a `void` prototype of `close` does not change it.
 - Not tried yet: `GetSRandSeed`, `SetSRandSeed` and `SeedSRand` (5:1506 to 5:152a) use a word at `10:cbf2`, after
-  `_edata`, which `SIMANTW.SYM` does not name. `ClearListB`, `ClearListR` and the two `Overlay...Tiles` (5:30e8,
-  5:30f4, 7:78b2, 7:78be) store into segment 9 (`ListIndexB`, `ListIndexR`, `Barrier`) with the segment read from
-  a word of `DGROUP` (`mov es, [0xc428]`) where `extern int __far` gives `mov ax, seg`.
+  `_edata`, which `SIMANTW.SYM` does not name. `InitGrassMap` (7:2096) clears three words of `GrassMap` and fills nine
+  with -1 by `rep stosw`; loops, `_fmemset` and a struct copy gave loops, `rep stosb` and `rep movsw`.
