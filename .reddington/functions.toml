@@ -290,6 +290,14 @@ flags = "/O1 /G6"
 symbol = "fn_004031ee"
 
 [[function]]
+name = "sa_00403595"
+source = "src/sa_00403595.cpp"
+address = "0x00403595"
+size = 150
+flags = "/O1 /G6"
+symbol = "fn_00403595"
+
+[[function]]
 name = "sa_0040362b"
 source = "src/sa_0040362b.cpp"
 address = "0x0040362b"

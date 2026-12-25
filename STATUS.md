@@ -8,12 +8,12 @@ module, apart from the game's total.
 
 ## Count
 
-Matched functions: 569, 16,679 bytes of at most 36,267 (45.99 percent).
+Matched functions: 570, 16,829 bytes of at most 36,267 (46.40 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 605 | 36,267 | 569, 16,679 bytes (45.99 percent) | not recorded | contributor-claimed |
-| The program's own code | 605 | 28,841 | 569, 16,679 bytes (57.83 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 605 | 36,267 | 570, 16,829 bytes (46.40 percent) | not recorded | contributor-claimed |
+| The program's own code | 605 | 28,841 | 570, 16,829 bytes (58.35 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 5 | 519 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -73,6 +73,11 @@ global resolved against the original and no byte masked. Count a function only o
   members of one local struct of four dwords (the compiler does not keep struct members in registers). Two more stay
   OPEN with their first difference in the file: `0x00401cde` (the zero in `edi` and an id in `esi`, the compiler
   swaps them) and `0x004037d3` (a checksum that the exe walks with a byte pointer).
+- 1 more launcher function was matched after that, with `/O1 /G6`: `0x00403595`; the gate gives
+  `570 SAME ... 1405 resolved references, 0 masked` on the whole list. It reuses the storage of its first argument as
+  a counter, as the exe does. `0x00402e85` stays OPEN: the exe starts with `and [ebp-4], 0` and zeroes `edi` after it,
+  the compiler stores the handle from `edi`. The rest of the open launcher functions are 187 bytes and longer; the
+  smallest are `0x004047e4`, `0x00401322` and `0x00402a70`.
 
 ## Next
 
