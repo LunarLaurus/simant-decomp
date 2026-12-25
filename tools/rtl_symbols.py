@@ -1,8 +1,10 @@
 """Find the functions of a Microsoft run-time library that the linker copied into the program, by their bytes.
 
-usage: python3 -I tools/rtl_symbols.py LIB EXE FUNCTIONS_CSV [--write tables/rtl_symbols.csv]
+usage: python3 -I tools/rtl_symbols.py LIB EXE FUNCTIONS_CSV [--write tables/rtl_symbols.csv] [--label "run-time library"]
 
-LIB is the compiler's library (msvcrt.lib of Visual C++ 5.0 SP3 for SIMANT.EXE). Every COFF object in it is read; each
+LIB is the compiler's library (msvcrt.lib of Visual C++ 5.0 SP3 for SIMANT.EXE; NAFXCW.LIB, the static MFC library of
+Visual C++ 6.0, with --label MFC and --write tables/mfc_functions.csv for True Love). A function is left out when a call
+in it names a function that the table puts at another address. Every COFF object in it is read; each
 function its code sections define is compared with the program at every function start in FUNCTIONS_CSV, with the bytes
 the object's relocations cover left out. A function counts only when it matches at exactly one start and is at least
 8 bytes long, or when its whole section matches there. A function that matched names its direct calls: where several
@@ -95,7 +97,7 @@ def main() -> None:
 
     starts = [int(r["address"], 16) for r in csv.DictReader(
         line for line in open(table, encoding="utf-8") if not line.startswith("#"))]
-    found, named = {}, {}
+    found, named, calls_from = {}, {}, {}
     for member, data in members(Path(lib_path).read_bytes()):
         for name, code, mask, whole, calls in functions(data):
             if len(code) < MIN_SIZE and not whole:
@@ -109,6 +111,7 @@ def main() -> None:
                         if off >= 1 and code[off - 1] == 0xE8:
                             disp = struct.unpack_from("<i", at(hits[0] + off, 4))[0]
                             named.setdefault(hits[0] + off + 4 + disp, set()).add((callee, name))
+                            calls_from.setdefault((hits[0], name), []).append((callee, hits[0] + off + 4 + disp))
     rows = []
     for a in sorted(found):
         names = sorted({n for n, _, _ in found[a]})
@@ -124,11 +127,24 @@ def main() -> None:
         n, member, size = found[a][0]
         print(f"0x{a:08x} {n} ({member}, {size} bytes)")
         rows.append((f"0x{a:08x}", n))
+    # A function whose call names a function that the table puts at another address matched by its shape alone.
+    while True:
+        where = {}
+        for a, n in rows:
+            where.setdefault(n, set()).add(int(a, 16))
+        wrong = [(a, n) for a, n in rows
+                 if any(c in where and t not in where[c] for c, t in calls_from.get((int(a, 16), n), ()))]
+        if not wrong:
+            break
+        for a, n in wrong:
+            print(f"{a} {n} left out: a call in it names a function that the table puts elsewhere")
+        rows = [row for row in rows if row not in wrong]
     if write:
         with open(write, "w", encoding="utf-8", newline="\n") as f:
             f.write("address,name\n")
             f.writelines(f"{a},{n}\n" for a, n in rows)
-    print(len(rows), "run-time library functions")
+    label = sys.argv[sys.argv.index("--label") + 1] if "--label" in sys.argv else "run-time library"
+    print(len(rows), f"{label} functions")
 
 
 if __name__ == "__main__":
