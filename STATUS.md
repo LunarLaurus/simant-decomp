@@ -101,7 +101,12 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 251, 6,958 bytes of its own 316,647 (2.20 percent). Nine more (`mem_Alloc`, `mem_Realloc`,
+Matched functions: 258, 7,556 bytes of its own 316,647 (2.39 percent). Seven more (`GPutPic`, `GPutPicS`, `GInvBox`,
+`PickupFoodB`, `PickupFoodR`, `CanBeHouseHole`, `IsValidLocation`) gave `258 SAME ... 477 resolved references, 0
+masked` (`winapi.h` gained `InvertRect`). Writing the tests as nested `if`s, with the shared answer last, removed the
+jump-shape difference for `CanBeHouseHole` and `IsValidLocation` (a result variable for the latter); it did not for
+`IsNotBarrier`. `DropFoodB` (6:3c3c, 88 bytes against 100) and `ZapEuMapAt` (3:0000, 74 against 76) are OPEN. Nine
+before them (`mem_Alloc`, `mem_Realloc`,
 `mem_SetType`, `font_SetFont`, `font_StringWidth`, `win_ObjAddr`, `win_WinObjAddr`, `win_FlushEvents`, `MyGetTopWindow`)
 gave `251 SAME ... 459 resolved references, 0 masked`; the window record behind `win_handles` is in
 `src/simantw/window.h` (with a `STAND-IN` array), and `winapi.h` gained `GlobalAlloc`, `GetTopWindow`, `GetNextWindow`
@@ -127,11 +132,11 @@ high byte into `ah`. Its seven code segments hold 334,099 bytes;
 the C run-time library is 17,452 of them, `4:0000` to `4:442c` at the start of segment 4 (`_TEXT`), where
 `SIMANTW.SYM` names the library's functions. The rest of segment 4 is the game's own (tile, scroll and window routines,
 `_CheatKeys`, its NetBIOS and memory wrappers). The range is in `.reddington/modules.toml`; it rests on the names,
-so it is contributor-claimed. 40 of the 251 are empty functions.
+so it is contributor-claimed. 40 of the 258 are empty functions.
 `KillSpider` needs the Reddington gate fix that compares each data item alone (Reddington PR 59, merged). Each is `SAME`
 in the Reddington gate's 16-bit mode with `--compiler msc-7.0` (Microsoft C/C++ 7.0 run as C7-R,
 `/AM /G2 /Ox /Gs`; `win_SortRect` also needs `/Oa`, which the header and the list record), every global and call
-resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `251 SAME ... 459 resolved references, 0 masked`.
+resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `258 SAME ... 477 resolved references, 0 masked`.
 `SIMANTW.SYM` names 1,313 functions; Ghidra finds 1,366. The list `.reddington/functions_simantw.toml` has no
 generator in `tools/`: entries were added by hand in its format.
 

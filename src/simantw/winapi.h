@@ -33,6 +33,10 @@ int __far __pascal ModifyMenu(HANDLE menu, WORD id, WORD flags, WORD newId, cons
 int __far __pascal IsZoomed(HWND wnd);
 typedef struct tagRECT { int left; int top; int right; int bottom; } RECT;
 void __far __pascal InvalidateRect(HWND wnd, const RECT __far *rect, int erase);
+void __far __pascal InvertRect(HANDLE dc, const RECT __far *rect);
+HANDLE __far __pascal CreateRectRgn(int left, int top, int right, int bottom);
+int __far __pascal GetUpdateRgn(HWND wnd, HANDLE region, int erase);
+void __far __pascal ValidateRgn(HWND wnd, HANDLE region);
 void __far __pascal UpdateWindow(HWND wnd);
 int __far __pascal MessageBox(HWND wnd, const char __far *text, const char __far *caption, WORD type);
 void __far __pascal ReleaseCapture(void);
