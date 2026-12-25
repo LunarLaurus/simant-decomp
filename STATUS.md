@@ -8,12 +8,12 @@ module, apart from the game's total.
 
 ## Count
 
-Matched functions: 496, 8,966 bytes of at most 36,267 (24.72 percent).
+Matched functions: 514, 9,821 bytes of at most 36,267 (27.08 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 605 | 36,267 | 496, 8,966 bytes (24.72 percent) | not recorded | contributor-claimed |
-| The program's own code | 605 | 28,841 | 496, 8,966 bytes (31.09 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 605 | 36,267 | 514, 9,821 bytes (27.08 percent) | not recorded | contributor-claimed |
+| The program's own code | 605 | 28,841 | 514, 9,821 bytes (34.05 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 5 | 519 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -41,6 +41,11 @@ global resolved against the original and no byte masked. Count a function only o
 - An import thunk the earlier work had written as C (0x004011b6, `jmp` to `MSVCRT.dll!_initterm`) was
   removed: the linker writes it, so it is not the program's code.
 - 622 functions is Ghidra's count (`ghidra_functions.txt`, Ghidra 12.1.2).
+
+- 18 more were matched on 2026-12-25 on a LAN host with a recompiled VC 5.0 SP3 compiler: `514 SAME ... 1038 resolved
+  references, 0 masked`. Those 18 need `/G6` beside `/O1` (the header says `flags=/O1 /G6`): with `/O1` alone the
+  compiler places `push esi` and the first loads in a different order. Three more are OPEN with their first
+  difference in the file (`0x0040302d`, `0x00406ac7`, `0x0040680b`).
 
 ## Next
 
