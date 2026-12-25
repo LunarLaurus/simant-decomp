@@ -1714,6 +1714,14 @@ size = 57
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "win_SortRect"
+symbol = "_win_SortRect"
+source = "src/simantw/win_SortRect.c"
+address = "7:e3ae"
+size = 50
+flags = "/AM /G2 /Ox /Oa /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"

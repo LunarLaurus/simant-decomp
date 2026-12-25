@@ -1,8 +1,7 @@
-// 7:e3ae OPEN flags=/AM /G2 /Ox /Gs size=50
-// OPEN: first difference at byte 8: the exe loads left straight into cx (mov cx, es:[bx]; cmp cx, es:[bx+4]) and
-// swaps through ax; the compiler loads it into ax, compares memory with ax and copies to cx only for the swap.
-// Tried: one temp assigned before each test, two temps, the test written as right < t, a temp assigned inside the
-// test, a register temp, and a swap that reads the temp inside the block. The struct and parameter names are guesses.
+// 7:e3ae MATCH flags=/AM /G2 /Ox /Oa /Gs size=50
+// With /Ox alone the exe's first difference was at byte 8 (the exe loads left straight into cx; the compiler goes
+// through ax); /Oa (and /Ow) gives the exe's load, found by a switch sweep. The struct and parameter names are
+// guesses.
 struct rect {
     int left, top, right, bottom;
 };
