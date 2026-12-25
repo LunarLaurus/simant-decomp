@@ -2008,3 +2008,59 @@ source = "src/simantw/MyGetTopWindow.c"
 address = "7:c0b2"
 size = 79
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GPutPic"
+symbol = "_GPutPic"
+source = "src/simantw/GPutPic.c"
+address = "2:3c9a"
+size = 104
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GPutPicS"
+symbol = "_GPutPicS"
+source = "src/simantw/GPutPicS.c"
+address = "2:3d3c"
+size = 78
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GInvBox"
+symbol = "_GInvBox"
+source = "src/simantw/GInvBox.c"
+address = "2:1966"
+size = 78
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PickupFoodB"
+symbol = "_PickupFoodB"
+source = "src/simantw/PickupFoodB.c"
+address = "5:0f40"
+size = 98
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PickupFoodR"
+symbol = "_PickupFoodR"
+source = "src/simantw/PickupFoodR.c"
+address = "5:0fa2"
+size = 98
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "CanBeHouseHole"
+symbol = "_CanBeHouseHole"
+source = "src/simantw/CanBeHouseHole.c"
+address = "5:1cba"
+size = 72
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsValidLocation"
+symbol = "_IsValidLocation"
+source = "src/simantw/IsValidLocation.c"
+address = "5:56da"
+size = 70
+flags = "/AM /G2 /Ox /Gs"
