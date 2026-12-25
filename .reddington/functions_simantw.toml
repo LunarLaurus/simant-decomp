@@ -1792,3 +1792,67 @@ source = "src/simantw/myBeginSoundReverse.c"
 address = "2:a18c"
 size = 19
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "snd_IsSongDone"
+symbol = "_snd_IsSongDone"
+source = "src/simantw/snd_IsSongDone.c"
+address = "2:7ebe"
+size = 44
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsMMMidiAvail"
+symbol = "_IsMMMidiAvail"
+source = "src/simantw/IsMMMidiAvail.c"
+address = "2:7712"
+size = 42
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsMMWaveAvail"
+symbol = "_IsMMWaveAvail"
+source = "src/simantw/IsMMWaveAvail.c"
+address = "2:773c"
+size = 42
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "InvalidUpdateEdit"
+symbol = "_InvalidUpdateEdit"
+source = "src/simantw/InvalidUpdateEdit.c"
+address = "3:1bee"
+size = 41
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MapChanged"
+symbol = "_win_MapChanged"
+source = "src/simantw/win_MapChanged.c"
+address = "1:9510"
+size = 44
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OpenInfoWindow"
+symbol = "_OpenInfoWindow"
+source = "src/simantw/OpenInfoWindow.c"
+address = "4:60da"
+size = 49
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "NotMowed"
+symbol = "_NotMowed"
+source = "src/simantw/NotMowed.c"
+address = "7:203e"
+size = 52
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "BitmapImageSize"
+symbol = "_BitmapImageSize"
+source = "src/simantw/BitmapImageSize.c"
+address = "2:1b80"
+size = 49
+flags = "/AM /G2 /Ox /Gs"

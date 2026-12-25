@@ -76,15 +76,21 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 224, 5,261 bytes of its own 316,647 (1.66 percent). Its seven code segments hold 334,099 bytes;
+Matched functions: 232, 5,624 bytes of its own 316,647 (1.78 percent). Eight more (`snd_IsSongDone`, `IsMMMidiAvail`,
+`IsMMWaveAvail`, `InvalidUpdateEdit`, `win_MapChanged`, `OpenInfoWindow`, `NotMowed`, `BitmapImageSize`) gave `232
+SAME ... 362 resolved references, 0 masked`: a static far word that the exe reaches through a segment word keeps its
+offset when the unused words before it are written as a `// STAND-IN:` array, and a DGROUP variable reached through a
+segment word (`mapForce`) is declared `__far`. The gate says when a word the source calls a static is really a public
+(`editBufInvalidFlag`). `GCheckerBox` (2:0c10) is not done: it is 32 bytes against 34, the exe loading the colour's
+high byte into `ah`. Its seven code segments hold 334,099 bytes;
 the C run-time library is 17,452 of them, `4:0000` to `4:442c` at the start of segment 4 (`_TEXT`), where
 `SIMANTW.SYM` names the library's functions. The rest of segment 4 is the game's own (tile, scroll and window routines,
 `_CheatKeys`, its NetBIOS and memory wrappers). The range is in `.reddington/modules.toml`; it rests on the names,
-so it is contributor-claimed. 40 of the 224 are empty functions.
+so it is contributor-claimed. 40 of the 232 are empty functions.
 `KillSpider` needs the Reddington gate fix that compares each data item alone (Reddington PR 59, merged). Each is `SAME`
 in the Reddington gate's 16-bit mode with `--compiler msc-7.0` (Microsoft C/C++ 7.0 run as C7-R,
 `/AM /G2 /Ox /Gs`; `win_SortRect` also needs `/Oa`, which the header and the list record), every global and call
-resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `224 SAME ... 337 resolved references, 0 masked`.
+resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `232 SAME ... 362 resolved references, 0 masked`.
 `SIMANTW.SYM` names 1,313 functions; Ghidra finds 1,366. The list `.reddington/functions_simantw.toml` has no
 generator in `tools/`: entries were added by hand in its format.
 
@@ -136,8 +142,6 @@ generator in `tools/`: entries were added by hand in its format.
     the exe loads the segment of three arrays of segment 8 once, the compiler once per `extern __far` array. Declaring
     the arrays with the compiler's based-pointer keyword on one segment name gives the exe's code exactly (checked on
     `FindInAList`), but the gate refuses a source that holds that keyword, anywhere in the tree.
-  - `snd_IsSongDone` (2:7ebe) reads four unnamed words of segment 9 through one segment word; neither separate statics
-    nor a static struct reproduce the layout.
   - `RallocFree` (2:5936): the exe keeps a far pointer's offset in `di` and loads `es` from the stack; the compiler
     uses `les bx` (48 bytes against 53).
   - `mem_free` (2:54ca) cannot be written in this tree: its file name differs from `mem_Free.c` only in case.
