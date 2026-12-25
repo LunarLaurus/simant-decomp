@@ -44,7 +44,9 @@ global resolved against the original and no byte masked. Count a function only o
 - 19 more were matched on 2026-12-25 with a recompiled Visual C++ 5.0 SP3 on a LAN host. 18 need `/G6`
   beside `/O1` (the header says `flags=/O1 /G6`): with `/O1` alone the compiler places `push esi` and the first loads
   in a different order from the exe. `0x00406ac7` returns the global it sets, as the exe leaves it in `eax`. The gate
-  gives `515 SAME ... 1042 resolved references, 0 masked` on the whole list.
+  gives `515 SAME ... 1042 resolved references, 0 masked` on the whole list. With `/G6` added to the header of every
+  one of the 515 (a scratch copy of the tree), the gate also gives `515 SAME ... 1042 resolved references, 0 masked`,
+  so `/G6` fits the whole program; the headers of the 496 older functions were left as they were, for the maintainer.
 
 ## Next
 
