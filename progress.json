@@ -1,6 +1,6 @@
 {
-"generated": "2026-12-25T10:57:25Z",
-"commit": "330bcdd",
+"generated": "2026-12-25T11:04:33Z",
+"commit": "5887a39",
 "overall": {"matched":569,"matched_bytes":16679,"open":8,"program_functions":622,"program_bytes":36267,"matched_pct_bytes":45.98946700857529,"matched_pct_functions":91.47909967845659,"basis":"contributor-claimed"},
 "bands": [
 {"label":"1-16","total":207,"matched":195,"bytes_total":3017,"bytes_matched":2931},
