@@ -64,25 +64,25 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 219, 4,981 bytes of its own 316,647 (1.57 percent). Its seven code segments hold 334,099 bytes;
+Matched functions: 222, 5,147 bytes of its own 316,647 (1.63 percent). Its seven code segments hold 334,099 bytes;
 the C run-time library is 17,452 of them, `4:0000` to `4:442c` at the start of segment 4 (`_TEXT`), where
 `SIMANTW.SYM` names the library's functions. The rest of segment 4 is the game's own (tile, scroll and window routines,
 `_CheatKeys`, its NetBIOS and memory wrappers). The range is in `.reddington/modules.toml`; it rests on the names,
-so it is contributor-claimed. 40 of the 219 are empty functions.
+so it is contributor-claimed. 40 of the 222 are empty functions.
 `KillSpider` needs the Reddington gate fix that compares each data item alone (Reddington PR 59, merged). Each is `SAME`
 in the Reddington gate's 16-bit mode with `--compiler msc-7.0` (Microsoft C/C++ 7.0 run as C7-R,
 `/AM /G2 /Ox /Gs`; `win_SortRect` also needs `/Oa`, which the header and the list record), every global and call
-resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `219 SAME ... 314 resolved references, 0 masked`.
+resolved through `SIMANTW.SYM`, nothing masked. The whole list gives `222 SAME ... 323 resolved references, 0 masked`.
 `SIMANTW.SYM` names 1,313 functions; Ghidra finds 1,366. The list `.reddington/functions_simantw.toml` has no
-generator in `tools/`: entries were added by hand in its format, and a check of the 219 headers against the 219
-entries (name, address, size) finds no difference.
+generator in `tools/`: entries were added by hand in its format.
 
 - Calls to Windows (`USER`, `KERNEL`, `GDI` by ordinal) resolve through `--import-lib LIBW.LIB` (Reddington PR 62,
   merged). The Windows declarations are in `src/simantw/winapi.h`.
 - C7-R gave every compile one fixed process id, from which the passes name their temporary files, so two compiles at
   once hung. Its builds since 2026-12-23 give each compile its own, and the list gives the same count at `--jobs 1` and
   `--jobs 2`. A run that shows `ERROR` is still repeated, never counted.
-- Patterns that matched on 2026-12-25 (57 functions):
+- Patterns that matched on 2026-12-25 (60 functions; `db_Exists` calls far-pointer `sprintf` and `access`, and
+  `UpdateAllWindows` is a `PeekMessage(WM_PAINT)` loop):
   - A far global of segment 9 named by `SIMANTW.SYM` is `extern int __far Name;`: one use gives the exe's
     `mov es, [word of DGROUP]`. Words the SYM file does not name are `static ... __far` in the module, which the gate
     reports as the module's own data (a weaker check than a named global).
@@ -112,6 +112,8 @@ entries (name, address, size) finds no difference.
     compiler once per `extern __far` array.
   - `snd_IsSongDone` (2:7ebe) reads four unnamed words of segment 9 through one segment word; neither separate statics
     nor a static struct reproduce the layout.
+  - `RallocFree` (2:5936): the exe keeps a far pointer's offset in `di` and loads `es` from the stack; the compiler
+    uses `les bx` (48 bytes against 53).
   - `mem_free` (2:54ca) cannot be written in this tree: its file name differs from `mem_Free.c` only in case.
 - Not tried yet: `GetSRandSeed`, `SetSRandSeed` and `SeedSRand` (5:1506 to 5:152a), which use the unnamed word at
   `10:cbf2`.

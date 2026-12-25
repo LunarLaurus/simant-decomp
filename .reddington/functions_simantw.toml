@@ -1722,6 +1722,30 @@ size = 50
 flags = "/AM /G2 /Ox /Oa /Gs"
 
 [[function]]
+name = "db_Exists"
+symbol = "_db_Exists"
+source = "src/simantw/db_Exists.c"
+address = "7:8176"
+size = 54
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OpenMapYard"
+symbol = "_OpenMapYard"
+source = "src/simantw/OpenMapYard.c"
+address = "1:9b2a"
+size = 54
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "UpdateAllWindows"
+symbol = "_UpdateAllWindows"
+source = "src/simantw/UpdateAllWindows.c"
+address = "7:d116"
+size = 58
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"
