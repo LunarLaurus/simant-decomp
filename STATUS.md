@@ -8,12 +8,12 @@ module, apart from the game's total.
 
 ## Count
 
-Matched functions: 515, 9,885 bytes of at most 36,267 (27.26 percent).
+Matched functions: 525, 11,105 bytes of at most 36,267 (30.62 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 605 | 36,267 | 515, 9,885 bytes (27.26 percent) | not recorded | contributor-claimed |
-| The program's own code | 605 | 28,841 | 515, 9,885 bytes (34.27 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 605 | 36,267 | 525, 11,105 bytes (30.62 percent) | not recorded | contributor-claimed |
+| The program's own code | 605 | 28,841 | 525, 11,105 bytes (38.50 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 5 | 519 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -47,6 +47,9 @@ global resolved against the original and no byte masked. Count a function only o
   gives `515 SAME ... 1042 resolved references, 0 masked` on the whole list. With `/G6` added to the header of every
   one of the 515 (a scratch copy of the tree), the gate also gives `515 SAME ... 1042 resolved references, 0 masked`,
   so `/G6` fits the whole program; the headers of the 496 older functions were left as they were, for the maintainer.
+- 10 more launcher functions were matched on 2026-12-25, each with `/O1 /G6`; the gate gives
+  `525 SAME ... 1107 resolved references, 0 masked` on the whole list. `0x004014d3` stays OPEN: the exe copies the result of a call into `esi` and
+  tests `esi`, the compiler tests `eax`.
 
 ## Next
 
