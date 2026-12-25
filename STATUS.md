@@ -67,7 +67,10 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 200, 3,996 bytes of its own 316,647 (1.26 percent). The four `ColonySmell` decay loops over the
+Matched functions: 204, 4,248 bytes of its own 316,647 (1.34 percent). The four `JamScent` functions (6:94b6, 6:94f6,
+6:9536, 6:9576; `BT` is far, the others near) were added after (`204 SAME ... 275 resolved references, 0 masked`).
+`KillTailB` and `KillTailR` (6:42b0, 6:6762) are OPEN: the exe loads the segment of three arrays of segment 8 once, the
+compiler once per `extern __far` array. The four `ColonySmell` decay loops over the
 pheromone maps (`BN`, `RN`, `BT`, `RT`, 6:92aa to 6:9344; two-dimensional `PherMap..[64][32]`, `__near`) gave `200 SAME
 ... 263 resolved references, 0 masked`; `IsThisPebble` (5:5f32) is OPEN, the exe ending its second test with `jle` to a
 shared `mov ax, 1` where the compiler jumps to the first test and pads. Before them: `win_IsWinOpen`, `win_IsWinZoomed`,

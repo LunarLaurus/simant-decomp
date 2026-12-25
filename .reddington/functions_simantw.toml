@@ -1570,6 +1570,38 @@ size = 60
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "JamScentBN"
+symbol = "_JamScentBN"
+source = "src/simantw/JamScentBN.c"
+address = "6:94b6"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "JamScentRN"
+symbol = "_JamScentRN"
+source = "src/simantw/JamScentRN.c"
+address = "6:94f6"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "JamScentBT"
+symbol = "_JamScentBT"
+source = "src/simantw/JamScentBT.c"
+address = "6:9536"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "JamScentRT"
+symbol = "_JamScentRT"
+source = "src/simantw/JamScentRT.c"
+address = "6:9576"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"
