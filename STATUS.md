@@ -67,7 +67,10 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 209, 4,481 bytes of its own 316,647 (1.42 percent). `GRectInv`, `GRectFill`, `mem_LockLevel`,
+Matched functions: 212, 4,632 bytes of its own 316,647 (1.46 percent). `SetMenuItemState`, `SetMenuOptionState` and
+`SetMenuOptionText` (2:4c36, 2:4c6c, 2:4c9e; `CheckMenuItem` USER.154 and `ModifyMenu` USER.414 added to `winapi.h`)
+went in last (`212 SAME ... 287 resolved references, 0 masked`); their sixteen menu handles at `9:7262` are a `static
+far` of the module, which the gate reports as the module's own data. Before them: `GRectInv`, `GRectFill`, `mem_LockLevel`,
 `ms_Delay` and `GPutImg` (2:0eb2, 2:0f98, 2:5492, 2:462e, 2:3d02) were added after (`209 SAME ... 281 resolved
 references, 0 masked`); `WaitHundredths` (2:49e4) is OPEN: the exe adds the widened product into `dx:ax`, the compiler
 into the tick count's `cx:bx`. The four `JamScent` functions (6:94b6, 6:94f6,

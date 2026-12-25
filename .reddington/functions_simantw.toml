@@ -1642,6 +1642,30 @@ size = 57
 flags = "/AM /G2 /Ox /Gs"
 
 [[function]]
+name = "SetMenuItemState"
+symbol = "_SetMenuItemState"
+source = "src/simantw/SetMenuItemState.c"
+address = "2:4c36"
+size = 53
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetMenuOptionState"
+symbol = "_SetMenuOptionState"
+source = "src/simantw/SetMenuOptionState.c"
+address = "2:4c6c"
+size = 50
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetMenuOptionText"
+symbol = "_SetMenuOptionText"
+source = "src/simantw/SetMenuOptionText.c"
+address = "2:4c9e"
+size = 48
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
 name = "win_RectVOutline"
 symbol = "_win_RectVOutline"
 source = "src/simantw/win_RectVOutline.c"

@@ -23,6 +23,8 @@ int __far __pascal DeleteObject(HANDLE object);
 void __far __pascal BringWindowToTop(HWND wnd);
 int __far __pascal ShowWindow(HWND wnd, int show);
 int __far __pascal IsWindowVisible(HWND wnd);
+WORD __far __pascal CheckMenuItem(HANDLE menu, WORD id, WORD flags);
+int __far __pascal ModifyMenu(HANDLE menu, WORD id, WORD flags, WORD newId, const char __far *text);
 int __far __pascal IsZoomed(HWND wnd);
 typedef struct tagRECT { int left; int top; int right; int bottom; } RECT;
 void __far __pascal InvalidateRect(HWND wnd, const RECT __far *rect, int erase);
