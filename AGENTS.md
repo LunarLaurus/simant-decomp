@@ -24,9 +24,12 @@ Needed: address, size, compiler switches.
 
 1. Read only that function, with any disassembler (GNU or LLVM `objdump`, or capstone). Never commit the output.
 2. Search `src/` for the addresses, offsets and strings it uses. Reuse known types.
-3. Write plain C++ of the time. No inline assembly, byte arrays, fixed addresses, padding arrays or stub functions
-   that only steer the layout. A function or global that is not written yet is named after its address:
-   `fn_00405a45`, `g_0040c41c`.
+3. Write plain C++ of the time. No inline assembly, byte arrays, fixed addresses or stub functions that only steer
+   the layout. A function or global that is not written yet is named after its address:
+   `fn_00405a45`, `g_0040c41c`. In this first revision a padding array or a byte-offset cast may stand in for the
+   unknown part of a layout. Put a comment line directly above each one, in this form, so that tools can collect the
+   known offsets later: `// STAND-IN: <type>, <field or use> at +0x<offset>, <what is unknown>`, for example
+   `// STAND-IN: ThreadState, hook at +0x1034, members before it unknown`.
 4. Write the list from the header lines (never edit it by hand): `python3 -I tools/function_list.py --write`.
    It names the symbol only when the source holds `fn_<address>`; otherwise the gate takes the object's only
    function, so a source defines exactly one.
