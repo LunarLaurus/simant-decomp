@@ -212,3 +212,5 @@ Two things that have closed OPEN sources: a comparison written with the constant
 register the compiler picks, and so can the order of local declarations and of the assignments to them.
 
 One source per function: a function held in `reddington/pending/` has no second copy in `src/simantw/`.
+A function that does not match yet still gets its best attempt committed to `src/simantw/`, marked `OPEN` with the
+gate's line, so that a later pass can start from it. One file per function; a better attempt replaces it.
