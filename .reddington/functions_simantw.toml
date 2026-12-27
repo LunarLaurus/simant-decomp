@@ -4088,3 +4088,11 @@ source = "src/simantw/UpdateLayQueenModeDisplay.c"
 address = "1:94a4"
 size = 108
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetWinner"
+symbol = "_GetWinner"
+source = "src/simantw/GetWinner.c"
+address = "6:26f4"
+size = 241
+flags = "/AM /G2 /Ox /Gs"
