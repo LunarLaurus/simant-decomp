@@ -1,6 +1,8 @@
 {
-"generated": "2026-12-25T12:11:20Z",
-"commit": "a71d9da",
+"schema": 1,
+"site": {"id":"simant-decomp","title":"SimAnt","publisher":"Maxis","build":"Windows 3.1 build (SIMANTW.EXE), shipped with a Win95 launcher by Macromedia (SIMANT.EXE)","rights":"Maxis or Electronic Arts","owner":"LunarLaurus","prefix":"sa","flags":"/O1","compiler":"msc-7.0","exe":"SIMANT.EXE","runtime_label":"The compiler's run-time library"},
+"generated": "2026-12-27T19:55:10Z",
+"commit": "d06c160",
 "overall": {"matched":570,"matched_bytes":16829,"open":9,"program_functions":622,"program_bytes":36267,"matched_pct_bytes":46.40306614828908,"matched_pct_functions":91.63987138263666,"basis":"contributor-claimed"},
 "bands": [
 {"label":"1-16","total":207,"matched":195,"bytes_total":3017,"bytes_matched":2931},
