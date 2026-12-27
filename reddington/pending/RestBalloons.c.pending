@@ -1,0 +1,35 @@
+// 3:4aee MATCH flags=/AM /G2 /Ox /Gs size=169
+struct point {
+    int x, y;
+};
+
+extern int MapPlane, editWidth, editHeight;
+extern struct point __far MapPnt;
+extern int __far RestBalloonCnt;
+extern struct point __far CurRestPnt;
+extern int __far CurRestPlane;
+extern struct point __far LastRestPnt;
+extern int __far LastRestPlane;
+
+/* Whether the square above (x, y) of the plane is in the edit window; the name is a guess. */
+static __inline int OnScreen(int x, int y, int plane)
+{
+    if (MapPlane == plane && MapPnt.x <= x && MapPnt.x + editWidth > x && MapPnt.y <= y - 3 && MapPnt.y + editHeight > y)
+        return 1;
+    return 0;
+}
+
+void __far RestBalloons(int x, int y, int plane)
+{
+    if (!RestBalloonCnt) {
+        if (OnScreen(x, y, plane)) {
+            if (CurRestPnt.x == x && CurRestPnt.y == y && CurRestPlane == plane) {
+                RestBalloonCnt++;
+            } else {
+                LastRestPnt.x = x;
+                LastRestPnt.y = y;
+                LastRestPlane = plane;
+            }
+        }
+    }
+}
