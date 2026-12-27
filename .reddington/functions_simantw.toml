@@ -4296,3 +4296,11 @@ source = "src/simantw/ch_DumpOldest.c"
 address = "7:9886"
 size = 320
 flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "ch_AddEntry"
+symbol = "_ch_AddEntry"
+source = "src/simantw/ch_AddEntry.c"
+address = "7:9470"
+size = 706
+flags = "/AM /G2 /Ox /Ow /Gs"
