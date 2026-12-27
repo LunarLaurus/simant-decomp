@@ -1,42 +1,36 @@
-// 3:b200 OPEN flags=/AM /G2 /Ox /Gs
-// Draws or moves the cat of the yard view. Local and table names are guesses. The offset tables are initialised
-// game data: they are declared here without their contents.
-// OPEN: size differs: the object's function "_DrawSimCat" is 134 bytes, declared 132
-// The program keeps the frame in dx and has a 4 byte frame. Tried: frame locals and inline helpers.
-// DISTANCE order=14 size=2 slots=0 regs_local=9 regs_eval=1 bytes=93 (patch 0005)
-extern int CatFrame;
-extern int CatX;
-extern int CatY;
+// 3:b200 OPEN flags=/AM /G2 /Oswg /Gs size=132
+// OPEN: size differs: 136 bytes, declared 132. The program keeps the frame in DX and x and y in memory; ours keeps
+// all three in memory. Tried the global used directly, a register variable, /Ox, /Oail, /Ocgilt.
+// DISTANCE order=10 size=4 slots=4 regs_local=0 regs_eval=4 bytes=98 (patch 0005)
+/* Draws the cat in the yard, offset by the frame of its jump or run. The table names are guesses. The offset tables are
+ * initialised game data: they are declared here without their contents. */
+extern int CatX, CatY, CatFrame;
 extern int yardAnimHandle[];
-extern void __far hanim_SetObjectPos(int anim, int object, int x, int y, int frame, int flag);
 extern int __far hanim_AddAnimObject(int anim, int x, int y, int frame, int flag);
+extern void __far hanim_SetObjectPos(int x, int y, int frame, int anim, int object, int flag);
 
-static char walkX[4];
-static char walkY[4];
-static char jumpX[10];
-static char jumpY[10];
-
-static __inline void Offset(int *px, int *py, int frame)
-{
-    if (frame >= 10) {
-        if (frame < 20) {
-            *px += walkX[frame - 10];
-            *py += walkY[frame - 10];
-        } else {
-            *px += jumpX[frame - 20];
-            *py += jumpY[frame - 20];
-        }
-    }
-}
+static char jumpX[4];
+static char jumpY[4];
+static char runX[10];
+static char runY[10];
 
 void __far DrawSimCat(void)
 {
+    register int frame = CatFrame;
     int x = CatX;
     int y = CatY;
 
-    Offset(&x, &y, CatFrame);
+    if (frame >= 10) {
+        if (frame < 20) {
+            x += jumpX[frame - 10];
+            y += jumpY[frame - 10];
+        } else {
+            x += runX[frame - 20];
+            y += runY[frame - 20];
+        }
+    }
     if (yardAnimHandle[2] != -1)
-        hanim_SetObjectPos(yardAnimHandle[0], yardAnimHandle[2], x, y, CatFrame + 1300, -1);
+        hanim_SetObjectPos(x, y, frame + 0x514, yardAnimHandle[0], yardAnimHandle[2], -1);
     else
-        yardAnimHandle[2] = hanim_AddAnimObject(yardAnimHandle[0], x, y, CatFrame + 1300, -1);
+        yardAnimHandle[2] = hanim_AddAnimObject(yardAnimHandle[0], x, y, frame + 0x514, -1);
 }
