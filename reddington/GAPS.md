@@ -63,7 +63,8 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Waiting on it, each `SAME` with the patched gate, not counted: `AddAntToAList`, `AddAntToBList`, `AddAntToRList`
   (89 bytes each), `ClearLifeB`, `ClearLifeR` (83), `CompactListA`, `CompactListB`, `CompactListR` (99), `DoAntSimB`,
   `DoAntSimR` (95), `DrownBList`, `DrownRList` (79), `FillHolesBN`, `FillHolesRN` (102), `FindInAList` (68),
-  `KillTailB`, `KillTailR` (45) and `MakeRedInitiator` (88).
+  `FixExitMapB`, `FixExitMapR` (198), `GetAntIndex` (269), `KillTailB`, `KillTailR` (45), `LeaveNestB` (172),
+  `MakeRedInitiator` (88), `SetAntIndex` (216) and `SmoothAlarm` (187).
 
 ## Routines that look like separate assembly files
 
