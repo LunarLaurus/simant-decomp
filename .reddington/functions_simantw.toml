@@ -2296,3 +2296,75 @@ source = "src/simantw/IsItFood.c"
 address = "6:2d1a"
 size = 51
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DialogAbort"
+symbol = "_DialogAbort"
+source = "src/simantw/DialogAbort.c"
+address = "1:9c66"
+size = 49
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DialogClearWait"
+symbol = "_DialogClearWait"
+source = "src/simantw/DialogClearWait.c"
+address = "1:9b6c"
+size = 46
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GCheckerBox"
+symbol = "_GCheckerBox"
+source = "src/simantw/GCheckerBox.c"
+address = "2:0c10"
+size = 34
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GRectChecker"
+symbol = "_GRectChecker"
+source = "src/simantw/GRectChecker.c"
+address = "2:0be0"
+size = 48
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MYENUMFUNC"
+symbol = "MYENUMFUNC"
+source = "src/simantw/MYENUMFUNC.c"
+address = "1:1c38"
+size = 48
+flags = "/AM /G2 /Ox /Gs /GA /GEs"
+
+[[function]]
+name = "MaMemCpy"
+symbol = "_MaMemCpy"
+source = "src/simantw/MaMemCpy.c"
+address = "4:827c"
+size = 57
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PillGetLife"
+symbol = "_PillGetLife"
+source = "src/simantw/PillGetLife.c"
+address = "7:5702"
+size = 40
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PlacePillTile"
+symbol = "_PlacePillTile"
+source = "src/simantw/PlacePillTile.c"
+address = "7:56da"
+size = 40
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "printf"
+symbol = "_printf"
+source = "src/simantw/printf.c"
+address = "2:6388"
+size = 43
+flags = "/AM /G2 /Ox /Gs"
