@@ -4489,3 +4489,444 @@ source = "src/simantw/win_DrawEndGameWindow.c"
 address = "1:64d4"
 size = 301
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "AddAntToAList"
+symbol = "_AddAntToAList"
+source = "src/simantw/AddAntToAList.c"
+address = "5:2ef0"
+size = 89
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "AddAntToBList"
+symbol = "_AddAntToBList"
+source = "src/simantw/AddAntToBList.c"
+address = "5:2f4a"
+size = 89
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "AddAntToRList"
+symbol = "_AddAntToRList"
+source = "src/simantw/AddAntToRList.c"
+address = "5:2fa4"
+size = 89
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "AddRock3"
+symbol = "_AddRock3"
+source = "src/simantw/AddRock3.c"
+address = "5:45ac"
+size = 188
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "AddRock5"
+symbol = "_AddRock5"
+source = "src/simantw/AddRock5.c"
+address = "5:44ec"
+size = 191
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "BuildAntListA"
+symbol = "_BuildAntListA"
+source = "src/simantw/BuildAntListA.c"
+address = "5:3046"
+size = 162
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "CheckNestFightR"
+symbol = "_CheckNestFightR"
+source = "src/simantw/CheckNestFightR.c"
+address = "6:61a2"
+size = 160
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "ClearLifeB"
+symbol = "_ClearLifeB"
+source = "src/simantw/ClearLifeB.c"
+address = "3:7954"
+size = 83
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "ClearLifeR"
+symbol = "_ClearLifeR"
+source = "src/simantw/ClearLifeR.c"
+address = "3:79a8"
+size = 83
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "CompactListA"
+symbol = "_CompactListA"
+source = "src/simantw/CompactListA.c"
+address = "5:2a16"
+size = 99
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "CompactListB"
+symbol = "_CompactListB"
+source = "src/simantw/CompactListB.c"
+address = "5:2a7a"
+size = 99
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "CompactListR"
+symbol = "_CompactListR"
+source = "src/simantw/CompactListR.c"
+address = "5:2ade"
+size = 99
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoAntSimB"
+symbol = "_DoAntSimB"
+source = "src/simantw/DoAntSimB.c"
+address = "6:2d4e"
+size = 95
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoAntSimR"
+symbol = "_DoAntSimR"
+source = "src/simantw/DoAntSimR.c"
+address = "6:5344"
+size = 95
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoDefendNest"
+symbol = "_DoDefendNest"
+source = "src/simantw/DoDefendNest.c"
+address = "6:0df6"
+size = 112
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoDrownB"
+symbol = "_DoDrownB"
+source = "src/simantw/DoDrownB.c"
+address = "6:37a4"
+size = 210
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoDrownR"
+symbol = "_DoDrownR"
+source = "src/simantw/DoDrownR.c"
+address = "6:5ea8"
+size = 210
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoRandB"
+symbol = "_DoRandB"
+source = "src/simantw/DoRandB.c"
+address = "6:3876"
+size = 246
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoRandR"
+symbol = "_DoRandR"
+source = "src/simantw/DoRandR.c"
+address = "6:5f7a"
+size = 248
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoRecruitN"
+symbol = "_DoRecruitN"
+source = "src/simantw/DoRecruitN.c"
+address = "6:396c"
+size = 232
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoRepoExit"
+symbol = "_DoRepoExit"
+source = "src/simantw/DoRepoExit.c"
+address = "6:0c7a"
+size = 208
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoRepoFly"
+symbol = "_DoRepoFly"
+source = "src/simantw/DoRepoFly.c"
+address = "6:0d4a"
+size = 172
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoRestB"
+symbol = "_DoRestB"
+source = "src/simantw/DoRestB.c"
+address = "6:367e"
+size = 294
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoRestR"
+symbol = "_DoRestR"
+source = "src/simantw/DoRestR.c"
+address = "6:5d7e"
+size = 298
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DrownBList"
+symbol = "_DrownBList"
+source = "src/simantw/DrownBList.c"
+address = "5:2d16"
+size = 79
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DrownRList"
+symbol = "_DrownRList"
+source = "src/simantw/DrownRList.c"
+address = "5:2d66"
+size = 79
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "FillHolesBN"
+symbol = "_FillHolesBN"
+source = "src/simantw/FillHolesBN.c"
+address = "6:91de"
+size = 102
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "FillHolesRN"
+symbol = "_FillHolesRN"
+source = "src/simantw/FillHolesRN.c"
+address = "6:9244"
+size = 102
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "FindInAList"
+symbol = "_FindInAList"
+source = "src/simantw/FindInAList.c"
+address = "5:2c42"
+size = 68
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "FixExitMapB"
+symbol = "_FixExitMapB"
+source = "src/simantw/FixExitMapB.c"
+address = "5:284e"
+size = 198
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "FixExitMapR"
+symbol = "_FixExitMapR"
+source = "src/simantw/FixExitMapR.c"
+address = "5:2914"
+size = 198
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "GetAntIndex"
+symbol = "_GetAntIndex"
+source = "src/simantw/GetAntIndex.c"
+address = "5:573c"
+size = 269
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "GetOutB"
+symbol = "_GetOutB"
+source = "src/simantw/GetOutB.c"
+address = "6:520a"
+size = 314
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "GetOutR"
+symbol = "_GetOutR"
+source = "src/simantw/GetOutR.c"
+address = "6:74ba"
+size = 314
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "GoInNest"
+symbol = "_GoInNest"
+source = "src/simantw/GoInNest.c"
+address = "6:257a"
+size = 240
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "KillSomeAnts"
+symbol = "_KillSomeAnts"
+source = "src/simantw/KillSomeAnts.c"
+address = "1:9d5e"
+size = 198
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "KillTailB"
+symbol = "_KillTailB"
+source = "src/simantw/KillTailB.c"
+address = "6:42b0"
+size = 45
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "KillTailR"
+symbol = "_KillTailR"
+source = "src/simantw/KillTailR.c"
+address = "6:6762"
+size = 45
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "LeaveNestB"
+symbol = "_LeaveNestB"
+source = "src/simantw/LeaveNestB.c"
+address = "6:515e"
+size = 172
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "MakeRedInitiator"
+symbol = "_MakeRedInitiator"
+source = "src/simantw/MakeRedInitiator.c"
+address = "6:967c"
+size = 88
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "MowerFall"
+symbol = "_MowerFall"
+source = "src/simantw/MowerFall.c"
+address = "7:34da"
+size = 166
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "PlaceDrop"
+symbol = "_PlaceDrop"
+source = "src/simantw/PlaceDrop.c"
+address = "5:0acc"
+size = 170
+flags = "/AM /G2 /Oxaz /Gs"
+based_externs = true
+
+[[function]]
+name = "RaidInB"
+symbol = "_RaidInB"
+source = "src/simantw/RaidInB.c"
+address = "6:3524"
+size = 235
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "RaidInR"
+symbol = "_RaidInR"
+source = "src/simantw/RaidInR.c"
+address = "6:5b2a"
+size = 235
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "SetAntIndex"
+symbol = "_SetAntIndex"
+source = "src/simantw/SetAntIndex.c"
+address = "5:584a"
+size = 216
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "SimEggA"
+symbol = "_SimEggA"
+source = "src/simantw/SimEggA.c"
+address = "6:0a1c"
+size = 88
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "SmoothAlarm"
+symbol = "_SmoothAlarm"
+source = "src/simantw/SmoothAlarm.c"
+address = "6:9380"
+size = 187
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "StartFightA"
+symbol = "_StartFightA"
+source = "src/simantw/StartFightA.c"
+address = "6:266a"
+size = 137
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "YellowFight"
+symbol = "_YellowFight"
+source = "src/simantw/YellowFight.c"
+address = "6:823e"
+size = 457
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true

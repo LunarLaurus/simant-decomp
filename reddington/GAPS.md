@@ -71,7 +71,7 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   passes. Every source in `reddington/pending/` reads `SAME` under the patched 0.92.0 gate. None of them is counted
   until a released gate includes the patches.
 - The segment names in the sources (`SEG8`, `SEG9`) are guesses; only which variables share one is measured.
-- Waiting on it, each `SAME` with the patched gate, not counted: `AddAntToAList`, `AddAntToBList`, `AddAntToRList`
+- In `src/simantw/` with `based_externs = true`, each `SAME` with the patched gate only, not the released one: `AddAntToAList`, `AddAntToBList`, `AddAntToRList`
   (89 bytes each), `CheckNestFightR` (160), `ClearLifeB`, `ClearLifeR` (83), `DoDefendNest` (112), `DoRepoFly` (172), `DoRepoExit` (208), `DoDrownB`, `DoDrownR` (210), `StartFightA` (138), `GoInNest` (240), `DoRandB` (246), `GetOutB`, `GetOutR` (314), `YellowFight` (457), `PlaceDrop` (170), `SimEggA` (88), `AddRock3` (188), `BuildAntListA` (162), `KillSomeAnts` (198), `AddRock5` (191), `DoRandR` (248), `DoRecruitN` (232), `DoRestB` (294), `DoRestR` (298), `CompactListA`, `CompactListB`, `CompactListR` (99), `DoAntSimB`,
   `DoAntSimR` (95), `DrownBList`, `DrownRList` (79), `FillHolesBN`, `FillHolesRN` (102), `FindInAList` (68),
   `FixExitMapB`, `FixExitMapR` (198), `GetAntIndex` (269), `KillTailB`, `KillTailR` (45), `LeaveNestB` (172),
