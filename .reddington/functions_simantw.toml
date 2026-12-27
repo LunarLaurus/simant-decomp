@@ -3160,3 +3160,35 @@ source = "src/simantw/win_IsWinExposed.c"
 address = "7:c102"
 size = 155
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetMapTitle"
+symbol = "_SetMapTitle"
+source = "src/simantw/SetMapTitle.c"
+address = "1:953c"
+size = 161
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DrawRibbonMessage"
+symbol = "_DrawRibbonMessage"
+source = "src/simantw/DrawRibbonMessage.c"
+address = "1:0b26"
+size = 156
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "StillDown"
+symbol = "_StillDown"
+source = "src/simantw/StillDown.c"
+address = "2:4716"
+size = 161
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetLife"
+symbol = "_GetLife"
+source = "src/simantw/GetLife.c"
+address = "5:6040"
+size = 161
+flags = "/AM /G2 /Ox /Gs"

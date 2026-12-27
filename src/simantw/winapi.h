@@ -20,6 +20,7 @@ WORD __far __pascal GlobalFlags(HANDLE mem);
 void __far __pascal GetCursorPos(POINT __far *point);
 DWORD __far __pascal GetTickCount(void);
 int __far __pascal GetAsyncKeyState(int key);
+int __far __pascal SwapMouseButton(int swap);
 int __far __pascal DeleteObject(HANDLE object);
 int __far __pascal RemoveFontResource(const char __far *name);
 void __far __pascal BringWindowToTop(HWND wnd);
