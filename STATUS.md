@@ -232,3 +232,6 @@ for a computed value also matched `GetWinner`. New near misses: `IsNotObstacle`,
 2026-12-27, night: the kit gate gives `525 functions: 525 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 2809 resolved references, 0 masked`; 73 more are held in
 `reddington/pending/`. Patch 0007 fixes a fault in patch 0001 that refused code borrowing DS between `push ds` and
 `pop ds`. OPEN after the struct-copy and fill routines: `GPatBox`, `win_RectFill`, `IncFoodHere`, `ForceModeB`.
+
+2026-12-27, late: 544 SIMANTW functions read SAME under the kit gate. Patch 0008 (selector of DGROUP) holds NetBIOSPost. The pack
+routines are built without /G2. Some entry points need their module's other functions defined beside them.
