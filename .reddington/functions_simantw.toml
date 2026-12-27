@@ -3488,3 +3488,35 @@ source = "src/simantw/IsPillDead.c"
 address = "7:572a"
 size = 168
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsItAHole"
+symbol = "_IsItAHole"
+source = "src/simantw/IsItAHole.c"
+address = "5:9b4a"
+size = 184
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsItFoodAt"
+symbol = "_IsItFoodAt"
+source = "src/simantw/IsItFoodAt.c"
+address = "5:5f7e"
+size = 193
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MakeBlkQueen"
+symbol = "_MakeBlkQueen"
+source = "src/simantw/MakeBlkQueen.c"
+address = "7:671a"
+size = 192
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MakeRedQueen"
+symbol = "_MakeRedQueen"
+source = "src/simantw/MakeRedQueen.c"
+address = "7:6906"
+size = 194
+flags = "/AM /G2 /Ox /Gs"
