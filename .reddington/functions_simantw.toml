@@ -2720,3 +2720,75 @@ source = "src/simantw/MapToYellowAnt.c"
 address = "3:d40a"
 size = 105
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PointInRect"
+symbol = "_PointInRect"
+source = "src/simantw/PointInRect.c"
+address = "2:497a"
+size = 106
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DigMyNewHole"
+symbol = "_DigMyNewHole"
+source = "src/simantw/DigMyNewHole.c"
+address = "5:16ae"
+size = 107
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PickupFoodA"
+symbol = "_PickupFoodA"
+source = "src/simantw/PickupFoodA.c"
+address = "5:0d18"
+size = 109
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RaidOutB"
+symbol = "_RaidOutB"
+source = "src/simantw/RaidOutB.c"
+address = "6:3610"
+size = 110
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RaidOutR"
+symbol = "_RaidOutR"
+source = "src/simantw/RaidOutR.c"
+address = "6:5d10"
+size = 110
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "StorePillarMap"
+symbol = "_StorePillarMap"
+source = "src/simantw/StorePillarMap.c"
+address = "7:5304"
+size = 110
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PillFoodTile"
+symbol = "_PillFoodTile"
+source = "src/simantw/PillFoodTile.c"
+address = "7:5a02"
+size = 110
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DrawRain"
+symbol = "_DrawRain"
+source = "src/simantw/DrawRain.c"
+address = "3:ba9e"
+size = 112
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "EatFoodB"
+symbol = "_EatFoodB"
+source = "src/simantw/EatFoodB.c"
+address = "6:4844"
+size = 112
+flags = "/AM /G2 /Ox /Gs"
