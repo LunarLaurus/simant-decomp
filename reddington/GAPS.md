@@ -78,6 +78,8 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 
 ## Routines that look like separate assembly files
 
+- The unpacker in segment 7 (`Unpack`, `UnpackFileRead`, `UnpackFileClose` and their neighbours) looks hand written:
+  `lds` and `lodsb` state machine, `and ax, ax`, `pop ax` to drop an argument.
 - `FlipWord`, `FlipLong`, `invert`, `UnpackSetBuf`, `MemRChr`, `ClearBuffer` and `DoInt3` have no compiler-style epilogue
   (`pop bp; retf`, or no frame at all) and save only the registers they use. C 7.0 with inline assembly gives the same
   bodies but its own epilogue and saves `si` and `di` (measured on all but `DoInt3`).

@@ -4384,3 +4384,11 @@ source = "src/simantw/PatchColorArrays.c"
 address = "1:3f0c"
 size = 206
 flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "NbAddName"
+symbol = "_NbAddName"
+source = "src/simantw/NbAddName.c"
+address = "4:75b0"
+size = 206
+flags = "/AM /G2 /Ox /Ow /Gs"
