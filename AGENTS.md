@@ -1,13 +1,17 @@
 # Working in this repository
 
-Goal: C++ that a Maxis programmer could have written and that the original compiler turns into the bytes
-of `SIMANT.EXE` (Win95 build). The compiler: Visual C++ 5.0 SP3 (cl 11.00.7022, c1xx and c2 11.00.7303).
+Goal: C that a Maxis programmer could have written and that the original compiler turns into the bytes of
+`SIMANTW.EXE`, the 16-bit Windows program (NE). The compiler: Microsoft C/C++ 7.0. `SIMANTW.EXE` is the target.
+
+`SIMANT.EXE`, the Win95 launcher (Macromedia's Director projector, not Maxis code), is a secondary program. Its
+compiler: Visual C++ 5.0 SP3 (cl 11.00.7022, c1xx and c2 11.00.7303).
 
 Read `STATUS.md` first. Read `docs/TOOLCHAIN.md` before you compile anything.
 
 ## Start of a session
 
-Put your own `SIMANT.EXE` in `orig/`. If it is missing, say so. Do not do matching work against another file.
+Put your own `SIMANTW.EXE` and `SIMANTW.SYM` in `orig/`, and `SIMANT.EXE` for work on the launcher. If one is missing,
+say so. Do not do matching work against another file.
 Bring your own copy of the game and of the compiler. Do not download either.
 
 ## This repository is public
