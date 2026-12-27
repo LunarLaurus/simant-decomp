@@ -3944,3 +3944,11 @@ source = "src/simantw/GrabMap.c"
 address = "7:6dac"
 size = 64
 flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "DropWater"
+symbol = "_DropWater"
+source = "src/simantw/DropWater.c"
+address = "5:0c54"
+size = 196
+flags = "/AM /G2 /Ox /Gs"
