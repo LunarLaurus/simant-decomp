@@ -1,5 +1,4 @@
-// 7:4b12 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: a gate gap, not a source difference: the kit's gate refuses the DS-relative read of LionListX. The patched
+// 7:4b12 MATCH flags=/AM /G2 /Ox /Gs size=69
 // gate prints SAME (reddington/GAPS.md).
 extern int __far LionIndex;
 extern unsigned char __far LionListX[];

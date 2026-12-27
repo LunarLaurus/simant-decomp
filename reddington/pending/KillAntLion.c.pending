@@ -1,6 +1,4 @@
-// 7:4b58 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: the kit's gate refuses the DS-relative reads (patch 0001); with it, byte 146: the program reloads only es, ours reloads es:bx.
-// DISTANCE order=4 size=0 slots=2 regs_local=0 regs_eval=0 bytes=3 (patch 0005)
+// 7:4b58 MATCH flags=/AM /G2 /Oxaz /Gs size=160
 extern int __far LionIndex;
 extern unsigned char __far LionListX[];
 extern unsigned char __far LionListY[];

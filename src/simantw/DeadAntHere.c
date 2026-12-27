@@ -1,8 +1,6 @@
-// 6:28c0 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 353 bytes in the program, 358 here. The program stores the zero through the counter it just compared, this
+// 6:28c0 MATCH flags=/AM /G2 /Oxaz /Gs size=353
 // reloads the pointer; and the two coordinates of the old body sit in the other registers. Declaration order, the
 // order of the two reads and both forms of the increment changed neither.
-// DISTANCE order=5 size=5 slots=2 regs_local=8 regs_eval=0 bytes=260 (patch 0005)
 extern unsigned char MapA[][64];
 extern unsigned char LifeA[][64];
 extern unsigned char __far DeadX[];
@@ -21,9 +19,7 @@ void __far DeadAntHere(int x, int y, int red)
     DdPtr++;
     if (DdPtr >= 100)
         DdPtr = 0;
-    oy = DeadY[DdPtr];
-    ox = DeadX[DdPtr];
-    tile = MapA[ox][oy];
+    tile = MapA[ox = DeadX[DdPtr]][oy = DeadY[DdPtr]];
     if (!TERRAINset) {
         if (tile >= 0x10 && tile < 0x18)
             MapA[ox][oy] = SRand16();

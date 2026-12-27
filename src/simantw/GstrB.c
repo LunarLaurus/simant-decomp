@@ -1,4 +1,4 @@
-// 7:01cc OPEN flags=/AM /G2 /Ox /Ow /Gs
+// 7:01cc MATCH flags=/AM /G2 /Ox /Ow /Gs size=162
 // The status string number for the black colony. The names come from SIMANTW.SYM; their types are guesses.
 extern int HealthB;
 extern int RpopT;

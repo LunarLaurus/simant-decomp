@@ -5120,3 +5120,43 @@ source = "src/simantw/GetSmellT.c"
 address = "6:9612"
 size = 106
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_DrawHBar"
+symbol = "_win_DrawHBar"
+source = "src/simantw/win_DrawHBar.c"
+address = "7:dadc"
+size = 192
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_DrawVBar"
+symbol = "_win_DrawVBar"
+source = "src/simantw/win_DrawVBar.c"
+address = "7:db9c"
+size = 194
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_RectFill"
+symbol = "_win_RectFill"
+source = "src/simantw/win_RectFill.c"
+address = "7:b54a"
+size = 264
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "DeadAntHere"
+symbol = "_DeadAntHere"
+source = "src/simantw/DeadAntHere.c"
+address = "6:28c0"
+size = 353
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "GstrB"
+symbol = "_GstrB"
+source = "src/simantw/GstrB.c"
+address = "7:01cc"
+size = 162
+flags = "/AM /G2 /Ox /Ow /Gs"

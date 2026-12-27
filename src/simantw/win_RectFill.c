@@ -1,9 +1,6 @@
-// 7:b54a OPEN flags=/AM /G2 /Ox /Gs
+// 7:b54a MATCH flags=/AM /G2 /Oxaz /Gs size=264
 // Fills a rectangle with the window's fill pattern, inside its ribbon bar's frame when there is one. Parameter,
 // variable and field names are guesses.
-// OPEN: size differs: the object's function "_win_RectFill" is 262 bytes, declared 264
-// the program keeps the pattern pointer in SI for the test and copies it to BX
-// DISTANCE order=5 size=2 slots=0 regs_local=3 regs_eval=0 bytes=202 (patch 0005)
 extern char displayType;
 extern int __far ribbonBarHeight;
 extern void __far GPatBox(int left, int top, int right, int bottom, int pattern);

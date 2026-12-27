@@ -1,5 +1,4 @@
-// 5:2ffe OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: a gate gap, not a source difference: the kit's gate refuses the DS-relative access to AlistT (byte 29).
+// 5:2ffe MATCH flags=/AM /G2 /Ox /Gs size=72
 extern int __far ListIndexA;
 extern unsigned char __far AlistT[];
 extern void __far RemoveFromAList(int index);

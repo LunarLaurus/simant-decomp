@@ -173,3 +173,10 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 
 - Cause: patch 0011's search took the list's order and each entry's own switches.
 - Patch: `reddington/patches/0014-search-16bit-nearest-first.patch` (applies after 0013). Its test fails without the fix.
+
+## Six functions that only the patched gate accepts
+
+- Kit gate line: `DIFFERENT byte 19 (6:490b): _EatCountB is in segment 9, but this access goes through DS, which holds
+  DGROUP (segment 10)` (`DecEatB`; the other five fail the same way).
+- Patched gate: `SAME` for `DecEatB`, `ClrModePop`, `FindInLionList`, `GetFromAlist`, `KillAntLion` and
+  `AddMsgBalloon`. Not counted; the sources are in `reddington/pending/`.

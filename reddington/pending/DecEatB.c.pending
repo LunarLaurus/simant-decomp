@@ -1,5 +1,4 @@
-// 6:48f8 OPEN flags=/AM /G2 /Ox /Gs size=50
-// OPEN: the code is identical to the exe's (--show prints no difference), but the gate refuses the store of EatCountB
+// 6:48f8 MATCH flags=/AM /G2 /Ox /Gs size=50
 // at byte 19: "_EatCountB is in segment 9, but this access goes through DS, which holds DGROUP (segment 10)". DS was
 // loaded with the segment of EatCountB at the start; the gate seems not to follow it past the ss-prefixed read of
 // BpopT. A gate gap, to be reported. EatCountB, BpopT, HealthB and AlwaysHealthy are named by SIMANTW.SYM; their

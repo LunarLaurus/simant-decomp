@@ -1,7 +1,4 @@
-// 3:4b98 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_AddMsgBalloon" is 280 bytes, declared 276
-// OPEN: the program keeps the point's offset in bx for the second store; the compiler reloads it.
-// DISTANCE order=4 size=4 slots=1 regs_local=0 regs_eval=0 bytes=56 (patch 0005)
+// 3:4b98 MATCH flags=/AM /G2 /Oxaz /Gs size=276
 // Parameter, local and helper names are guesses.
 typedef struct { int x; int y; } POINT;
 
