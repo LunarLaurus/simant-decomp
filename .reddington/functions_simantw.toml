@@ -4160,3 +4160,11 @@ source = "src/simantw/win_SetObjFormatStr.c"
 address = "7:d2f4"
 size = 297
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GRectPartialOutline"
+symbol = "_GRectPartialOutline"
+source = "src/simantw/GRectPartialOutline.c"
+address = "2:0cc2"
+size = 200
+flags = "/AM /G2 /Ox /Gs"
