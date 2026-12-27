@@ -4152,3 +4152,11 @@ source = "src/simantw/win_SetObjSelectedStateI.c"
 address = "7:ed08"
 size = 331
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetObjFormatStr"
+symbol = "_win_SetObjFormatStr"
+source = "src/simantw/win_SetObjFormatStr.c"
+address = "7:d2f4"
+size = 297
+flags = "/AM /G2 /Ox /Gs"
