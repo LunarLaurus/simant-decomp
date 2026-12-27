@@ -2,7 +2,7 @@
 struct db_index {
     long offset;
     int id;
-    char type;
+    unsigned char type;
     char pad;
 };
 

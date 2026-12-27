@@ -4216,3 +4216,11 @@ source = "src/simantw/DeleteCurrentIndex.c"
 address = "7:9e12"
 size = 259
 flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "CloseIndex"
+symbol = "_CloseIndex"
+source = "src/simantw/CloseIndex.c"
+address = "7:9c44"
+size = 223
+flags = "/AM /G2 /Oxaz /Gs"
