@@ -15,7 +15,8 @@ Read `STATUS.md` first. Read `docs/TOOLCHAIN.md` before you compile anything.
 git config core.hooksPath .githooks
 ```
 
-Put your own `SIMANT.EXE` in `orig/`. If it is missing, say so. Do not do matching work against another file.
+Put your own `SIMANTW.EXE` and `SIMANTW.SYM` in `orig/`, and `SIMANT.EXE` for work on the launcher. If one is missing,
+say so. Do not do matching work against another file.
 Do not download the game or a compiler: the maintainer supplies both.
 
 ## This repository is public
