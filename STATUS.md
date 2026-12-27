@@ -242,3 +242,6 @@ routines are built without /G2. Some entry points need their module's other func
 2026-12-27, late: the maintainer allowed based pointers. 610 SIMANTW functions read SAME (610 checked, 0 masked) with the
 gate carrying patches 0001 to 0009; 561 of them also read SAME under the released kit gate. The other 49 use
 `__based(__segname(...))` externs, which the released gate refuses (patch 0004).
+
+2026-12-27, late: the pack module (7:a16c to 7:a40a) is one file, `src/simantw/Pack.c`, compiled for size; 5 of its
+11 functions read SAME. Totals: 614 SIMANTW functions SAME with the patched gate, 565 of them under the released one.
