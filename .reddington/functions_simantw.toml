@@ -4144,3 +4144,11 @@ source = "src/simantw/win_SetObjVisibleState.c"
 address = "7:f2bc"
 size = 344
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetObjSelectedStateI"
+symbol = "_win_SetObjSelectedStateI"
+source = "src/simantw/win_SetObjSelectedStateI.c"
+address = "7:ed08"
+size = 331
+flags = "/AM /G2 /Ox /Gs"
