@@ -3584,3 +3584,11 @@ source = "src/simantw/SimRain.c"
 address = "7:15ea"
 size = 177
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "CheckMyBestDirs"
+symbol = "_CheckMyBestDirs"
+source = "src/simantw/CheckMyBestDirs.c"
+address = "6:8b40"
+size = 169
+flags = "/AM /G2 /Ox /Gs"
