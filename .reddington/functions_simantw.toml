@@ -2064,3 +2064,67 @@ source = "src/simantw/IsValidLocation.c"
 address = "5:56da"
 size = 70
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetSRandSeed"
+symbol = "_GetSRandSeed"
+source = "src/simantw/GetSRandSeed.c"
+address = "5:1512"
+size = 6
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetSRandSeed"
+symbol = "_SetSRandSeed"
+source = "src/simantw/SetSRandSeed.c"
+address = "5:1506"
+size = 11
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SeedSRand"
+symbol = "_SeedSRand"
+source = "src/simantw/SeedSRand.c"
+address = "5:152a"
+size = 12
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SeedRRand"
+symbol = "_SeedRRand"
+source = "src/simantw/SeedRRand.c"
+address = "5:1536"
+size = 56
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "InitSimVars"
+symbol = "_InitSimVars"
+source = "src/simantw/InitSimVars.c"
+address = "7:5a70"
+size = 63
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "db_CloseDataBase"
+symbol = "_db_CloseDataBase"
+source = "src/simantw/db_CloseDataBase.c"
+address = "7:84a4"
+size = 60
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_GetArg"
+symbol = "_win_GetArg"
+source = "src/simantw/win_GetArg.c"
+address = "7:e572"
+size = 60
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "StartAttack"
+symbol = "_StartAttack"
+source = "src/simantw/StartAttack.c"
+address = "7:050e"
+size = 66
+flags = "/AM /G2 /Ox /Gs"
