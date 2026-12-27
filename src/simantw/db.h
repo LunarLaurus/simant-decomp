@@ -3,7 +3,7 @@ struct db_index {
     long offset;
     int id;
     unsigned char type;
-    char pad;
+    unsigned char flags;    /* bit 0: stored packed, bit 2: not unpacked; guesses */
 };
 
 struct db_open {
@@ -17,8 +17,7 @@ struct db_open {
     // STAND-IN: char[0x0e], the record between the .ndx header and the file handle is unknown
     char f68[0x0e];
     int file;
-    // STAND-IN: char[2], two bytes before the writable flag are unknown
-    char f78[2];
+    int data;               /* the open database file itself */
     int writable;
 };
 

@@ -4256,3 +4256,11 @@ source = "src/simantw/ch_CreateTable.c"
 address = "7:8f46"
 size = 265
 flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "DBRecall"
+symbol = "_DBRecall"
+source = "src/simantw/DBRecall.c"
+address = "7:86d2"
+size = 438
+flags = "/AM /G2 /Ox /Gs"
