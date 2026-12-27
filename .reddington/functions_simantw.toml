@@ -2424,3 +2424,75 @@ source = "src/simantw/win_DrawBitMapAtObj.c"
 address = "7:be30"
 size = 64
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetButtonBitmaps"
+symbol = "_win_SetButtonBitmaps"
+source = "src/simantw/win_SetButtonBitmaps.c"
+address = "7:f5ac"
+size = 82
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "db_GetObjectSize"
+symbol = "_db_GetObjectSize"
+source = "src/simantw/db_GetObjectSize.c"
+address = "7:823e"
+size = 84
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DoWarnSetB"
+symbol = "_DoWarnSetB"
+source = "src/simantw/DoWarnSetB.c"
+address = "3:6e1c"
+size = 86
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DoHealthSetY"
+symbol = "_DoHealthSetY"
+source = "src/simantw/DoHealthSetY.c"
+address = "3:6e72"
+size = 86
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetColorNum"
+symbol = "_win_SetColorNum"
+source = "src/simantw/win_SetColorNum.c"
+address = "7:b3ea"
+size = 87
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MySetCapture"
+symbol = "_MySetCapture"
+source = "src/simantw/MySetCapture.c"
+address = "2:457a"
+size = 88
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "AddSomeAnts"
+symbol = "_AddSomeAnts"
+source = "src/simantw/AddSomeAnts.c"
+address = "1:9d04"
+size = 90
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsClear3x3"
+symbol = "_IsClear3x3"
+source = "src/simantw/IsClear3x3.c"
+address = "5:5ad2"
+size = 90
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetMyInitialRandDir"
+symbol = "_GetMyInitialRandDir"
+source = "src/simantw/GetMyInitialRandDir.c"
+address = "6:8cde"
+size = 91
+flags = "/AM /G2 /Ox /Gs"
