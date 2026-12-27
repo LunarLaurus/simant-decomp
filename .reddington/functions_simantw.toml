@@ -3192,3 +3192,51 @@ source = "src/simantw/GetLife.c"
 address = "5:6040"
 size = 161
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DBDelete"
+symbol = "_DBDelete"
+source = "src/simantw/DBDelete.c"
+address = "7:8888"
+size = 153
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_Close"
+symbol = "_win_Close"
+source = "src/simantw/win_Close.c"
+address = "7:cf98"
+size = 168
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PictStrnDialog"
+symbol = "_PictStrnDialog"
+source = "src/simantw/PictStrnDialog.c"
+address = "1:615a"
+size = 155
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "EnterNest"
+symbol = "_EnterNest"
+source = "src/simantw/EnterNest.c"
+address = "6:8408"
+size = 155
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MakeBark"
+symbol = "_MakeBark"
+source = "src/simantw/MakeBark.c"
+address = "7:32ea"
+size = 155
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetModeProd"
+symbol = "_SetModeProd"
+source = "src/simantw/SetModeProd.c"
+address = "7:0326"
+size = 156
+flags = "/AM /G2 /Ox /Gs"

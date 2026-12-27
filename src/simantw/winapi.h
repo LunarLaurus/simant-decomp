@@ -29,6 +29,7 @@ int __far __pascal IsWindowVisible(HWND wnd);
 HWND __far __pascal GetTopWindow(HWND wnd);
 HWND __far __pascal GetNextWindow(HWND wnd, WORD direction);
 HWND __far __pascal GetWindow(HWND wnd, WORD relation);
+long __far __pascal SendMessage(HWND wnd, WORD message, WORD wparam, long lparam);
 WORD __far __pascal CheckMenuItem(HANDLE menu, WORD id, WORD flags);
 int __far __pascal ModifyMenu(HANDLE menu, WORD id, WORD flags, WORD newId, const char __far *text);
 int __far __pascal IsZoomed(HWND wnd);
