@@ -1,4 +1,6 @@
-// 7:ec8a MATCH flags=/AM /G2 /Oxaz /Gs
+// 7:ec8a OPEN flags=/AM /G2 /Oxaz /Gs size=125
+// OPEN: DIFFERENT size differs: the object's function "_win_MakeGroupUnselectable" is 124 bytes, declared 125
+// OPEN: the header read MATCH without an entry in the function list, so no full check covered it.
 #include "window.h"
 
 /* The object's record; only these members are read here. */

@@ -1,4 +1,6 @@
-// 7:e4e8 MATCH flags=/AM /G2 /Ox /Gs
+// 7:e4e8 OPEN flags=/AM /G2 /Ox /Gs size=138
+// OPEN: DIFFERENT size differs: the object's function "_win_GetVal" is 140 bytes, declared 138
+// OPEN: the header read MATCH without an entry in the function list, so no full check covered it.
 #include "window.h"
 
 extern int __far win_numOfWindows;
