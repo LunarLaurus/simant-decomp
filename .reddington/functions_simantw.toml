@@ -4168,3 +4168,19 @@ source = "src/simantw/GRectPartialOutline.c"
 address = "2:0cc2"
 size = 200
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GRectFillOutline"
+symbol = "_GRectFillOutline"
+source = "src/simantw/GRectFillOutline.c"
+address = "2:0fc6"
+size = 220
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GRectPartialMixedOutline"
+symbol = "_GRectPartialMixedOutline"
+source = "src/simantw/GRectPartialMixedOutline.c"
+address = "2:13ea"
+size = 291
+flags = "/AM /G2 /Ox /Gs"
