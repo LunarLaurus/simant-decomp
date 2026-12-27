@@ -2648,3 +2648,75 @@ source = "src/simantw/FeedAnts.c"
 address = "6:0474"
 size = 100
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ReplacePillarMap"
+symbol = "_ReplacePillarMap"
+source = "src/simantw/ReplacePillarMap.c"
+address = "7:5372"
+size = 104
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "EditScentMenu"
+symbol = "_EditScentMenu"
+source = "src/simantw/EditScentMenu.c"
+address = "3:675e"
+size = 103
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DialogWaitInit"
+symbol = "_DialogWaitInit"
+source = "src/simantw/DialogWaitInit.c"
+address = "1:9bfe"
+size = 104
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetGoalsY"
+symbol = "_SetGoalsY"
+source = "src/simantw/SetGoalsY.c"
+address = "1:7334"
+size = 105
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MakeLint2"
+symbol = "_MakeLint2"
+source = "src/simantw/MakeLint2.c"
+address = "5:3578"
+size = 105
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetMyHealth"
+symbol = "_SetMyHealth"
+source = "src/simantw/SetMyHealth.c"
+address = "5:8c70"
+size = 105
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_IsWinInFront"
+symbol = "_win_IsWinInFront"
+source = "src/simantw/win_IsWinInFront.c"
+address = "7:c19e"
+size = 107
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MyPow"
+symbol = "_MyPow"
+source = "src/simantw/MyPow.c"
+address = "1:48d4"
+size = 105
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MapToYellowAnt"
+symbol = "_MapToYellowAnt"
+source = "src/simantw/MapToYellowAnt.c"
+address = "3:d40a"
+size = 105
+flags = "/AM /G2 /Ox /Gs"
