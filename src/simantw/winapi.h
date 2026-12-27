@@ -100,3 +100,6 @@ long __far __pascal DispatchMessage(const MSG __far *msg);
 
 #define GMEM_DISCARDABLE 0x0100
 #define GMEM_MODIFY 0x0080
+HANDLE __far __pascal CreatePen(int style, int width, DWORD color);
+DWORD __far __pascal MoveTo(HANDLE dc, int x, int y);
+int __far __pascal LineTo(HANDLE dc, int x, int y);
