@@ -2544,3 +2544,107 @@ source = "src/simantw/CloseDB.c"
 address = "7:8df8"
 size = 95
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "CheckRainArray"
+symbol = "_CheckRainArray"
+source = "src/simantw/CheckRainArray.c"
+address = "3:a4bc"
+size = 97
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "db_ReplaceObject"
+symbol = "_db_ReplaceObject"
+source = "src/simantw/db_ReplaceObject.c"
+address = "7:84e0"
+size = 98
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "db_PurgeObject"
+symbol = "_db_PurgeObject"
+source = "src/simantw/db_PurgeObject.c"
+address = "7:834e"
+size = 99
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "db_PurgeHandle"
+symbol = "_db_PurgeHandle"
+source = "src/simantw/db_PurgeHandle.c"
+address = "7:83b2"
+size = 100
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_DrawBitMapAtObjNum"
+symbol = "_win_DrawBitMapAtObjNum"
+source = "src/simantw/win_DrawBitMapAtObjNum.c"
+address = "7:be70"
+size = 98
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "musSoundBlasterClose"
+symbol = "_musSoundBlasterClose"
+source = "src/simantw/musSoundBlasterClose.c"
+address = "2:7eea"
+size = 100
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "vocSoundBlasterClose"
+symbol = "_vocSoundBlasterClose"
+source = "src/simantw/vocSoundBlasterClose.c"
+address = "2:7f4e"
+size = 100
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "NbFinalStatus"
+symbol = "_NbFinalStatus"
+source = "src/simantw/NbFinalStatus.c"
+address = "4:7370"
+size = 100
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "NbImmediateStatus"
+symbol = "_NbImmediateStatus"
+source = "src/simantw/NbImmediateStatus.c"
+address = "4:73d4"
+size = 100
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PlaceEggB"
+symbol = "_PlaceEggB"
+source = "src/simantw/PlaceEggB.c"
+address = "5:1004"
+size = 100
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PlaceEggR"
+symbol = "_PlaceEggR"
+source = "src/simantw/PlaceEggR.c"
+address = "5:1068"
+size = 100
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DropMyObject"
+symbol = "_DropMyObject"
+source = "src/simantw/DropMyObject.c"
+address = "5:91ec"
+size = 100
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "FeedAnts"
+symbol = "_FeedAnts"
+source = "src/simantw/FeedAnts.c"
+address = "6:0474"
+size = 100
+flags = "/AM /G2 /Ox /Gs"
