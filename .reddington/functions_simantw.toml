@@ -4056,3 +4056,11 @@ source = "src/simantw/MakeClip.c"
 address = "5:3f0c"
 size = 71
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "HoleBorder"
+symbol = "_HoleBorder"
+source = "src/simantw/HoleBorder.c"
+address = "5:1f8e"
+size = 86
+flags = "/AM /G2 /Ox /Gs"
