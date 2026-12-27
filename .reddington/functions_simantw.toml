@@ -4264,3 +4264,27 @@ source = "src/simantw/DBRecall.c"
 address = "7:86d2"
 size = 438
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "AddIndex"
+symbol = "_AddIndex"
+source = "src/simantw/AddIndex.c"
+address = "7:9f16"
+size = 351
+flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "DeleteIndex"
+symbol = "_DeleteIndex"
+source = "src/simantw/DeleteIndex.c"
+address = "7:a076"
+size = 245
+flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "DBAdd"
+symbol = "_DBAdd"
+source = "src/simantw/DBAdd.c"
+address = "7:858a"
+size = 327
+flags = "/AM /G2 /Ox /Ow /Gs"
