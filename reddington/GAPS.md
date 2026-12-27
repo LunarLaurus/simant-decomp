@@ -32,6 +32,17 @@ gate" come from a gate built from a clone with the patch; they are not scores.
   own uninitialised data` for `SRand1`. They are not counted. To take one in: rename it to `src/simantw/<Name>.c` and add
   its list entry with `inline_asm = true`.
 
+## 1:01b6: a switch with a jump table is refused
+
+- Gate line: `DIFFERENT byte 38 (1:01dc): an offset into the module's own code: not checked by the 16-bit gate yet`
+  (`DoUserButtonUpdate`).
+- Cause: the 16-bit comparison refuses every fixup that targets a code segment, so a `switch` that compiles to
+  `jmp word ptr cs:[bx + table]` cannot pass.
+- Patch: `reddington/patches/0003-check-offsets-into-own-code.patch` (applies after 0002). An offset into the function
+  itself must be the same distance from its start in the program.
+- Patched gate: `SAME 131 bytes at 1:01b6 (resolved 25, masked 0); 14 bytes of the module's own data equal the program`.
+  Not counted; the source is `reddington/pending/DoUserButtonUpdate.c.pending`.
+
 ## Routines that look like separate assembly files
 
 - `FlipWord`, `FlipLong`, `invert`, `UnpackSetBuf`, `MemRChr`, `ClearBuffer` and `DoInt3` have no compiler-style epilogue

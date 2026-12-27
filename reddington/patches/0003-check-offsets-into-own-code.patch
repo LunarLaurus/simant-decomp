@@ -1,0 +1,128 @@
+From 266d71fe259676eadf3d09c2a1c0e1c976f8fd64 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 17:08:26 +0000
+Subject: [PATCH] fix: Check a 16-bit function's offsets into its own code
+
+A switch's jump table and its entries are offsets into the function
+itself. The 16-bit gate refused them. It now requires the program to name
+the same distance from the function's start. Offsets into other code of
+the module are still refused.
+---
+ internal/adapters/x86/gate/gate16.go         | 20 +++++++-
+ internal/adapters/x86/gate/owncode16_test.go | 52 ++++++++++++++++++++
+ 2 files changed, 71 insertions(+), 1 deletion(-)
+ create mode 100644 internal/adapters/x86/gate/owncode16_test.go
+
+diff --git a/internal/adapters/x86/gate/gate16.go b/internal/adapters/x86/gate/gate16.go
+index 1bce389..7e7fe45 100644
+--- a/internal/adapters/x86/gate/gate16.go
++++ b/internal/adapters/x86/gate/gate16.go
+@@ -107,6 +107,8 @@ type compare16 struct {
+ 	// compared; the original module held other functions' data between them.
+ 	starts                                map[int][]int
+ 	resolved, selfSegment, dataBytes, msk int
++	// code is the function under comparison, for offsets into its own code (a switch's jump table).
++	code object.Function
+ }
+ 
+ // itemStarts collects where the items of each module data segment begin.
+@@ -161,6 +163,7 @@ func (c *compare16) run(f object.Function, target []byte, fn Function, maxMasked
+ 		return Verdict{Resolved: c.resolved, SelfSegment: c.selfSegment, DataBytes: c.dataBytes, Masked: c.msk,
+ 			FirstDiff: &pos, Reason: fmt.Sprintf("byte %d (%d:%04x): %s", pos, c.seg, c.off+pos, why)}
+ 	}
++	c.code = f
+ 	c.itemStarts(f)
+ 	ds := dsRelative(f.Bytes)
+ 	holds := c.dsAt(target, ds)
+@@ -368,7 +371,7 @@ func describeImport(r ne.Reloc) string {
+ func (c *compare16) toOwnData(pos, ls, addend, got int) string {
+ 	s := c.obj.Segments[ls]
+ 	if s.Code {
+-		return "an offset into the module's own code: not checked by the 16-bit gate yet"
++		return c.ownCode(ls, addend, got)
+ 	}
+ 	if farClass(s) {
+ 		c.farUses = append(c.farUses, farUse{pos, ls, addend, got})
+@@ -380,6 +383,21 @@ func (c *compare16) toOwnData(pos, ls, addend, got int) string {
+ 	return c.ownSegment(ls, c.img.AutoData, addend, got)
+ }
+ 
++// ownCode checks an offset into the code of the function itself, as a switch's jump table and its entries hold: the
++// program must name the same distance from the function's start. An offset into anything else of the module's code is
++// refused.
++func (c *compare16) ownCode(ls, addend, got int) string {
++	in := addend - int(c.code.Offset)
++	if ls != c.code.Segment || in < 0 || in >= len(c.code.Bytes) {
++		return "an offset into the module's code outside the function: not checked by the 16-bit gate yet"
++	}
++	if want := c.off + in; got != want {
++		return fmt.Sprintf("an offset into the function's own code: expected %04x, the program has %04x", want, got)
++	}
++	c.resolved++
++	return ""
++}
++
+ // selectorOf checks a segment fixup to the module's own far segment ls at site of program segment seg: the loader must
+ // write the selector of one data segment there, not DGROUP's, and every selector of ls must name the same one.
+ func (c *compare16) selectorOf(ls, seg, site int) string {
+diff --git a/internal/adapters/x86/gate/owncode16_test.go b/internal/adapters/x86/gate/owncode16_test.go
+new file mode 100644
+index 0000000..126599f
+--- /dev/null
++++ b/internal/adapters/x86/gate/owncode16_test.go
+@@ -0,0 +1,52 @@
++package gate
++
++import (
++	"context"
++	"strings"
++	"testing"
++
++	fx "reddington/internal/adapters/x86/x86fixture"
++)
++
++// tabled builds a function that jumps through a one-entry table inside itself:
++//
++//	jmp word ptr cs:[bx + table]   2e ff a7 05 00
++//	table: dw target               07 00
++//	target: retf                   cb
++//
++// The program's copy holds the offsets given.
++func tabled(t *testing.T, table, entry byte) Verdict {
++	t.Helper()
++	seg1 := make([]byte, 0x80)
++	copy(seg1[0x10:], []byte{0x2e, 0xff, 0xa7, table, 0, entry, 0, 0xcb})
++	cfg := workspace16(t, fx.NE([]fx.NESegment{{Code: true, Data: seg1}, {Data: make([]byte, 0x200)}}, nil, nil, nil))
++	cfg.Function.Size = 8
++	stub := &stubRunner{object: fx.OMF16(fx.Module16{Name: "F", Code: []byte{0x2e, 0xff, 0xa7, 5, 0, 7, 0, 0xcb},
++		Refs: []fx.Ref16{
++			{Offset: 3, Loc: fx.OMFOffset16, Segment: "F_TEXT"},
++			{Offset: 5, Loc: fx.OMFOffset16, Segment: "F_TEXT"},
++		}})}
++	v, err := Check(context.Background(), cfg, stub)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return v
++}
++
++func TestSixteenBitAJumpTableInTheFunctionIsResolved(t *testing.T) {
++	v := tabled(t, 0x15, 0x17)
++	if !v.Same || v.Resolved != 2 || v.Masked != 0 {
++		t.Fatalf("verdict %+v", v)
++	}
++}
++
++func TestSixteenBitAWrongJumpTableOffsetIsDifferent(t *testing.T) {
++	for name, at := range map[string][2]byte{"the table": {0x16, 0x17}, "an entry": {0x15, 0x16}} {
++		t.Run(name, func(t *testing.T) {
++			v := tabled(t, at[0], at[1])
++			if v.Same || !strings.Contains(v.Reason, "own code") {
++				t.Fatalf("verdict %+v", v)
++			}
++		})
++	}
++}
+-- 
+2.43.0
+

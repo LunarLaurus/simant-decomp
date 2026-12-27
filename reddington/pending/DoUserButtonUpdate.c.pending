@@ -1,0 +1,31 @@
+// 1:01b6 MATCH flags=/AM /G2 /Ox /Gs
+extern int __far GamePaused;
+extern int __far OptionStates[6];
+extern void __far win_SetObjSelectedState(int obj, int selected);
+
+void __far DoUserButtonUpdate(int button, int obj)
+{
+    switch (button) {
+    case 5:
+        win_SetObjSelectedState(obj, GamePaused);
+        break;
+    case 7:
+        win_SetObjSelectedState(obj, OptionStates[1]);
+        break;
+    case 9:
+        win_SetObjSelectedState(obj, OptionStates[2]);
+        break;
+    case 10:
+        win_SetObjSelectedState(obj, OptionStates[5]);
+        break;
+    case 11:
+        win_SetObjSelectedState(obj, OptionStates[0]);
+        break;
+    case 12:
+        win_SetObjSelectedState(obj, OptionStates[3]);
+        break;
+    case 13:
+        win_SetObjSelectedState(obj, OptionStates[4]);
+        break;
+    }
+}
