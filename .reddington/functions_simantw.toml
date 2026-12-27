@@ -2848,3 +2848,43 @@ source = "src/simantw/Extract24BitVal.c"
 address = "2:8518"
 size = 118
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "LoadFancyCursor"
+symbol = "_LoadFancyCursor"
+source = "src/simantw/LoadFancyCursor.c"
+address = "1:280e"
+size = 113
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "FinishHorzStep"
+symbol = "_FinishHorzStep"
+source = "src/simantw/FinishHorzStep.c"
+address = "7:774e"
+size = 119
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "FinishVertStep"
+symbol = "_FinishVertStep"
+source = "src/simantw/FinishVertStep.c"
+address = "7:77c6"
+size = 119
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetObjBitmap"
+symbol = "_win_SetObjBitmap"
+source = "src/simantw/win_SetObjBitmap.c"
+address = "7:d5be"
+size = 123
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ClearBookmarks"
+symbol = "_ClearBookmarks"
+source = "src/simantw/ClearBookmarks.c"
+address = "1:0aa8"
+size = 125
+flags = "/AM /G2 /Ox /Gs"
