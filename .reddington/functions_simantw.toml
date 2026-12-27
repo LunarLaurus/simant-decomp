@@ -4096,3 +4096,19 @@ source = "src/simantw/GetWinner.c"
 address = "6:26f4"
 size = 241
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DigTileThemB"
+symbol = "_DigTileThemB"
+source = "src/simantw/DigTileThemB.c"
+address = "5:22d4"
+size = 328
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DigTileThemR"
+symbol = "_DigTileThemR"
+source = "src/simantw/DigTileThemR.c"
+address = "5:241c"
+size = 318
+flags = "/AM /G2 /Ox /Gs"
