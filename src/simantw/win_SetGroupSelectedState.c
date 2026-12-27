@@ -1,5 +1,4 @@
-// 7:f0a0 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 138 bytes, the program 133: as win_SetGroupVisibleState, the window pointer is loaded with les.
+// 7:f0a0 MATCH flags=/AM /G2 /Ox /Gs size=133
 #include "window.h"
 
 /* The object's record; only this member is read here. */
@@ -19,10 +18,9 @@ void __far win_SetGroupSelectedState(int id, char group, int state)
     int obj, i;
 
     win_LockWin(id);
-    obj = id & 0xff00;
-    i = 0;
     win = win_handles[id >> 8];
-    for (; i < win->count; i++, obj++) {
+    obj = id & 0xff00;
+    for (i = 0; i < win->count; i++, obj++) {
         if (((struct object __far *)win->objects[i])->group == group)
             win_SetObjSelectedStateI(obj, state);
     }

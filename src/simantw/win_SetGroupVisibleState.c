@@ -1,5 +1,4 @@
-// 7:f434 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 128 bytes, the program 123: the window pointer is loaded with les there. win_MakeGroupVisible and Invisible look like inline copies of it.
+// 7:f434 MATCH flags=/AM /G2 /Ox /Gs size=123
 #include "window.h"
 
 /* The object's record; only these members are read here. */
@@ -23,10 +22,9 @@ void __far win_SetGroupVisibleState(int id, char group, int state)
     int obj, i;
 
     win_LockWin(id);
-    obj = id;
-    i = 0;
     win = win_handles[id >> 8];
-    for (; i < win->count; i++, obj++) {
+    obj = id;
+    for (i = 0; i < win->count; i++, obj++) {
         if (((struct object __far *)win->objects[i])->group == group)
             win_SetObjVisibleState(obj, state);
     }

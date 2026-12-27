@@ -3024,3 +3024,123 @@ source = "src/simantw/Bounce.c"
 address = "7:12ec"
 size = 140
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_FindObject"
+symbol = "_win_FindObject"
+source = "src/simantw/win_FindObject.c"
+address = "7:d0b0"
+size = 101
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_DrawGroupObjects"
+symbol = "_win_DrawGroupObjects"
+source = "src/simantw/win_DrawGroupObjects.c"
+address = "7:f5fe"
+size = 134
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_ClearGroupAreas"
+symbol = "_win_ClearGroupAreas"
+source = "src/simantw/win_ClearGroupAreas.c"
+address = "7:f684"
+size = 134
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "hanim_RemoveAnimSet"
+symbol = "_hanim_RemoveAnimSet"
+source = "src/simantw/hanim_RemoveAnimSet.c"
+address = "2:6eaa"
+size = 146
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ch_DeleteEntry"
+symbol = "_ch_DeleteEntry"
+source = "src/simantw/ch_DeleteEntry.c"
+address = "7:9732"
+size = 114
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ch_RemoveEntry"
+symbol = "_ch_RemoveEntry"
+source = "src/simantw/ch_RemoveEntry.c"
+address = "7:9050"
+size = 114
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetDefaultWindPrompt"
+symbol = "_SetDefaultWindPrompt"
+source = "src/simantw/SetDefaultWindPrompt.c"
+address = "1:60cc"
+size = 141
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GBoxOutline"
+symbol = "_GBoxOutline"
+source = "src/simantw/GBoxOutline.c"
+address = "2:0c32"
+size = 144
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetGroupSelectedState"
+symbol = "_win_SetGroupSelectedState"
+source = "src/simantw/win_SetGroupSelectedState.c"
+address = "7:f0a0"
+size = 133
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetGroupVisibleState"
+symbol = "_win_SetGroupVisibleState"
+source = "src/simantw/win_SetGroupVisibleState.c"
+address = "7:f434"
+size = 123
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetGroupSelectedObj"
+symbol = "_win_SetGroupSelectedObj"
+source = "src/simantw/win_SetGroupSelectedObj.c"
+address = "7:f126"
+size = 141
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeGroupSelected"
+symbol = "_win_MakeGroupSelected"
+source = "src/simantw/win_MakeGroupSelected.c"
+address = "7:f1b4"
+size = 132
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeGroupUnselected"
+symbol = "_win_MakeGroupUnselected"
+source = "src/simantw/win_MakeGroupUnselected.c"
+address = "7:f238"
+size = 132
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeGroupVisible"
+symbol = "_win_MakeGroupVisible"
+source = "src/simantw/win_MakeGroupVisible.c"
+address = "7:f4b0"
+size = 125
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_MakeGroupInvisible"
+symbol = "_win_MakeGroupInvisible"
+source = "src/simantw/win_MakeGroupInvisible.c"
+address = "7:f52e"
+size = 125
+flags = "/AM /G2 /Ox /Gs"
