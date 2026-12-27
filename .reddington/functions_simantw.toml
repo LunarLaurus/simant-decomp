@@ -5160,3 +5160,19 @@ source = "src/simantw/GstrB.c"
 address = "7:01cc"
 size = 162
 flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "TryAntTheme"
+symbol = "_TryAntTheme"
+source = "src/simantw/TryAntTheme.c"
+address = "5:1414"
+size = 104
+flags = "/AM /G2 /Os /Gs"
+
+[[function]]
+name = "DigOutBNest"
+symbol = "_DigOutBNest"
+source = "src/simantw/DigOutBNest.c"
+address = "7:62de"
+size = 218
+flags = "/AM /G2 /Oxaz /Gs"
