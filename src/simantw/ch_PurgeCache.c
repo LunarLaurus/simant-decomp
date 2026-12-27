@@ -1,5 +1,6 @@
 // 7:90c2 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 130 bytes, program 128: register use for count and the block offset differs.
+// DISTANCE order=25 size=2 slots=7 regs_local=5 regs_eval=3 bytes=103 (patch 0005)
 #include "winapi.h"
 
 // STAND-IN: the cache block, count at +0x0, pairs at +0x4, handles after them; names are guesses.

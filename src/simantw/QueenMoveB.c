@@ -1,6 +1,7 @@
 // 6:4154 OPEN flags=/AM /G2 /Ox /Gs size=246
 // OPEN: DIFFERENT size differs: the object's function "_QueenMoveB" is 258 bytes, declared 246
 // OPEN: best attempt so far; it does not match even with based segment externs. Names inside are guesses.
+// DISTANCE order=46 size=12 slots=8 regs_local=8 regs_eval=1 bytes=157 (patch 0005)
 extern unsigned char __far BlistX[];
 extern unsigned char __far BlistY[];
 extern unsigned char __far BlistT[];

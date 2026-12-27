@@ -1,5 +1,6 @@
 // 7:b4b2 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 152 bytes in the program, 150 here: the program keeps the object pointer on the stack and scales the colour in ax.
+// DISTANCE order=4 size=2 slots=1 regs_local=1 regs_eval=4 bytes=95 (patch 0005)
 struct obj {
     // STAND-IN: int[18], the object record before the flags is unknown
     int f00[18];

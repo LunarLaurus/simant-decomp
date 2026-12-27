@@ -1,6 +1,7 @@
 // 2:6904 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: the build is 174 bytes against 179: it keeps the set's count in the frame, where the program compares through
 // OPEN: DI each turn. Tried: the search as for, while, subscripts and reordered parameters of the inline function.
+// DISTANCE order=20 size=5 slots=18 regs_local=2 regs_eval=3 bytes=150 (patch 0005)
 #include "winapi.h"
 
 /* An animation object record of 0x2c bytes and the set that holds them; the member names are guesses. */

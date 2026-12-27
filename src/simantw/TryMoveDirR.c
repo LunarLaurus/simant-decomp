@@ -1,6 +1,7 @@
 // 6:6850 OPEN flags=/AM /G2 /Ox /Gs size=186
 // OPEN: DIFFERENT size differs: the object's function "_TryMoveDirR" is 206 bytes, declared 186
 // OPEN: best attempt so far; it does not match even with based segment externs. Names inside are guesses.
+// DISTANCE order=44 size=20 slots=7 regs_local=14 regs_eval=3 bytes=136 (patch 0005)
 extern unsigned char __far RlistX[];
 extern unsigned char __far RlistY[];
 extern unsigned char __far RlistT[];

@@ -3,6 +3,7 @@
 // (mov si, [bp+8]; mov di, si after the call) where the compiler uses one register. Tried: the plain condition, and a
 // local copy of x after the visibility test. editWidth and editHeight are named by SIMANTW.SYM; the far pointer at DGROUP 0x1442 (the edit map) is
 // not, so it is a static here. The types, TileIsVisible's prototype and the parameter names are guesses.
+// DISTANCE order=10 size=2 slots=2 regs_local=8 regs_eval=0 bytes=52 (patch 0005)
 extern int editWidth;
 extern int editHeight;
 extern int __far TileIsVisible(int a, int x, int y);

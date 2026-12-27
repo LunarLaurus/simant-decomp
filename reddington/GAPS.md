@@ -63,7 +63,7 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   __based allocation` from C 7.0, so this is the compiler's own way to say where the variables are. It declares no
   pointer and fixes no address. Separate `__far` externs load each segment again; one far `struct` over the arrays gives
   one load, but `SIMANTW.SYM` names each array, so they were not members of a structure.
-- Checked on 2026-12-27: patches 0001 to 0004 apply to Reddington v0.95.0 and `go test ./internal/adapters/x86/gate/`
+- Checked on 2026-12-27: patches 0001 to 0005 apply to Reddington v0.95.0 and `go test ./internal/adapters/x86/gate/`
   passes. Every source in `reddington/pending/` reads `SAME` under the patched 0.92.0 gate. None of them is counted
   until a released gate includes the patches.
 - The segment names in the sources (`SEG8`, `SEG9`) are guesses; only which variables share one is measured.
@@ -80,3 +80,10 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   bodies but its own epilogue and saves `si` and `di` (measured on all but `DoInt3`).
 - Guess: they were assembled with MASM. The kit has no assembler and the gate has no way to run one.
 - Patch: none yet.
+
+## The 16-bit gate prints no DISTANCE
+
+- Gate line: any `DIFFERENT` line for `SIMANTW.EXE`; none ends with `; DISTANCE`.
+- Cause: `check16` never measures the distance, so two attempts that are not SAME cannot be ranked.
+- Patch: `reddington/patches/0005-report-distance-for-16-bit.patch` (applies after 0004, on v0.92.0 and v0.95.0). The
+  `DISTANCE` lines in the OPEN comments come from a gate built with it. It only measures; it changes no verdict.

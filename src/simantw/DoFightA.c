@@ -1,6 +1,7 @@
 // 6:27e6 OPEN flags=/AM /G2 /Ox /Gs size=217
 // OPEN: DIFFERENT size differs: the object's function "_DoFightA" is 230 bytes, declared 217
 // OPEN: best attempt so far; it does not match even with based segment externs. Names inside are guesses.
+// DISTANCE order=24 size=13 slots=16 regs_local=10 regs_eval=0 bytes=161 (patch 0005)
 extern unsigned char __far AlistT[];
 extern unsigned char __far AlistM[];
 extern unsigned char __far AlistS[];

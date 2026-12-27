@@ -1,5 +1,6 @@
 // 3:e85a OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 155 bytes against 142: the program keeps the tile size in a register and multiplies from it.
+// DISTANCE order=12 size=13 slots=0 regs_local=2 regs_eval=1 bytes=73 (patch 0005)
 #include "winapi.h"
 
 struct point {

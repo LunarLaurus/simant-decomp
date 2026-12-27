@@ -1,5 +1,6 @@
 // 5:4668 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: same size; the program stores SpidOn after the zeroed globals, this build moves it to the top (byte 152).
+// DISTANCE order=17 size=0 slots=0 regs_local=0 regs_eval=1 bytes=82 (patch 0005)
 extern int __far SpidBurpCnt;
 extern int __far EatCnt;
 extern int __far SCorpseBase;

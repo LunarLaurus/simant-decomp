@@ -217,4 +217,4 @@ gate's line, so that a later pass can start from it. One file per function; a be
 
 2026-12-27: the gate in the kit counts 499 functions SAME (2483 resolved references). Another 73 in
 `reddington/pending/` are SAME only under patches 0001 to 0004 and are not counted. 11 of those hold inline assembly
-(patch 0002). The 16-bit gate prints no DISTANCE, so OPEN sources quote the first difference only.
+(patch 0002). The kit's 16-bit gate prints no DISTANCE; the DISTANCE lines in OPEN sources come from patch 0005.

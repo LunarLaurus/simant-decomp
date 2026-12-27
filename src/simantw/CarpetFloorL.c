@@ -1,6 +1,7 @@
 // 5:34c2 OPEN flags=/AM /G2 /Oxaz /Gs size=181
 // OPEN: DIFFERENT size differs: the object's function "_CarpetFloorL" is 174 bytes, declared 181
 // OPEN: word fills written as plain byte loops, which /Oxaz turns into rep stosw as in the program.
+// DISTANCE order=20 size=7 slots=1 regs_local=8 regs_eval=0 bytes=146 (patch 0005)
 extern unsigned char MapA[128][64];
 extern int __far DROPdir;
 extern int __far SRand1(int range);

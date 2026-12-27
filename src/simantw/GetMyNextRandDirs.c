@@ -1,6 +1,7 @@
 // 6:8bea OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 234 bytes against 244. The program reserves 8 bytes of locals (6 here) and reloads the step count from memory
 // on the path that skips the loop. for, while, do-while, break and goto forms of the loop did not give either.
+// DISTANCE order=21 size=10 slots=1 regs_local=0 regs_eval=0 bytes=141 (patch 0005)
 extern char __far Dx8[8];
 extern char __far Dy8[8];
 extern int __far MeCrazyCnt;

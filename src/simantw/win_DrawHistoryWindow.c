@@ -1,5 +1,6 @@
 // 1:8e28 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 84 bytes, the program 80: the program steps a near offset through the far array and counts in di.
+// DISTANCE order=11 size=4 slots=3 regs_local=5 regs_eval=2 bytes=58 (patch 0005)
 extern int __far histGraphIds[4];
 extern int __far ConvColor(int color);
 extern void __far win_FillObjRect(int obj, int color);

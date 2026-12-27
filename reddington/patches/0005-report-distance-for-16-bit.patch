@@ -1,0 +1,222 @@
+From c013e31768a53a98f88bb368688d4239778bcd01 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 20:02:26 +0000
+Subject: [PATCH] feat: report DISTANCE for a 16-bit function that is not SAME
+
+Gap: the 16-bit gate printed no DISTANCE, so a nearer attempt at a
+function could not be told from a worse one.
+
+Instructions are decoded as 16-bit code. Operands that are addresses by
+their form are masked on both sides, a BP operand is a frame slot, a
+segment override is part of the token, and a far call the linker would
+make near is compared in that form.
+---
+ internal/adapters/x86/gate/distance.go        | 40 ++++++++++++++-----
+ internal/adapters/x86/gate/distance16_test.go | 38 ++++++++++++++++++
+ internal/adapters/x86/gate/gate16.go          | 37 ++++++++++++++++-
+ 3 files changed, 104 insertions(+), 11 deletions(-)
+ create mode 100644 internal/adapters/x86/gate/distance16_test.go
+
+diff --git a/internal/adapters/x86/gate/distance.go b/internal/adapters/x86/gate/distance.go
+index f0131a9..8b3f9d2 100644
+--- a/internal/adapters/x86/gate/distance.go
++++ b/internal/adapters/x86/gate/distance.go
+@@ -94,14 +94,14 @@ type decoded struct {
+ 
+ // decode reads 32-bit instructions until the bytes end or stop decoding. covered says whether a byte is covered by a
+ // fixup. It never panics on bad bytes: it stops and reports how far it got.
+-func decode(code []byte, covered []bool, inImage func(uint32) bool) (out []decoded) {
++func decode(code []byte, covered []bool, inImage func(uint32) bool, mode int) (out []decoded) {
+ 	pos := 0
+ 	for pos < len(code) {
+-		inst, err := x86asm.Decode(code[pos:], 32)
++		inst, err := x86asm.Decode(code[pos:], mode)
+ 		if err != nil || inst.Len < 1 {
+ 			break
+ 		}
+-		out = append(out, describe(inst, fixupField(code, covered, pos, inst.Len, hasImmediate(inst)), inImage))
++		out = append(out, describe(inst, fixupField(code, covered, pos, inst.Len, hasImmediate(inst)), inImage, mode))
+ 		pos += inst.Len
+ 	}
+ 	return out
+@@ -153,7 +153,7 @@ func hasImmediate(inst x86asm.Inst) bool {
+ 
+ // describe builds the masked token for one instruction. span says which operand a fixup covers: that operand, and any
+ // operand that is an address of the module, is masked; no other is.
+-func describe(inst x86asm.Inst, span fixupSpan, inImage func(uint32) bool) decoded {
++func describe(inst x86asm.Inst, span fixupSpan, inImage func(uint32) bool, mode int) decoded {
+ 	d := decoded{}
+ 	var b strings.Builder
+ 	b.WriteString(strings.ToLower(inst.Op.String()))
+@@ -168,7 +168,7 @@ func describe(inst x86asm.Inst, span fixupSpan, inImage func(uint32) bool) decod
+ 			d.regs = append(d.regs, name)
+ 			b.WriteString("R" + regWidth(name))
+ 		case x86asm.Mem:
+-			b.WriteString(memToken(v, int(inst.MemBytes), span, inImage, &d))
++			b.WriteString(memToken(v, int(inst.MemBytes), span, inImage, mode, &d))
+ 		case x86asm.Imm:
+ 			if span.immediate || isImageAddress(int64(v), inImage) {
+ 				b.WriteString("SYM")
+@@ -193,14 +193,14 @@ func isImageAddress(v int64, inImage func(uint32) bool) bool {
+ 
+ // memToken masks a memory operand. A frame local ([ebp-N]) is masked, and counted as a slot instead; a parameter
+ // ([ebp+N]) keeps its offset; an address of the module, or one a fixup covers, becomes SYM.
+-func memToken(m x86asm.Mem, width int, span fixupSpan, inImage func(uint32) bool, d *decoded) string {
++func memToken(m x86asm.Mem, width int, span fixupSpan, inImage func(uint32) bool, mode int, d *decoded) string {
+ 	for _, r := range []x86asm.Reg{m.Base, m.Index} {
+ 		if r != 0 {
+ 			d.regs = append(d.regs, strings.ToLower(r.String()))
+ 		}
+ 	}
+ 	w := strconv.Itoa(width)
+-	if m.Base == x86asm.EBP && m.Index == 0 {
++	if (m.Base == x86asm.EBP || mode == 16 && m.Base == x86asm.BP) && m.Index == 0 {
+ 		d.slot = &slotKey{op: "", disp: m.Disp}
+ 		if m.Disp < 0 {
+ 			return "[L]" + w
+@@ -208,6 +208,9 @@ func memToken(m x86asm.Mem, width int, span fixupSpan, inImage func(uint32) bool
+ 		return "[P" + strconv.FormatInt(m.Disp, 10) + "]" + w
+ 	}
+ 	var b strings.Builder
++	if mode == 16 && m.Segment != 0 {
++		b.WriteString(strings.ToLower(m.Segment.String()) + ":")
++	}
+ 	b.WriteString("[")
+ 	if m.Base != 0 {
+ 		b.WriteString("B")
+@@ -216,7 +219,7 @@ func memToken(m x86asm.Mem, width int, span fixupSpan, inImage func(uint32) bool
+ 		b.WriteString("I" + strconv.Itoa(int(m.Scale)))
+ 	}
+ 	switch {
+-	case span.displacement || isImageAddress(m.Disp, inImage):
++	case span.displacement || isImageAddress(m.Disp, inImage) || mode == 16 && isAddress16(m):
+ 		b.WriteString("SYM")
+ 	case m.Disp != 0:
+ 		b.WriteString(strconv.FormatInt(m.Disp, 10))
+@@ -257,8 +260,25 @@ const maxAlignCells = 16 << 20
+ // sides as 32-bit code and stops at the first byte it cannot decode, so jump tables and constants after the code cost
+ // only byte differences.
+ func Measure(cand []byte, candCovered []bool, target []byte, inImage func(uint32) bool) Distance {
+-	cs := decode(cand, candCovered, inImage)
+-	ts := decode(target, nil, inImage)
++	return measure(cand, candCovered, target, nil, inImage, 32)
++}
++
++// Measure16 is Measure for 16-bit code. A 16-bit program has no table of addresses in the image, so an operand that is an
++// address by its form (a direct operand, or a displacement too large for one byte) is masked on both sides. targetCovered
++// marks the target bytes the program's loader relocates.
++func Measure16(cand []byte, candCovered []bool, target []byte, targetCovered []bool) Distance {
++	return measure(cand, candCovered, target, targetCovered, nil, 16)
++}
++
++// isAddress16 reports whether a 16-bit memory operand's displacement is an address rather than a small member offset.
++func isAddress16(m x86asm.Mem) bool {
++	return m.Base == 0 && m.Index == 0 || m.Disp < -128 || m.Disp > 127
++}
++
++func measure(cand []byte, candCovered []bool, target []byte, targetCovered []bool, inImage func(uint32) bool,
++	mode int) Distance {
++	cs := decode(cand, candCovered, inImage, mode)
++	ts := decode(target, targetCovered, inImage, mode)
+ 	d := Distance{Size: abs(len(cand) - len(target)), Slots: slotDifference(cs, ts)}
+ 	for i := 0; i < len(cand) && i < len(target); i++ {
+ 		if i < len(candCovered) && candCovered[i] {
+diff --git a/internal/adapters/x86/gate/distance16_test.go b/internal/adapters/x86/gate/distance16_test.go
+new file mode 100644
+index 0000000..7558106
+--- /dev/null
++++ b/internal/adapters/x86/gate/distance16_test.go
+@@ -0,0 +1,38 @@
++package gate
++
++import "testing"
++
++func TestSixteenBitDistanceOfEqualCodeIsZero(t *testing.T) {
++	code := []byte{0x55, 0x8b, 0xec, 0x8b, 0x46, 0x06, 0x26, 0xa3, 0x34, 0x12, 0xc9, 0xcb}
++	if d := Measure16(code, nil, code, nil); d != (Distance{}) {
++		t.Errorf("distance %v", d)
++	}
++}
++
++func TestSixteenBitDistanceMasksAddressesAndKeepsMemberOffsets(t *testing.T) {
++	// mov ax, [1234h] against mov ax, [5678h]: the same instruction, two bytes apart.
++	d := Measure16([]byte{0xa1, 0x34, 0x12}, nil, []byte{0xa1, 0x78, 0x56}, nil)
++	if d.Order != 0 || d.Bytes != 2 {
++		t.Errorf("addresses: %v", d)
++	}
++	// mov ax, [bx+4] against mov ax, [bx+6]: another member.
++	if d = Measure16([]byte{0x8b, 0x47, 0x04}, nil, []byte{0x8b, 0x47, 0x06}, nil); d.Order != 2 {
++		t.Errorf("member offsets: %v", d)
++	}
++}
++
++func TestSixteenBitDistanceCountsASegmentOverride(t *testing.T) {
++	if d := Measure16([]byte{0xa1, 0x10, 0x00}, nil, []byte{0x26, 0xa1, 0x10, 0x00}, nil); d.Order != 2 {
++		t.Errorf("distance %v", d)
++	}
++}
++
++func TestSixteenBitDifferentVerdictCarriesADistance(t *testing.T) {
++	cfg := workspace16(t, program16(true))
++	m := module16()
++	m.Code = append([]byte{0x90}, m.Code...)
++	cfg.Function.Size++
++	if v, _ := check16Verdict(t, cfg, module16()); v.Same || v.Distance == nil {
++		t.Errorf("verdict %+v", v)
++	}
++}
+diff --git a/internal/adapters/x86/gate/gate16.go b/internal/adapters/x86/gate/gate16.go
+index 26f3931..0eb2334 100644
+--- a/internal/adapters/x86/gate/gate16.go
++++ b/internal/adapters/x86/gate/gate16.go
+@@ -99,7 +99,12 @@ func check16(ctx context.Context, cfg Config, run Runner) (Verdict, error) {
+ 			return Verdict{}, errors.New(why)
+ 		}
+ 	}
+-	return c.run(f, target, cfg.Function, cfg.MaxMasked), nil
++	v := c.run(f, target, cfg.Function, cfg.MaxMasked)
++	if !v.Same {
++		d := c.distance(f, target, cfg.Function.Size)
++		v.Distance = &d
++	}
++	return v, nil
+ }
+ 
+ type compare16 struct {
+@@ -592,3 +597,33 @@ func trailingNops(f object.Function, size int) bool {
+ 	}
+ 	return true
+ }
++
++// distance measures how far the object's function is from the target. A far call that the linker would make near, because
++// its target is in this segment, is rewritten first, so that it does not count as a difference.
++func (c *compare16) distance(f object.Function, target []byte, size int) Distance {
++	if len(f.Bytes) > size && trailingNops(f, size) {
++		f.Bytes, f.Mask = f.Bytes[:size], f.Mask[:size]
++	}
++	code := append([]byte(nil), f.Bytes...)
++	covered := make([]bool, len(code))
++	for _, fx := range f.Fixups {
++		at := int(fx.Offset)
++		for k := 0; k < fx.Width && at+k < len(covered); k++ {
++			covered[at+k] = true
++		}
++		a, ok := c.syms[fx.Symbol]
++		if ok && int(a>>16) == c.seg && fx.Kind == object.FixupPointer && at >= 1 && at+4 <= len(code) && code[at-1] == 0x9a {
++			copy(code[at-1:], []byte{0x90, 0x0e, 0xe8})
++			covered[at], covered[at+1] = false, false
++		}
++	}
++	relocated := make([]bool, len(target))
++	for i := range target {
++		if _, ok := c.img.Segments[c.seg-1].Relocs[uint16(c.off+i)]; ok { //nolint:gosec // G115: inside a 64 KiB segment
++			for k := 0; k < 2 && i+k < len(relocated); k++ {
++				relocated[i+k] = true
++			}
++		}
++	}
++	return Measure16(code, covered, target, relocated)
++}
+-- 
+2.43.0
+

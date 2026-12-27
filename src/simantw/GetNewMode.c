@@ -1,5 +1,6 @@
 // 7:0910 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: same size; the program places the shared CasteModeTabB read after the ModeAuto branch.
+// DISTANCE order=26 size=0 slots=0 regs_local=3 regs_eval=0 bytes=86 (patch 0005)
 extern int __far StrategicModeB;
 extern int __far StrategicModeR;
 extern int __far ModeAuto;

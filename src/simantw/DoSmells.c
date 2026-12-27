@@ -1,5 +1,6 @@
 // 6:02fa OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 82 bytes, the program 79: the compiler does not keep case 0 falling into case 2 and jumps there.
+// DISTANCE order=8 size=3 slots=0 regs_local=0 regs_eval=0 bytes=21 (patch 0005)
 extern int __far Cycle;
 extern void __far CompactListA(void);
 extern void __far CompactListB(void);

@@ -1,5 +1,6 @@
 // 6:3ba2 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 154 bytes in the program, 164 here: the program reads the cell as a word, masks it and keeps its address on the stack.
+// DISTANCE order=18 size=10 slots=5 regs_local=11 regs_eval=0 bytes=104 (patch 0005)
 extern unsigned char LifeB[][64];
 extern int MeColor;
 extern int __far Tindex;

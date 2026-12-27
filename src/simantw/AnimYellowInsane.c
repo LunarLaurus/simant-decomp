@@ -2,6 +2,7 @@
 // OPEN: 460 bytes against 454. The program builds the step count in si and keeps only x in the other register, this
 // builds it in ax and keeps x and y in registers. Declaration order, five forms of the step count and two of the
 // loop test did not move it.
+// DISTANCE order=27 size=6 slots=17 regs_local=7 regs_eval=0 bytes=289 (patch 0005)
 extern int MePlane, MeLocX, MeLocY, MeType, MeDir;
 extern char __far Dx8[8];
 extern char __far Dy8[8];

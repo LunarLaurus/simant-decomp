@@ -2,6 +2,7 @@
 // OPEN: DIFFERENT byte 215 (7:0f2b): _PherMapA is in segment 8, but this access goes through DS, which holds DGROUP (segment 10)
 // OPEN: under /Oxaz with the arrays based on one segment (which the gate refuses), the first difference is byte 170:
 // OPEN: two locals sit in swapped stack slots. Declaration order and helper shapes tried did not move it.
+// DISTANCE order=6 size=0 slots=6 regs_local=0 regs_eval=0 bytes=3 (patch 0005)
 extern unsigned char __far PherMapA[][32];
 extern char __far Dx8[];
 extern char __far Dy8[];

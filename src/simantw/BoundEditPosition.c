@@ -1,5 +1,6 @@
 // 3:15b4 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 108 bytes, the program 107: it keeps editWidth/editHeight in bx inside each clamp. Tried globals, block locals, inline helpers.
+// DISTANCE order=4 size=1 slots=0 regs_local=1 regs_eval=0 bytes=8 (patch 0005)
 struct point {
     int x, y;
 };

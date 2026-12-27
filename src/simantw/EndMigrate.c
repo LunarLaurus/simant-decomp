@@ -1,5 +1,6 @@
 // 7:3e6c OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 160 bytes, the program 139: the program reads the far array through DS, the compiler through ES.
+// DISTANCE order=30 size=21 slots=4 regs_local=0 regs_eval=4 bytes=103 (patch 0005)
 extern int __far MigrateX;
 extern int __far MigrateY;
 extern unsigned char __far YMapPopB[12][16];

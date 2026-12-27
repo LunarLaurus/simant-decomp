@@ -1,6 +1,7 @@
 // 6:3a54 OPEN flags=/AM /G2 /Ox /Gs size=334
 // OPEN: DIFFERENT size differs: the object's function "_DoNestFightB" is 346 bytes, declared 334
 // OPEN: best attempt so far; it does not match even with based segment externs. Names inside are guesses.
+// DISTANCE order=80 size=12 slots=13 regs_local=6 regs_eval=4 bytes=240 (patch 0005)
 extern unsigned char __far BlistX[];
 extern unsigned char __far BlistY[];
 extern unsigned char __far BlistT[];

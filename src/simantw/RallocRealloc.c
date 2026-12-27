@@ -1,5 +1,6 @@
 // 2:5892 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 163 bytes in the program, 172 here: this build keeps both halves of the size on the stack.
+// DISTANCE order=26 size=9 slots=11 regs_local=1 regs_eval=1 bytes=110 (patch 0005)
 #include "winapi.h"
 
 /* The header in front of each block; the member names are guesses. */

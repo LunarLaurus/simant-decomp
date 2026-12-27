@@ -1,5 +1,6 @@
 // 2:35d0 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 132 bytes, the program 123: it keeps the source pointer in the frame and loads DS once for the loop. Tried locals for both pointers.
+// DISTANCE order=17 size=9 slots=8 regs_local=4 regs_eval=0 bytes=104 (patch 0005)
 extern void __far * __far __cdecl _fmemcpy(void __far *to, const void __far *from, unsigned count);
 
 /* Copies rows of a one-bit picture into a bitmap, which has them bottom up and four bytes apart. */

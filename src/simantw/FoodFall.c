@@ -1,5 +1,6 @@
 // 5:0eaa OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: stays 2 bytes over with a cell pointer: the program keeps bx from the test to the store.
+// DISTANCE order=15 size=2 slots=7 regs_local=2 regs_eval=0 bytes=117 (patch 0005)
 extern unsigned char MapA[][64];
 extern int __far FoodA;
 extern int __far DROPdir;

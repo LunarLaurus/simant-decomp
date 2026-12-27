@@ -4,6 +4,7 @@
 // (mov ax, [bp+8]; push ax; push si; mov di, ax), where the compiler loads both into registers at entry, left in di
 // and top in si. Tried: the plain form and register copies of the arguments. It may be the same si/di swap as
 // PlacePillTile and PillGetLife. Parameter names and types are guesses.
+// DISTANCE order=1 size=2 slots=0 regs_local=6 regs_eval=0 bytes=23 (patch 0005)
 extern void __far win_RectFill(int left, int top);
 extern void __far GRectOutline(int left, int top, int right);
 

@@ -2,6 +2,7 @@
 // OPEN: DIFFERENT size differs: the object's function "_CarpetFloorR" is 174 bytes, declared 182
 // OPEN: the fill loops give the program's rep stosw, with dx where the program has bx, and the program also
 // OPEN: keeps a two-byte frame.
+// DISTANCE order=19 size=8 slots=1 regs_local=8 regs_eval=0 bytes=145 (patch 0005)
 extern unsigned char MapA[][64];
 extern int __far DROPdir;
 extern int __far SRand1(int range);

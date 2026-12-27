@@ -1,5 +1,6 @@
 // 3:be04 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 159 bytes against 154: the program keeps y * 10 on the stack and reloads it.
+// DISTANCE order=20 size=5 slots=5 regs_local=21 regs_eval=0 bytes=128 (patch 0005)
 struct point {
     int x;
     int y;

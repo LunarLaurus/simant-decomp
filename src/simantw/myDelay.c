@@ -1,5 +1,6 @@
 // 1:9620 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 120 bytes, the program 116: the wait count stays in memory, the compiler puts it in di.
+// DISTANCE order=11 size=4 slots=3 regs_local=2 regs_eval=0 bytes=84 (patch 0005)
 #include "winapi.h"
 
 extern long __far TickCount(void);

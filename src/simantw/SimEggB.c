@@ -1,6 +1,7 @@
 // 6:3ca0 OPEN flags=/AM /G2 /Ox /Gs size=290
 // OPEN: DIFFERENT size differs: the object's function "_SimEggB" is 288 bytes, declared 290
 // OPEN: best attempt so far; it does not match even with based segment externs. Names inside are guesses.
+// DISTANCE order=16 size=2 slots=17 regs_local=6 regs_eval=0 bytes=197 (patch 0005)
 extern unsigned char __far BlistT[];
 extern unsigned char __far BlistM[];
 extern unsigned char __far BlistS[];

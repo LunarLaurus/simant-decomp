@@ -1,5 +1,6 @@
 // 2:679e OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 116 bytes, the program 109: it reads the count once into cx and loads DS for the loop. Tried a count local, a count-down loop and /Oxaz.
+// DISTANCE order=21 size=7 slots=4 regs_local=1 regs_eval=0 bytes=66 (patch 0005)
 #include "winapi.h"
 
 /* An animation object record of 0x2c bytes and the set that holds them; the member names are guesses. */

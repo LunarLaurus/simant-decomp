@@ -1,6 +1,7 @@
 // 6:439e OPEN flags=/AM /G2 /Ox /Gs size=266
 // OPEN: DIFFERENT size differs: the object's function "_TryMoveDirB" is 304 bytes, declared 266
 // OPEN: best attempt so far; it does not match even with based segment externs. Names inside are guesses.
+// DISTANCE order=44 size=38 slots=6 regs_local=6 regs_eval=0 bytes=192 (patch 0005)
 extern unsigned char __far BlistX[];
 extern unsigned char __far BlistY[];
 extern unsigned char __far BlistT[];

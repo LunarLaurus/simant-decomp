@@ -1,5 +1,6 @@
 // 6:0b76 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: the program loads one selector for AlistX and AlistY; this build loads one for each (168 against 170 bytes).
+// DISTANCE order=32 size=0 slots=1 regs_local=11 regs_eval=0 bytes=88 (patch 0005)
 extern unsigned char __far AlistX[];
 extern unsigned char __far AlistY[];
 extern unsigned char __far AlistM[];

@@ -1,5 +1,6 @@
 // 7:3df2 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 124 bytes, the program 121: it reads y twice and keeps the MigrateY pointer in the frame.
+// DISTANCE order=10 size=3 slots=4 regs_local=3 regs_eval=0 bytes=73 (patch 0005)
 extern int __far MigrateX;
 extern int __far MigrateY;
 extern char __far YMapPopB[12][16];

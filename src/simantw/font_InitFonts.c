@@ -1,5 +1,6 @@
 // 2:616c OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: the program has one of these variables in another far data segment than the rest.
+// DISTANCE order=14 size=0 slots=0 regs_local=0 regs_eval=0 bytes=0 (patch 0005)
 static char __far fontBuffer[2];
 static char __far * __far fontNext = 0;
 static void __far * __far fonts[6];

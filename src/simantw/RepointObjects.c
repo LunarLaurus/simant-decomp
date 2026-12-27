@@ -1,6 +1,7 @@
 // 7:c606 OPEN flags=/AM /G2 /Oxaz /Gs
 // OPEN: 96 bytes against 91. The program loads the window pointer with les into cx and keeps es over the loop; this
 // loads it into bx, copies it and saves the segment in the frame. Six forms of the loop did not move it.
+// DISTANCE order=4 size=5 slots=2 regs_local=12 regs_eval=0 bytes=67 (patch 0005)
 struct object {
     // STAND-IN: object, size at +0x22, members before it unknown
     char _unknown0[0x22];

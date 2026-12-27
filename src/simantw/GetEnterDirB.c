@@ -1,5 +1,6 @@
 // 5:12e4 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 152 bytes both; two locals swap stack slots (byte 13).
+// DISTANCE order=6 size=0 slots=2 regs_local=0 regs_eval=0 bytes=9 (patch 0005)
 extern unsigned char __far ExitMapB[][64];
 extern char __far Dx8[8];
 extern char __far Dy8[8];

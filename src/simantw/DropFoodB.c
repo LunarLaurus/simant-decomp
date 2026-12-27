@@ -3,6 +3,7 @@
 // pointer and the far pointer into the flag table to the frame (enter 6), and loads the segment of BlistT through a
 // word of DGROUP; the compiler needs less. Tried: the cell tested directly and through an int copy. MapB, FoodB, Tindex and BlistT are named by SIMANTW.SYM; their types and shapes and the parameter
 // names are guesses, and so is the meaning of the tile values 0x10 to 0x13 and of the flag bit 8.
+// DISTANCE order=22 size=12 slots=5 regs_local=7 regs_eval=0 bytes=71 (patch 0005)
 extern unsigned char MapB[][64];
 extern int __far FoodB;
 extern int __far Tindex;

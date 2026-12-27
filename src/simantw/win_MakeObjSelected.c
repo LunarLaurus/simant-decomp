@@ -1,5 +1,6 @@
 // 7:ef18 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: a byte or three over: the program keeps the object in di and stores the group as a word.
+// DISTANCE order=9 size=0 slots=7 regs_local=3 regs_eval=0 bytes=151 (patch 0005)
 #include "window.h"
 
 // STAND-IN: the object record, group at +0x20 and a flag byte at +0x24; the flag name is a guess.

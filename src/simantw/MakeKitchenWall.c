@@ -1,6 +1,7 @@
 // 5:3698 OPEN flags=/AM /G2 /Oxaz /Gs size=196
 // OPEN: DIFFERENT size differs: the object's function "_MakeKitchenWall" is 182 bytes, declared 196
 // OPEN: the program walks the two fill loops with a pointer in bx and keeps an 8-byte frame.
+// DISTANCE order=30 size=14 slots=2 regs_local=4 regs_eval=0 bytes=157 (patch 0005)
 extern unsigned char MapA[][64];
 extern int __far DROPdir;
 extern void __far MakeOutletV(int x, int y);

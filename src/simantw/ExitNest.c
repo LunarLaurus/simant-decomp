@@ -1,6 +1,7 @@
 // 6:84a4 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 474 bytes against 477. The program reserves 0xe bytes of locals and this 0xc, and it moves MeDir = d through
 // ax. Declaration order, an extra unused local and a cast did not give the fifth slot.
+// DISTANCE order=19 size=3 slots=18 regs_local=1 regs_eval=0 bytes=147 (patch 0005)
 extern int MePlane, MeLocX, MeLocY, MeType, MeDir;
 extern int __far MeGoalPlane;
 extern int __far MeGoalX;

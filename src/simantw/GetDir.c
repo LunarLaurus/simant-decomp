@@ -1,5 +1,6 @@
 // 5:10cc OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: first difference at byte 39: which of the two identical epilogues is shared by a jmp differs.
+// DISTANCE order=6 size=0 slots=0 regs_local=0 regs_eval=0 bytes=4 (patch 0005)
 /* The compass direction from one cell to another: 1 is up, then clockwise to 8, and 0 for the same cell. */
 int __far GetDir(int x1, int y1, int x2, int y2)
 {

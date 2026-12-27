@@ -1,5 +1,6 @@
 // 5:5362 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 112 bytes, the program 113: it forms sx + dx in ax and moves it to di. Tried plain conditions, x/y locals, an inline and a macro test.
+// DISTANCE order=39 size=31 slots=12 regs_local=8 regs_eval=5 bytes=94 (patch 0005)
 extern int SpidX;
 extern int SpidY;
 extern unsigned char LifeA[][64];

@@ -1,5 +1,6 @@
 // 7:9142 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 163 bytes in the program, 168 here: the registers holding the table and the pair pointer differ.
+// DISTANCE order=12 size=9 slots=4 regs_local=2 regs_eval=5 bytes=132 (patch 0005)
 #include "winapi.h"
 
 /* A table of count pairs after a four byte header, followed by one key for each pair; the names are guesses. */

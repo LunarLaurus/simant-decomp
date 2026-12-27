@@ -1,5 +1,6 @@
 // 7:3580 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 114 bytes, the program 119: it loads DS with segment 9 and reads the queen stores through SS. Tried an inline with a far pointer and plain locals.
+// DISTANCE order=30 size=5 slots=0 regs_local=5 regs_eval=1 bytes=87 (patch 0005)
 extern int __far SwarmCntB;
 extern int __far SwarmCntR;
 extern int QueenStorageB;
