@@ -3576,3 +3576,11 @@ source = "src/simantw/PickupMyEgg.c"
 address = "5:8e96"
 size = 181
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SimRain"
+symbol = "_SimRain"
+source = "src/simantw/SimRain.c"
+address = "7:15ea"
+size = 177
+flags = "/AM /G2 /Ox /Gs"
