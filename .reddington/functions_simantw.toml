@@ -4208,3 +4208,11 @@ source = "src/simantw/ch_CleanupTable.c"
 address = "7:97a4"
 size = 226
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DeleteCurrentIndex"
+symbol = "_DeleteCurrentIndex"
+source = "src/simantw/DeleteCurrentIndex.c"
+address = "7:9e12"
+size = 259
+flags = "/AM /G2 /Oxaz /Gs"
