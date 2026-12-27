@@ -1,0 +1,60 @@
+From bac03dacb17e6e44406dd3e7418a12072fd35072 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 22:21:20 +0000
+Subject: [PATCH] fix: Wrap a static's segment base at 64 KiB in 16-bit
+ functions
+
+---
+ internal/adapters/x86/gate/gate16.go      |  2 +-
+ internal/adapters/x86/gate/gate16_test.go | 25 +++++++++++++++++++++++
+ 2 files changed, 26 insertions(+), 1 deletion(-)
+
+diff --git a/internal/adapters/x86/gate/gate16.go b/internal/adapters/x86/gate/gate16.go
+index 7a7da5e..1a3608d 100644
+--- a/internal/adapters/x86/gate/gate16.go
++++ b/internal/adapters/x86/gate/gate16.go
+@@ -525,7 +525,7 @@ func (c *compare16) ownSegment(ls, ps, addend, got int) string {
+ 		c.dataBytes += n
+ 		return ""
+ 	}
+-	base := got - addend
++	base := (got - addend) & 0xffff // a displacement below the segment's start wraps at 64 KiB
+ 	if prev, ok := c.bssBase[ls]; ok && prev != base {
+ 		return fmt.Sprintf("the module's %s starts at %d:%04x by one use and %04x by another", s.Name, dg, prev, base)
+ 	}
+diff --git a/internal/adapters/x86/gate/gate16_test.go b/internal/adapters/x86/gate/gate16_test.go
+index 061863c..6143ce9 100644
+--- a/internal/adapters/x86/gate/gate16_test.go
++++ b/internal/adapters/x86/gate/gate16_test.go
+@@ -431,3 +431,28 @@ func TestASegmentOffsetAddressIsRead(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// A static indexed from below its start, as in "table[i - 4]", has a displacement that wraps at 64 KiB. Both uses
++// place the segment at the same address.
++func TestSixteenBitStaticBaseWrapsAt64K(t *testing.T) {
++	run := func(second byte) Verdict {
++		code := []byte{0xa1, 0xf8, 0x00, 0xa1, second, 0x01, 0xcb}
++		seg1 := make([]byte, 0x40)
++		copy(seg1[0x10:], code)
++		cfg := workspace16(t, fx.NE([]fx.NESegment{{Code: true, Data: seg1}, {Data: make([]byte, 0x200)}}, nil, nil, nil))
++		cfg.Function.Size = len(code)
++		cfg.Symbols = map[string]uint32{"_F": 1<<16 | 0x10}
++		v, _ := check16Verdict(t, cfg, fx.Module16{
++			Name: "F", Code: []byte{0xa1, 0xf8, 0xff, 0xa1, 0x02, 0x00, 0xcb},
++			Refs: []fx.Ref16{{Offset: 1, Loc: fx.OMFOffset16, Segment: "_BSS"}, {Offset: 4, Loc: fx.OMFOffset16, Segment: "_BSS"}},
++			BSS:  4,
++		})
++		return v
++	}
++	if v := run(0x02); !v.Same || v.Masked != 0 {
++		t.Fatalf("verdict %+v", v)
++	}
++	if v := run(0x04); v.Same {
++		t.Errorf("SAME with two different bases: %s", v.Reason)
++	}
++}
+-- 
+2.43.0
+

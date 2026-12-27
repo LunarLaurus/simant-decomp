@@ -130,3 +130,13 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Patched gate, with `--symbols-from-names`: `SAME 82 bytes at 3:149c (resolved 13, masked 0); 2 bytes of the module's
   own data equal the program`. Not counted; the source is `reddington/pending/UpdateEditIfBufInvalid.c.pending`.
 
+
+## A static indexed from below its start reads as two different segments
+
+- Gate line: `DIFFERENT byte 187 (1:9f3d): the module's _BSS starts at 10:1572 by one use and -ea8e by another`
+  (`SetMapModeAnt`, which indexes its tables with `[mode - 4]`).
+- Cause: the displacement wraps at 64 KiB, and the gate did not wrap the segment base it worked out from it.
+- Patch: `reddington/patches/0010-wrap-bss-base.patch` (applies after 0009). Its test fails without the fix.
+- Patched gate: `SAME 274 bytes at 1:9e82 (resolved 21, masked 0); 2 references to the module's own uninitialised data;
+  4 bytes of the module's own data equal the program`. Not counted; the source is
+  `reddington/pending/SetMapModeAnt.c.pending`.
