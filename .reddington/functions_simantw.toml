@@ -3608,3 +3608,19 @@ source = "src/simantw/win_PrintfAtObj.c"
 address = "7:d6da"
 size = 183
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "NbReset"
+symbol = "_NbReset"
+source = "src/simantw/NbReset.c"
+address = "4:767e"
+size = 136
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "NbHangUp"
+symbol = "_NbHangUp"
+source = "src/simantw/NbHangUp.c"
+address = "4:7c70"
+size = 142
+flags = "/AM /G2 /Ox /Gs"
