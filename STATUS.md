@@ -235,3 +235,6 @@ for a computed value also matched `GetWinner`. New near misses: `IsNotObstacle`,
 
 2026-12-27, late: 544 SIMANTW functions read SAME under the kit gate. Patch 0008 (selector of DGROUP) holds NetBIOSPost. The pack
 routines are built without /G2. Some entry points need their module's other functions defined beside them.
+
+2026-12-27, night: 559 SIMANTW functions read SAME under the kit gate (559 checked, 0 masked). Held on patches:
+`win_AutoSize` (0003), `UpdateEditIfBufInvalid` (0009). The segment 7 unpacker looks like hand-written assembly.
