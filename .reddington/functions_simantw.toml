@@ -4314,14 +4314,6 @@ size = 547
 flags = "/AM /G2 /Oxaz /Gs"
 
 [[function]]
-name = "PackWriteByte"
-symbol = "_PackWriteByte"
-source = "src/simantw/PackWriteByte.c"
-address = "7:a201"
-size = 64
-flags = "/AM /Ox /Gs"
-
-[[function]]
 name = "win_DrawTitle"
 symbol = "_win_DrawTitle"
 source = "src/simantw/win_DrawTitle.c"
@@ -4930,3 +4922,43 @@ address = "6:823e"
 size = 457
 flags = "/AM /G2 /Ox /Gs"
 based_externs = true
+
+[[function]]
+name = "PackWriteByte"
+symbol = "_PackWriteByte"
+source = "src/simantw/Pack.c"
+address = "7:a201"
+size = 64
+flags = "/AM /Os /Gs"
+
+[[function]]
+name = "fn_0007a241"
+symbol = "_fn_0007a241"
+source = "src/simantw/Pack.c"
+address = "7:a241"
+size = 41
+flags = "/AM /Os /Gs"
+
+[[function]]
+name = "fn_0007a301"
+symbol = "_fn_0007a301"
+source = "src/simantw/Pack.c"
+address = "7:a301"
+size = 36
+flags = "/AM /Os /Gs"
+
+[[function]]
+name = "fn_0007a37c"
+symbol = "_fn_0007a37c"
+source = "src/simantw/Pack.c"
+address = "7:a37c"
+size = 4
+flags = "/AM /Os /Gs"
+
+[[function]]
+name = "fn_0007a380"
+symbol = "_fn_0007a380"
+source = "src/simantw/Pack.c"
+address = "7:a380"
+size = 61
+flags = "/AM /Os /Gs"
