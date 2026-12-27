@@ -1,7 +1,8 @@
 // 7:62de OPEN flags=/AM /G2 /Ox /Gs
 // A tunnel of count steps dug at random from the entrance of the black nest. Local names are guesses.
 // OPEN: size differs: the object's function "_DigOutBNest" is 220 bytes, declared 218
-// Frame two bytes larger and DX8/DY8 read one selector apart. Tried: declaration and assignment orders.
+// The frame is two bytes larger: the program keeps x and nx in ax at the end of the loop, ours moves x to si.
+// Tried: declaration and assignment orders, several shapes of the last test and of the direction update.
 // DISTANCE order=12 size=2 slots=11 regs_local=5 regs_eval=0 bytes=43 (patch 0005)
 extern char __far Dx8[8];
 extern char __far Dy8[8];
