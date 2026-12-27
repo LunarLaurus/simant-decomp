@@ -5055,3 +5055,20 @@ source = "src/simantw/PickupMyObject.c"
 address = "5:9250"
 size = 241
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "StayInR"
+symbol = "_StayInR"
+source = "src/simantw/StayInR.c"
+address = "6:5c16"
+size = 249
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "GetMyBestDirs"
+symbol = "_GetMyBestDirs"
+source = "src/simantw/GetMyBestDirs.c"
+address = "6:8828"
+size = 256
+flags = "/AM /G2 /Ox /Gs"
