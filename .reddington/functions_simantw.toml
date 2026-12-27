@@ -3736,3 +3736,11 @@ source = "src/simantw/GetRedBestDirs.c"
 address = "6:9a18"
 size = 220
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ClearLife"
+symbol = "_ClearLife"
+source = "src/simantw/ClearLife.c"
+address = "5:621c"
+size = 258
+flags = "/AM /G2 /Ox /Gs"
