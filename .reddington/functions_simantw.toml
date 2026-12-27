@@ -4328,3 +4328,19 @@ source = "src/simantw/win_DrawTitle.c"
 address = "7:bc98"
 size = 193
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GenerateTutorial"
+symbol = "_GenerateTutorial"
+source = "src/simantw/GenerateTutorial.c"
+address = "7:6262"
+size = 124
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DoDebugWin"
+symbol = "_DoDebugWin"
+source = "src/simantw/DoDebugWin.c"
+address = "1:1cbe"
+size = 179
+flags = "/AM /G2 /Ox /Gs"
