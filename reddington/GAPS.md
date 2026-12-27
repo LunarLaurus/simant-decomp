@@ -47,6 +47,8 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Patched gate: `SAME 131 bytes at 1:01b6 (resolved 25, masked 0); 14 bytes of the module's own data equal the program`.
   Not counted; the source is `reddington/pending/DoUserButtonUpdate.c.pending`. `CreateMonoSolidBrush` waits the same
   way (patched gate: `SAME 100 bytes at 2:1902 (resolved 9, masked 0)`).
+- `GBoxFill` waits too (patched gate: `SAME 203 bytes at 2:19e6 (resolved 13, masked 0)`; kit gate:
+  `DIFFERENT byte 118 (2:1a5c): an offset into the module's own code: not checked by the 16-bit gate yet`).
 
 ## Functions that load one selector for several far variables are refused
 
