@@ -5080,3 +5080,35 @@ source = "src/simantw/GSetSmallFont.c"
 address = "2:1560"
 size = 259
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsLessThanHole"
+symbol = "_IsLessThanHole"
+source = "src/simantw/IsLessThanHole.c"
+address = "5:9784"
+size = 37
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsNotBarrier"
+symbol = "_IsNotBarrier"
+source = "src/simantw/IsNotBarrier.c"
+address = "5:94a0"
+size = 37
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsThisPebble"
+symbol = "_IsThisPebble"
+source = "src/simantw/IsThisPebble.c"
+address = "5:5f32"
+size = 49
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetDir"
+symbol = "_GetDir"
+source = "src/simantw/GetDir.c"
+address = "5:10cc"
+size = 86
+flags = "/AM /G2 /Ox /Gs"
