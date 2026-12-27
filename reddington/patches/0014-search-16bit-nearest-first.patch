@@ -1,0 +1,203 @@
+From 14656ebbcba96dd518c1484872d49072d55ff943 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:20:38 +0000
+Subject: [PATCH] x86gate: search takes a 16-bit program's functions nearest
+ first, under the best of its switch sets
+
+---
+ cmd/reddington-x86gate/search.go        |  2 +-
+ cmd/reddington-x86gate/search16.go      | 55 +++++++++++++++++--
+ cmd/reddington-x86gate/search16_test.go | 70 +++++++++++++++++++++++++
+ 3 files changed, 123 insertions(+), 4 deletions(-)
+
+diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go
+index 3c00a2f..02546be 100644
+--- a/cmd/reddington-x86gate/search.go
++++ b/cmd/reddington-x86gate/search.go
+@@ -70,7 +70,7 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+ 	// The sources are read before the working directory changes.
+ 	work := draftsOf(fns)
+ 	if gate.Segmented(cfg.Target) {
+-		return search16(cfg, work, runner, *out, *tries, float64(*furthest), int64(*seed), part, parts, stdout, stderr)
++		return search16(cfg, work, runner, *out, *tries, float64(*furthest), int64(*seed), *also, part, parts, stdout, stderr)
+ 	}
+ 	back, err := enterWork(&cfg, *out, "accepted", "nearest")
+ 	if err != nil {
+diff --git a/cmd/reddington-x86gate/search16.go b/cmd/reddington-x86gate/search16.go
+index 32add55..1835b2c 100644
+--- a/cmd/reddington-x86gate/search16.go
++++ b/cmd/reddington-x86gate/search16.go
+@@ -5,13 +5,16 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"math"
+ 	"os"
+ 	"path/filepath"
+ 	"runtime"
++	"sort"
+ 	"strings"
+ 	"sync"
+ 
+ 	"reddington/internal/adapters/x86/gate"
++	"reddington/internal/csrc"
+ 	"reddington/internal/permute"
+ )
+ 
+@@ -34,7 +37,7 @@ func (n near16) Wrong() map[int]float64 { return nil }
+ 
+ // search16 is search for a 16-bit program. Each spelling is one run of the compiler and of the whole gate.
+ func search16(cfg gate.Config, work []*drafts, runner gate.Runner, out string, tries int, furthest float64, seed int64,
+-	part, parts int, stdout, stderr io.Writer) int {
++	also []string, part, parts int, stdout, stderr io.Writer) int {
+ 	fail := func(err error) int { return usageError(stderr, "search: "+err.Error()) }
+ 	// A spelling is compiled in the scratch folder, so the headers beside the drafts go there too.
+ 	headers := map[string][]byte{}
+@@ -62,11 +65,15 @@ func search16(cfg gate.Config, work []*drafts, runner gate.Runner, out string, t
+ 		}
+ 	}
+ 	same, open := 0, 0
+-	for i, w := range work {
++	ranked, err := rank16(cfg, work, runner, also)
++	if err != nil {
++		return fail(err)
++	}
++	for i, r := range ranked {
+ 		if i%parts != part {
+ 			continue
+ 		}
+-		files := w.files()
++		w, files := r.w, r.files
+ 		word, res := "REFUSED", permute.Result{}
+ 		if len(files) > 0 {
+ 			res, err = permute.Search(permute.Options{Seed: seed, Tries: tries, Batch: 4 * runtime.NumCPU(), Furthest: 100 * furthest},
+@@ -98,6 +105,48 @@ func search16(cfg gate.Config, work []*drafts, runner gate.Runner, out string, t
+ 	return 0
+ }
+ 
++// ranked16 is one function's drafts, under the switches they come nearest with.
++type ranked16 struct {
++	w     *drafts
++	files []*csrc.File
++	far   float64
++}
++
++// rank16 compiles each function's drafts as they are, under its own switches and each further set, keeps the nearest set
++// and puts the functions in the order of their distance: the ones a search can finish come first. One whose drafts do not
++// compile or are not understood comes last.
++func rank16(cfg gate.Config, work []*drafts, runner gate.Runner, also []string) ([]ranked16, error) {
++	out := make([]ranked16, 0, len(work))
++	for _, w := range work {
++		r := ranked16{w: w, files: w.files(), far: math.Inf(1)}
++		texts := make([]string, len(r.files))
++		for i, f := range r.files {
++			texts[i] = f.String()
++		}
++		own := w.fn.Flags
++		for _, set := range append([]string{own}, also...) {
++			under := w.fn
++			under.Flags = set
++			done, err := compile16(cfg, under, runner)(texts)
++			if err != nil {
++				return nil, err
++			}
++			for _, d := range done {
++				far := d.Code.Distance()
++				if d.Code.Same() {
++					far = 0
++				}
++				if far < r.far {
++					r.far, w.fn.Flags = far, set
++				}
++			}
++		}
++		out = append(out, r)
++	}
++	sort.SliceStable(out, func(i, j int) bool { return out[i].far < out[j].far })
++	return out, nil
++}
++
+ func header16(fn gate.Function, state string) string {
+ 	return fmt.Sprintf("// %s %s flags=%s size=%d\n", fn.AddressText, state, fn.Flags, fn.Size)
+ }
+diff --git a/cmd/reddington-x86gate/search16_test.go b/cmd/reddington-x86gate/search16_test.go
+index 38bb6ab..b79f002 100644
+--- a/cmd/reddington-x86gate/search16_test.go
++++ b/cmd/reddington-x86gate/search16_test.go
+@@ -70,3 +70,73 @@ func TestSearchFindsASpellingForASixteenBitProgram(t *testing.T) {
+ func (r respeller) RunEnv(ctx context.Context, name string, args, _ []string) ([]byte, error) {
+ 	return r.Run(ctx, name, args)
+ }
++
++// bySwitch stands for a compiler that makes the target's code under /Oxaz alone, and code of another length for G.
++type bySwitch struct{ right, near, far []byte }
++
++func (r bySwitch) Run(_ context.Context, _ string, args []string) ([]byte, error) {
++	var out, source string
++	aliasing := false
++	for _, a := range args {
++		if v, ok := strings.CutPrefix(a, "/Fo"); ok {
++			out = v
++		}
++		if strings.HasSuffix(a, ".c") {
++			source = a
++		}
++		aliasing = aliasing || a == "/Oa" || a == "/Oxaz"
++	}
++	text, err := os.ReadFile(source)
++	if err != nil {
++		return nil, err
++	}
++	name, code := "F", r.near
++	switch {
++	case strings.Contains(string(text), " G(void)"):
++		name, code = "G", r.far
++	case aliasing:
++		code = r.right
++	}
++	return nil, os.WriteFile(out, fx.OMF16(fx.Module16{Name: name, Code: code}), 0o600)
++}
++
++func (r bySwitch) RunEnv(ctx context.Context, name string, args, _ []string) ([]byte, error) {
++	return r.Run(ctx, name, args)
++}
++
++func TestSearchOfASixteenBitProgramTakesTheNearestFirstUnderTheBestSwitches(t *testing.T) {
++	right := []byte{0xb8, 0x02, 0x00, 0xcb}
++	dir := t.TempDir()
++	t.Chdir(dir)
++	entry := func(name, address string) string {
++		return "[[function]]\nname = \"" + name + "\"\nsymbol = \"_" + name + "\"\nsource = \"" + name + ".c\"\naddress = \"" +
++			address + "\"\nsize = 4\nflags = \"/Ox\"\n"
++	}
++	files := map[string][]byte{
++		"G.EXE":           fx.NE([]fx.NESegment{{Code: true, Data: append(append([]byte{}, right...), right...)}}, nil, nil, nil),
++		"F.c":             []byte("void __far F(void)\n{\n}\n"),
++		"G.c":             []byte("void __far G(void)\n{\n}\n"),
++		"f.toml":          []byte(entry("G", "1:0004") + entry("F", "1:0000")),
++		"c7/toolset/keep": nil,
++	}
++	for name, body := range files {
++		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o750); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(filepath.Join(dir, name), body, 0o600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	var stdout, stderr bytes.Buffer
++	c := run([]string{"search", "--target", "G.EXE", "--functions", "f.toml", "--compiler", "msc-7.0", "--compiler-dir",
++		"c7", "--out", "found", "--tries", "4", "--also", "/Oxaz"}, &stdout, &stderr,
++		bySwitch{right: right, near: []byte{0xb8, 0x01, 0x00, 0xcb}, far: []byte{0x90, 0x90, 0x90, 0x90, 0x90, 0xcb}})
++	out := stdout.String()
++	if c != 0 || !strings.Contains(out, "1 SAME, 1 still open") || strings.Index(out, "F 1:0000") > strings.Index(out, "G 1:0004") {
++		t.Fatalf("exit %d, %q %q", c, out, stderr.String())
++	}
++	got, err := os.ReadFile(filepath.Join(dir, "found", "accepted", "F.c"))
++	if err != nil || !strings.HasPrefix(string(got), "// 1:0000 MATCH flags=/Oxaz size=4\n") {
++		t.Errorf("accepted source: %v\n%s", err, got)
++	}
++}
+-- 
+2.43.0
+

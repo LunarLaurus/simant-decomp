@@ -162,3 +162,14 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 ## Upstream v0.95.0
 
 - Patches 0001 to 0012 apply to v0.95.0 and `go test ./...` passes.
+
+## `search` stops at a variable named like a struct tag
+
+- Gate line: `REFUSED; distance 0.0 to 0.0, 0 spellings source not understood: line 21: "->" where ")" belongs`
+  (`win_SetColorFromObj`).
+- Patch: `reddington/patches/0013-csrc-tag-named-variable.patch` (applies after 0012). Its test fails without the fix.
+
+## A 16-bit search took functions by size and ignored `--also`
+
+- Cause: patch 0011's search took the list's order and each entry's own switches.
+- Patch: `reddington/patches/0014-search-16bit-nearest-first.patch` (applies after 0013). Its test fails without the fix.

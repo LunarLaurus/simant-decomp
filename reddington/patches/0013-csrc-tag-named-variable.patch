@@ -1,0 +1,65 @@
+From 0d3949546b0abc0f401a5ed9c0e94a3a77c177ac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:20:18 +0000
+Subject: [PATCH] csrc: a variable named like a struct tag is not a cast or a
+ declaration
+
+---
+ internal/csrc/parse.go        |  7 +++++--
+ internal/csrc/sixteen_test.go | 11 +++++++++++
+ 2 files changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/internal/csrc/parse.go b/internal/csrc/parse.go
+index 3a5d408..2844a31 100644
+--- a/internal/csrc/parse.go
++++ b/internal/csrc/parse.go
+@@ -337,6 +337,9 @@ func (p *parser) structure(start, body, end int) *Item {
+ 	return it
+ }
+ 
++// usesAValue reports the signs that follow a value and never a type's name: a variable may have the name of a struct tag.
++func usesAValue(next string) bool { return next == "->" || next == "." || next == "[" || next == "=" }
++
+ func (p *parser) isType(t token) bool { return t.kind == 'n' && p.types[t.text] }
+ 
+ // typeName reads a type with its stars, and in a cast or a parameter also a pointer to a function.
+@@ -591,7 +594,7 @@ func (p *parser) statement() []*Stmt {
+ 		case "static", "extern", "register", "try", "throw", "class", "typedef", "__asm", "_asm", "asm":
+ 			p.fail("%q inside the function", t.text)
+ 		}
+-		if p.isType(t) && p.peek(1).text != "::" && p.peek(1).text != "(" {
++		if p.isType(t) && p.peek(1).text != "::" && p.peek(1).text != "(" && !usesAValue(p.peek(1).text) {
+ 			return p.declaration()
+ 		}
+ 	}
+@@ -718,7 +721,7 @@ func (p *parser) unary() *Expr {
+ 			p.at++
+ 			return Un(t.text, p.unary())
+ 		case "(":
+-			if p.isType(p.peek(1)) {
++			if p.isType(p.peek(1)) && !usesAValue(p.peek(2).text) {
+ 				p.at++
+ 				ty := p.typeName(true)
+ 				p.want(")")
+diff --git a/internal/csrc/sixteen_test.go b/internal/csrc/sixteen_test.go
+index f60821d..dafa78d 100644
+--- a/internal/csrc/sixteen_test.go
++++ b/internal/csrc/sixteen_test.go
+@@ -33,3 +33,14 @@ func TestASixteenBitSourceReadsAndWritesBack(t *testing.T) {
+ 		t.Errorf("reading it again: %v\n%s", err, text)
+ 	}
+ }
++
++func TestAVariableNamedLikeAStructTagIsNotACast(t *testing.T) {
++	src := "struct thing {\n\tint flags;\n};\nint __far F(struct thing __far *thing)\n{\n\tthing->flags = 1;\n\treturn (thing->flags & 4) ? 1 : 2;\n}\n"
++	f, err := Parse(src)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if text := f.String(); !strings.Contains(text, "thing->flags & 4") || !strings.Contains(text, "thing->flags = 1;") {
++		t.Errorf("written back as\n%s", text)
++	}
++}
+-- 
+2.43.0
+
