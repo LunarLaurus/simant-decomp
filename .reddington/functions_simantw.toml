@@ -2368,3 +2368,59 @@ source = "src/simantw/printf.c"
 address = "2:6388"
 size = 43
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "AllocateMapBuffer"
+symbol = "_AllocateMapBuffer"
+source = "src/simantw/AllocateMapBuffer.c"
+address = "3:ccee"
+size = 79
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "BalloonIsVisible"
+symbol = "_BalloonIsVisible"
+source = "src/simantw/BalloonIsVisible.c"
+address = "3:48a8"
+size = 72
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DialogAbortOrCont"
+symbol = "_DialogAbortOrCont"
+source = "src/simantw/DialogAbortOrCont.c"
+address = "1:9c98"
+size = 59
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GMixedFillBox"
+symbol = "_GMixedFillBox"
+source = "src/simantw/GMixedFillBox.c"
+address = "2:139e"
+size = 76
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "NbCheck"
+symbol = "_NbCheck"
+source = "src/simantw/NbCheck.c"
+address = "4:7cfe"
+size = 64
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SubtractFood"
+symbol = "_SubtractFood"
+source = "src/simantw/SubtractFood.c"
+address = "1:9e24"
+size = 77
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_DrawBitMapAtObj"
+symbol = "_win_DrawBitMapAtObj"
+source = "src/simantw/win_DrawBitMapAtObj.c"
+address = "7:be30"
+size = 64
+flags = "/AM /G2 /Ox /Gs"

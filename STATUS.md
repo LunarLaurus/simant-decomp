@@ -174,11 +174,10 @@ generator in `tools/`: entries were added by hand in its format.
   does `/Ow`, so neither is shown to be the program's switch; `win_SortRect` alone records `/Oa`.
   - `DialogAbortAll` (1:9ce6) fills `depth+1` words with `rep stosw`; `memset` gives `rep stosb` and loops give no
     string instruction. `InitGrassMap` (7:2096) is the same with a constant count.
-  - `SGRand` (5:14a4) keeps the second draw in `di`, where `SGIRand`'s form keeps it in `ax`.
   - `IsNotBarrier` (5:94a0), `IsLessThanHole` (5:9784) and `IsThisPebble` (5:5f32): the exe ends the second test with
     a conditional jump, the compiler with `jmp SHORT` and a `nop`. `IsSamePlane` (5:97aa) is 34 bytes against 32: the
     exe keeps its parameter in memory, the compiler copies it into `bx` (the opposite of `IsNotBarrier`).
-  - `PlacePillTile` and `PillGetLife` swap `si` and `di`; so does `win_RectFillOutline` (7:b676).
+  - `win_RectFillOutline` (7:b676) swaps `si` and `di`.
   - `WaitHundredths` (2:49e4) adds the widened product into `dx:ax`, the compiler into the tick count's `cx:bx`.
   - `UnpackFileClose` (7:a84c, `close(unpackHandle)`) drops the argument with `pop ax`: `/Ox` gives `add sp, 2`, `/Os` the
     right size but `pop bx`.
@@ -198,10 +197,11 @@ generator in `tools/`: entries were added by hand in its format.
 
 ## 2026-12-27
 
-`SIMANTW.EXE`: the whole list gives `296 SAME ... 627 resolved references, 0 masked`. New: `/Oxaz` (or `/Oailt`) turns
+`SIMANTW.EXE`: the whole list gives `303 SAME ... 661 resolved references, 0 masked`. New: `/Oxaz` (or `/Oailt`) turns
 word-fill loops into the program's `rep stosw` (`InitGrassMap`); `/Ox` alone does not. A `volatile` local reproduces the
 frame slot in `FollowCatDir` (a guess at the original). Open on gate gaps: `ClrModePop`, `FindInLionList`, `DecEatB`,
 `GetFromAlist`. An `__inline` helper gives the stored far pointer in `TargetAnt` and `StartLifeTransfer`, and a declaration
 in an inner block gives the unused two-byte frame in `SGRand` (both guesses at the original). `SGSRand` is open.
 Open for the maintainer: whether the small built-in tile tables of `MakeKnob`, `MakePlugH` and `MakeClip` may be written
 into their sources.
+`DrownBList`, `DrownRList` and `ClearLifeB` are open for the same far-segment reason as `KillTailB`.
