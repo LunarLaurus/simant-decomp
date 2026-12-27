@@ -10,9 +10,12 @@ struct db_open {
     // STAND-IN: char[0x50], path and state at the start of the record are unknown
     char path[0x50];
     struct db_index __far *index;
-    int count;
-    // STAND-IN: char[0x20], the rest of the stored header at +0x56 is unknown
-    char f56[0x20];
+    int count;              /* the 0x14 bytes from here are the .ndx file's header */
+    int f56;
+    long f58, f5c, f60;
+    int f64, f66;
+    // STAND-IN: char[0x0e], the record between the .ndx header and the file handle is unknown
+    char f68[0x0e];
     int file;
     // STAND-IN: char[2], two bytes before the writable flag are unknown
     char f78[2];

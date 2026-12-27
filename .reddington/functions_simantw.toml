@@ -4224,3 +4224,19 @@ source = "src/simantw/CloseIndex.c"
 address = "7:9c44"
 size = 223
 flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "OpenIndex"
+symbol = "_OpenIndex"
+source = "src/simantw/OpenIndex.c"
+address = "7:9a86"
+size = 194
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "CreateIndex"
+symbol = "_CreateIndex"
+source = "src/simantw/CreateIndex.c"
+address = "7:9b48"
+size = 251
+flags = "/AM /G2 /Oxaz /Gs"
