@@ -1,4 +1,6 @@
-// 7:4222 MATCH flags=/AM /G2 /Ox /Gs
+// 7:4222 OPEN flags=/AM /G2 /Ox /Gs size=286
+// OPEN: SAME only with the patched gate (patch 0001 follows the DS load). The released gate: "_LionIndex is in
+// segment 8, but this access goes through DS, which holds DGROUP (segment 10)".
 /* Puts an ant lion's pit on a random clear square and lists it. The ring of tiles round the pit is the game's
    table; its values are not in this repository. */
 extern char __far Dx8[8];
