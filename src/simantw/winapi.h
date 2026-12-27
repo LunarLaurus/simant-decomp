@@ -61,6 +61,14 @@ FARPROC __far __pascal GetProcAddress(HANDLE module, const char __far *name);
 WORD __far __pascal SetTimer(HWND wnd, int id, WORD elapse, FARPROC func);
 int __far __pascal PeekMessage(MSG __far *msg, HWND wnd, WORD first, WORD last, WORD remove);
 int __far __pascal WinHelp(HWND wnd, const char __far *file, WORD command, DWORD data);
+int __far __pascal GetKeyState(int key);
+void __far __pascal SetCursor(HANDLE cursor);
+WORD __far __pascal GetClassWord(HWND wnd, int index);
+void __far __pascal GetClientRect(HWND wnd, RECT __far *rect);
+void __far __pascal ClientToScreen(HWND wnd, POINT __far *point);
+void __far __pascal GetWindowRect(HWND wnd, RECT __far *rect);
+int __far __pascal IntersectRect(RECT __far *result, const RECT __far *a, const RECT __far *b);
+int __far __pascal EqualRect(const RECT __far *a, const RECT __far *b);
 
 #define WM_TIMER 0x0113
 #define PM_REMOVE 0x0001

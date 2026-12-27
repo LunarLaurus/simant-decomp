@@ -19,6 +19,9 @@ gate" come from a gate built from a clone with the patch; they are not scores.
 - Patched gate: `SAME 67 bytes at 6:034a (resolved 10, masked 0)` and `SAME 50 bytes at 6:48f8 (resolved 8, masked 0)`.
   `go test ./internal/adapters/x86/gate/` passes.
 
+Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patched gate: `EggBalloons`,
+`FightBalloons`, `QueenBalloons` (169 bytes each) and `GetExitDirB`, `GetExitDirR` (164 bytes each).
+
 ## Functions written in assembly in the program cannot be listed
 
 - Gate line: `COMPILE-FAILED source refused: <file> contains the forbidden token "_asm"` is what any `_asm` block gets,

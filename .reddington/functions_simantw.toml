@@ -3144,3 +3144,19 @@ source = "src/simantw/win_MakeGroupInvisible.c"
 address = "7:f52e"
 size = 125
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GotoMapPoint"
+symbol = "_GotoMapPoint"
+source = "src/simantw/GotoMapPoint.c"
+address = "1:a52a"
+size = 160
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_IsWinExposed"
+symbol = "_win_IsWinExposed"
+source = "src/simantw/win_IsWinExposed.c"
+address = "7:c102"
+size = 155
+flags = "/AM /G2 /Ox /Gs"
