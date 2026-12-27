@@ -7,6 +7,10 @@ Read `STATUS.md` first. Read `docs/TOOLCHAIN.md` before you compile anything.
 
 ## Start of a session
 
+```sh
+git config core.hooksPath .githooks
+```
+
 Put your own `SIMANT.EXE` in `orig/`. If it is missing, say so. Do not do matching work against another file.
 Do not download the game or a compiler: the maintainer supplies both.
 
@@ -17,6 +21,15 @@ Do not download the game or a compiler: the maintainer supplies both.
 - Never write the maintainer's name, email address or other personal details anywhere in this repository, its
   history, issues or pull requests. Use the public handle `LunarLaurus`, or "the maintainer".
 - Pushing, opening pull requests and posting on other people's repositories need the maintainer's yes.
+
+## Branches
+
+- Cloud agents work on one branch named `agent/<topic>`, and commit and push it regularly.
+- They open no pull request until the operator asks for one, never push to `main`, and never merge.
+- The gate, the compilers, the exes, `SIMANTW.SYM` and `LIBW.LIB` come from the maintainer's kit. Unpack it outside the
+  repository, never inside it, and follow its `README.md`. `docs/TOOLCHAIN.md` names the kit and gives its gate commands.
+- When the gate itself is wrong, log the gap in `reddington/GAPS.md` and put any patch in `reddington/patches/`, as the
+  kit's `REDDINGTON-PATCHES.md` says.
 
 ## Matching one function
 

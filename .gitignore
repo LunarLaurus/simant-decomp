@@ -2,8 +2,15 @@
 !/orig/README.md
 *.obj
 *.exe
+*.EXE
 *.dll
+*.DLL
 *.pdb
+# The maintainer's kit, its archive, the gate binary and the gate's scratch folders
+cloud-sa-msc7-r/
+*.tar.xz
+reddington-x86gate
+.x86gate-*/
 __pycache__/
 
 # Ghidra projects and exports stay local; ghidra_functions.txt is the one Ghidra file a repository keeps.
