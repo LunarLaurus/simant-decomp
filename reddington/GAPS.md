@@ -64,7 +64,7 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   (89 bytes each), `ClearLifeB`, `ClearLifeR` (83), `CompactListA`, `CompactListB`, `CompactListR` (99), `DoAntSimB`,
   `DoAntSimR` (95), `DrownBList`, `DrownRList` (79), `FillHolesBN`, `FillHolesRN` (102), `FindInAList` (68),
   `FixExitMapB`, `FixExitMapR` (198), `GetAntIndex` (269), `KillTailB`, `KillTailR` (45), `LeaveNestB` (172),
-  `MakeRedInitiator` (88), `SetAntIndex` (216) and `SmoothAlarm` (187).
+  `MakeRedInitiator` (88), `RaidInB`, `RaidInR` (235), `SetAntIndex` (216) and `SmoothAlarm` (187).
 
 ## Routines that look like separate assembly files
 
