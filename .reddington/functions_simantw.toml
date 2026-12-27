@@ -4288,3 +4288,11 @@ source = "src/simantw/DBAdd.c"
 address = "7:858a"
 size = 327
 flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "ch_DumpOldest"
+symbol = "_ch_DumpOldest"
+source = "src/simantw/ch_DumpOldest.c"
+address = "7:9886"
+size = 320
+flags = "/AM /G2 /Ox /Ow /Gs"
