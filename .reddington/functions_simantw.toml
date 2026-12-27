@@ -4344,3 +4344,11 @@ source = "src/simantw/DoDebugWin.c"
 address = "1:1cbe"
 size = 179
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetDevicePalette"
+symbol = "_SetDevicePalette"
+source = "src/simantw/SetDevicePalette.c"
+address = "1:45e4"
+size = 185
+flags = "/AM /G2 /Oxaz /Gs"
