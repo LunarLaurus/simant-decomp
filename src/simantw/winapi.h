@@ -91,6 +91,9 @@ int __far __pascal EqualRect(const RECT __far *a, const RECT __far *b);
 #define VK_INSERT 0x2D
 void __far __pascal TranslateMessage(const MSG __far *msg);
 long __far __pascal DispatchMessage(const MSG __far *msg);
+HANDLE __far __pascal RemoveProp(HWND wnd, const char __far *name);
+void __far __pascal DestroyWindow(HWND wnd);
+void __far __pascal PostQuitMessage(int code);
 #define PM_NOYIELD 0x0002
 #define HELP_CONTEXT 0x0001
 #define GMEM_DISCARDED 0x4000

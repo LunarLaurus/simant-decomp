@@ -3976,3 +3976,19 @@ source = "src/simantw/font_PrintStr.c"
 address = "2:6216"
 size = 166
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "RunTutor"
+symbol = "_RunTutor"
+source = "src/simantw/RunTutor.c"
+address = "7:7a90"
+size = 190
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "CleanUp"
+symbol = "_CleanUp"
+source = "src/simantw/CleanUp.c"
+address = "1:0050"
+size = 186
+flags = "/AM /G2 /Ox /Gs"
