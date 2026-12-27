@@ -181,10 +181,9 @@ generator in `tools/`: entries were added by hand in its format.
   - `WaitHundredths` (2:49e4) adds the widened product into `dx:ax`, the compiler into the tick count's `cx:bx`.
   - `UnpackFileClose` (7:a84c, `close(unpackHandle)`) drops the argument with `pop ax`: `/Ox` gives `add sp, 2`, `/Os` the
     right size but `pop bx`.
-  - `KillTailB`, `KillTailR` (6:42b0, 6:6762) and `FindInAList`, `FindInBList`, `FindInRList` (5:2c42, 5:2c86, 5:2cce):
-    the exe loads the segment of three arrays of segment 8 once, the compiler once per `extern __far` array. Declaring
-    the arrays with the compiler's based-pointer keyword on one segment name gives the exe's code exactly (checked on
-    `FindInAList`), but the gate refuses a source that holds that keyword, anywhere in the tree.
+  - `FindInBList`, `FindInRList` (5:2c86, 5:2cce): the exe loads the segment of three arrays of segment 8 once, the
+    compiler once per `extern __far` array. The based-pointer keyword gives the exe's code, and the gate refuses it;
+    the sources that match that way are in `reddington/pending/`.
   - `RallocFree` (2:5936): the exe keeps a far pointer's offset in `di` and loads `es` from the stack; the compiler
     uses `les bx` (48 bytes against 53).
   - `mem_free` (2:54ca) cannot be written in this tree: its file name differs from `mem_Free.c` only in case.
@@ -204,7 +203,6 @@ frame slot in `FollowCatDir` (a guess at the original). Open on gate gaps: `ClrM
 in an inner block gives the unused two-byte frame in `SGRand` (both guesses at the original). `SGSRand` is open.
 Open for the maintainer: whether the small built-in tile tables of `MakeKnob`, `MakePlugH` and `MakeClip` may be written
 into their sources.
-`DrownBList`, `DrownRList` and `ClearLifeB` are open for the same far-segment reason as `KillTailB`.
 
 Sweep every OPEN source for switches before giving up on it (`/Oxaz` first). Eighteen sources that differed only under
 `/Ox` match under `/Oxaz` or `/Oailt`: far pointers loaded with `les`, parameters kept in other registers and frame
@@ -212,3 +210,5 @@ sizes all follow from the switch.
 
 Two things that have closed OPEN sources: a comparison written with the constant first (`0 > x`) can change which
 register the compiler picks, and so can the order of local declarations and of the assignments to them.
+
+One source per function: a function held in `reddington/pending/` has no second copy in `src/simantw/`.

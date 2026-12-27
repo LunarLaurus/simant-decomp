@@ -53,8 +53,8 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Gate line: `COMPILE-FAILED source refused: src/simantw/CompactListA.c contains the forbidden token "__based"`.
 - Cause: the program loads a segment register once and reads several far arrays through it. C 7.0 does that for
   `extern ... __based(__segname("NAME"))` declarations, and loads each array's segment again for plain `__far` ones.
-  The source scan refuses the keyword. `FindInAList`, `ClearLifeB`, `ClearLifeR`, `DrownBList`, `DrownRList`,
-  `KillTailB` and `KillTailR` are `OPEN` in `src/simantw/` for this reason.
+  The source scan refuses the keyword, so `FindInAList`, `ClearLifeB`, `ClearLifeR`, `DrownBList`, `DrownRList`,
+  `KillTailB` and `KillTailR` are held in `reddington/pending/` and have no source in `src/simantw/`.
 - Patch: `reddington/patches/0004-allow-based-segment-externs.patch` (applies after 0003). A list entry with
   `based_externs = true` lets that source declare one based extern to a line. The gate requires each to be referred to
   by its own name and to be in the program segment that its NAME's selector loads. Other uses of `__based` stay
