@@ -1,0 +1,28 @@
+// 3:149c MATCH flags=/AM /G2 /Ox /Gs size=82
+// Repaints the edit window at once when its buffer is stale. The function called at the end is not in SIMANTW.SYM.
+#include "winapi.h"
+
+extern int __far editBufInvalidFlag;
+extern int editForce;
+extern unsigned __far __pascal CreateRectRgn(int left, int top, int right, int bottom);
+extern int __far __pascal GetUpdateRgn(HWND window, unsigned region, int erase);
+extern void __far __pascal ValidateRgn(HWND window, unsigned region);
+extern int __far __pascal DeleteObject(unsigned object);
+extern void __near fn_000316d4(void);
+extern HWND win_hwnd[];
+
+void __far UpdateEditIfBufInvalid(void)
+{
+    unsigned region;
+
+    if (editBufInvalidFlag) {
+        region = CreateRectRgn(0, 0, 10, 10);
+        GetUpdateRgn(win_hwnd[0], region, 0);
+        ValidateRgn(win_hwnd[0], region);
+        UpdateWindow(win_hwnd[0]);
+        DeleteObject(region);
+        editForce = 1;
+        fn_000316d4();
+        editForce = 0;
+    }
+}

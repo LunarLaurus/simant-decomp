@@ -115,3 +115,15 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   data segment's selector there. Its test fails without the fix.
 - Patched gate: `SAME 77 bytes at 1:1d72 (resolved 11, masked 0); 8 bytes of the module's own data equal the program`.
   Not counted; the source is `reddington/pending/NetBIOSPost.c.pending`.
+
+## A function SIMANTW.SYM does not name cannot be referred to
+
+- Gate line: `DIFFERENT 2 masked bytes exceed the limit of 0` (`UpdateEditIfBufInvalid`, which near-calls the unnamed
+  function at 3:16d4 as `fn_000316d4`).
+- Cause: the 32-bit gate reads an address from a `fn_` or `g_` name with `--symbols-from-names`; the 16-bit comparison
+  looks only in the symbol file.
+- Patch: `reddington/patches/0009-read-16-bit-addresses-from-names.patch` (applies after 0008). The eight digits are the
+  segment and the offset. Its test fails without the fix.
+- Patched gate, with `--symbols-from-names`: `SAME 82 bytes at 3:149c (resolved 13, masked 0); 2 bytes of the module's
+  own data equal the program`. Not counted; the source is `reddington/pending/UpdateEditIfBufInvalid.c.pending`.
+
