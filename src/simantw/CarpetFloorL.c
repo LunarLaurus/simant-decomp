@@ -1,5 +1,6 @@
-// 5:34c2 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: the program clears rows with rep stosw through the near data segment; memset gives rep stosb, a word loop stays a loop.
+// 5:34c2 OPEN flags=/AM /G2 /Oxaz /Gs size=181
+// OPEN: DIFFERENT size differs: the object's function "_CarpetFloorL" is 174 bytes, declared 181
+// OPEN: word fills written as plain byte loops, which /Oxaz turns into rep stosw as in the program.
 extern unsigned char MapA[128][64];
 extern int __far DROPdir;
 extern int __far SRand1(int range);
@@ -10,20 +11,20 @@ void __far CarpetFloorL(void)
     int x, y;
 
     for (x = 0; x <= 20; x++) {
-        for (y = 0; y < 32; y++)
-            ((int *)MapA[x])[y] = 0x6464;
+        for (y = 0; y < 64; y++)
+            MapA[x][y] = 0x64;
     }
     for (x = 21; x <= 21; x++) {
-        for (y = 0; y < 32; y++)
-            ((int *)MapA[x])[y] = 0x7a7a;
+        for (y = 0; y < 64; y++)
+            MapA[x][y] = 0x7a;
     }
     for (x = 22; x <= 23; x++) {
-        for (y = 0; y < 32; y++)
-            ((int *)MapA[x])[y] = 0x7b7b;
+        for (y = 0; y < 64; y++)
+            MapA[x][y] = 0x7b;
     }
     for (x = 23; x <= 127; x++) {
-        for (y = 0; y < 32; y++)
-            ((int *)MapA[x])[y] = 0x303;
+        for (y = 0; y < 64; y++)
+            MapA[x][y] = 3;
     }
     for (x = 23; x <= 127; x++)
         for (y = 0; y <= 63; y++)
