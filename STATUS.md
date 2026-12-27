@@ -245,3 +245,7 @@ gate carrying patches 0001 to 0009; 561 of them also read SAME under the release
 
 2026-12-27, late: the pack module (7:a16c to 7:a40a) is one file, `src/simantw/Pack.c`, compiled for size; 5 of its
 11 functions read SAME. Totals: 614 SIMANTW functions SAME with the patched gate, 565 of them under the released one.
+
+2026-12-27, night: 627 SIMANTW functions read SAME with the patched gate (patches 0001 to 0010), 572 of them under the
+released one. Patch 0010 wraps a static's segment base at 64 KiB. `SetMapModeAnt` and `AddRandAntLion` read SAME only
+with the patched gate and are not based, so they are not counted; they wait in `reddington/pending/`.
