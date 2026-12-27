@@ -4481,3 +4481,11 @@ source = "src/simantw/InitSimYard.c"
 address = "7:1378"
 size = 304
 flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "win_DrawEndGameWindow"
+symbol = "_win_DrawEndGameWindow"
+source = "src/simantw/win_DrawEndGameWindow.c"
+address = "1:64d4"
+size = 301
+flags = "/AM /G2 /Ox /Gs"
