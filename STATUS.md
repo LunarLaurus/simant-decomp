@@ -101,7 +101,7 @@ global resolved against the original and no byte masked. Count a function only o
 
 ## SIMANTW.EXE (16-bit)
 
-Matched functions: 258, 7,556 bytes of its own 316,647 (2.39 percent). Seven more (`GPutPic`, `GPutPicS`, `GInvBox`,
+Matched functions: see the count at the end of this section. Seven more (`GPutPic`, `GPutPicS`, `GInvBox`,
 `PickupFoodB`, `PickupFoodR`, `CanBeHouseHole`, `IsValidLocation`) gave `258 SAME ... 477 resolved references, 0
 masked` (`winapi.h` gained `InvertRect`). Writing the tests as nested `if`s, with the shared answer last, removed the
 jump-shape difference for `CanBeHouseHole` and `IsValidLocation` (a result variable for the latter); it did not for
@@ -164,11 +164,9 @@ generator in `tools/`: entries were added by hand in its format.
   - `win_SortRect` needs `/Oa` (or `/Ow`) beside `/Ox`: found by a switch sweep.
   - `win_RectVOutline` and `win_RectHOutline` reach the exe's bytes only when the stack byte of edge flags is changed
     through a pointer to it (a guess at the original form).
-- `UnpackSetBuf` (7:a79a) and `invert` (7:f846) look hand-written in assembly (`les`/`mov es` stores, `pop bp`
-  without `leave`, `stosb` and `loop`), which C 7.0 does not produce at these switches. So do `FlipWord` and `FlipLong`
-  (`xchg ah, al`) and `SRand1` to `SRand256` (5:158a to 5:16ae; they also use the unnamed word at `10:cbf2`, and a
-  module `static` gave `DIFFERENT byte 22 (5:15c4): the module's _BSS starts at 10:8bfe by one use and 8900 by
-  another`).
+- Some functions were written in assembly: `SRand1` to `SRand256`, `XFlipLong` and `BlockMove` are `SAME` with a
+  patched gate and wait in `reddington/pending/`; `UnpackSetBuf`, `invert`, `FlipWord`, `FlipLong`, `MemRChr`,
+  `ClearBuffer` and `DoInt3` look like MASM files (see `reddington/GAPS.md`).
 - Open, first difference. Switch sweeps of 2026-12-25: `win_RectFillOutline` with `/Ow /Oe /Oz /Op /Oi /Os /Ot /Oa`,
   `IsNotBarrier` with `/Oa /Ow /Oe /Og /Oo /Ot`, `UnpackFileClose` with `/Oa /Ow /Oe /Og /Oo /Oz /Os /Ot` moved
   nothing; `WaitHundredths` and `IsThisPebble` were tried with `/Oa` only. Added to every header of the 224, `/Oa` gives
@@ -197,3 +195,11 @@ generator in `tools/`: entries were added by hand in its format.
   `FlipWord`, `FlipLong`, `BlockMove`, `MemRChr`, `ClearBuffer`, `InitTree`.
 - Not tried yet: `GetSRandSeed`, `SetSRandSeed` and `SeedSRand` (5:1506 to 5:152a), which use the unnamed word at
   `10:cbf2`.
+
+## 2026-12-27
+
+`SIMANTW.EXE`: the whole list gives `277 SAME ... 558 resolved references, 0 masked`. New: `/Oxaz` (or `/Oailt`) turns
+word-fill loops into the program's `rep stosw` (`InitGrassMap`); `/Ox` alone does not. A `volatile` local reproduces the
+frame slot in `FollowCatDir` (a guess at the original). Open on gate gaps: `ClrModePop`, `FindInLionList`, `DecEatB`.
+Open for the maintainer: whether the small built-in tile tables of `MakeKnob`, `MakePlugH` and `MakeClip` may be written
+into their sources.

@@ -18,3 +18,24 @@ gate" come from a gate built from a clone with the patch; they are not scores.
   a value it cannot name, or two paths that disagree, still fails.
 - Patched gate: `SAME 67 bytes at 6:034a (resolved 10, masked 0)` and `SAME 50 bytes at 6:48f8 (resolved 8, masked 0)`.
   `go test ./internal/adapters/x86/gate/` passes.
+
+## Functions written in assembly in the program cannot be listed
+
+- Gate line: `COMPILE-FAILED source refused: <file> contains the forbidden token "_asm"` is what any `_asm` block gets,
+  and one such file refuses every function in the tree.
+- Cause: the source scan refuses assembly in every file; there is no way to say a function was assembly.
+- Patch: `reddington/patches/0002-inline-asm-for-listed-sources.patch` (applies after 0001). A list entry with
+  `inline_asm = true` lets that source alone hold an assembly block; `_emit`, `.byte`, `naked` and `__based` stay refused.
+- The maintainer's rule: assembly where the program's function was assembly, never to force a match.
+- Waiting on it: the sources in `reddington/pending/` (`SRand1` to `SRand256`, `XFlipLong`, `BlockMove`). The patched
+  gate prints `SAME` for each, for example `SAME 35 bytes at 5:158a (resolved 0, masked 0); 2 references to the module's
+  own uninitialised data` for `SRand1`. They are not counted. To take one in: rename it to `src/simantw/<Name>.c` and add
+  its list entry with `inline_asm = true`.
+
+## Routines that look like separate assembly files
+
+- `FlipWord`, `FlipLong`, `invert`, `UnpackSetBuf`, `MemRChr`, `ClearBuffer` and `DoInt3` have no compiler-style epilogue
+  (`pop bp; retf`, or no frame at all) and save only the registers they use. C 7.0 with inline assembly gives the same
+  bodies but its own epilogue and saves `si` and `di` (measured on all but `DoInt3`).
+- Guess: they were assembled with MASM. The kit has no assembler and the gate has no way to run one.
+- Patch: none yet.

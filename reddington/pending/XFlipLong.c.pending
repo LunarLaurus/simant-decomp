@@ -1,0 +1,11 @@
+// 4:52d8 MATCH flags=/AM /G2 /Ox /Gs
+void __far XFlipLong(long __far *value)
+{
+    _asm {
+        les bx, value
+        mov cx, es:[bx]
+        mov ax, es:[bx+2]
+        mov es:[bx], ax
+        mov es:[bx+2], cx
+    }
+}

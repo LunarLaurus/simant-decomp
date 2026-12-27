@@ -1,0 +1,17 @@
+// 7:783e MATCH flags=/AM /G2 /Ox /Gs
+void __far BlockMove(void __far *from, void __far *to, unsigned int count)
+{
+    _asm {
+        mov si, word ptr from
+        mov dx, word ptr from+2
+        mov cx, count
+        push ds
+        mov ds, dx
+        les di, to
+        shr cx, 1
+        rep movsw
+        adc cx, cx
+        rep movsb
+        pop ds
+    }
+}

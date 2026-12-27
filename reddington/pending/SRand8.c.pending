@@ -1,0 +1,22 @@
+// 5:15ee MATCH flags=/AM /G2 /Ox /Gs
+/* Hand-written in the program too: the fixed "mov dx, 0", the carry test on the shifted seed and the result that goes
+   through the frame are not what C 7.0 writes for C. The unnamed word at DGROUP 0xcbf2 is the seed; names are guesses. */
+static unsigned int seed;
+
+int __far SRand8(void)
+{
+    int result;
+
+    _asm {
+        mov dx, 0
+        mov ax, seed
+        shl ax, 1
+        jnc done
+        xor ax, 1BF5h
+    done:
+        mov seed, ax
+        and ax, 7
+        mov result, ax
+    }
+    return result;
+}
