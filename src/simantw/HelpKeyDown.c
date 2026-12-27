@@ -1,5 +1,4 @@
-// 1:0de6 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: first difference at byte 4: the program keeps key in bx, the compiler in dx. Tried an inline toggle and other key types.
+// 1:0de6 MATCH flags=/AM /G2 /Oxaz /Gs size=166
 #include "winapi.h"
 
 extern int bHelp;

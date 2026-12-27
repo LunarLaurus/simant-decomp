@@ -1,7 +1,4 @@
-// 5:5d18 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 446 bytes against 432. The program keeps y in bx from the store into the map through the inlined square
-// test, this reads it from the stack again; the stored value also goes through dx and ax there. Forms of the dig
-// helper and of the stored value did not move it.
+// 5:5d18 MATCH flags=/AM /G2 /Oxaz /Gs size=432
 extern int __far GetMap(int plane, int x, int y);
 extern int __far IsItDirt(int tile);
 extern void __far DigMyTile(int plane, int x, int y);

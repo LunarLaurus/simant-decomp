@@ -1,5 +1,4 @@
-// 1:72ba OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: first difference at byte 5: x and y swap between bx and cx. 122 bytes both. Tried chained and separate stores, K&R, an inline.
+// 1:72ba MATCH flags=/AM /G2 /Oxaz /Gs size=122
 extern int MePlane, MeLocX, MeLocY;
 extern int __far MeGoalPlane;
 extern int __far MeGoalX;

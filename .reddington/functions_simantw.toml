@@ -3744,3 +3744,147 @@ source = "src/simantw/ClearLife.c"
 address = "5:621c"
 size = 258
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "HelpKeyDown"
+symbol = "_HelpKeyDown"
+source = "src/simantw/HelpKeyDown.c"
+address = "1:0de6"
+size = 166
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "Ralloc"
+symbol = "_Ralloc"
+source = "src/simantw/Ralloc.c"
+address = "2:57f2"
+size = 160
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "DecodeString"
+symbol = "_DecodeString"
+source = "src/simantw/DecodeString.c"
+address = "1:010a"
+size = 172
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "CopyRootName"
+symbol = "_CopyRootName"
+source = "src/simantw/CopyRootName.c"
+address = "7:8e58"
+size = 107
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "RedrawWindows"
+symbol = "_RedrawWindows"
+source = "src/simantw/RedrawWindows.c"
+address = "1:1c68"
+size = 86
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "db_SetDataBase"
+symbol = "_db_SetDataBase"
+source = "src/simantw/db_SetDataBase.c"
+address = "7:81ac"
+size = 146
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "NbSend"
+symbol = "_NbSend"
+source = "src/simantw/NbSend.c"
+address = "4:7706"
+size = 160
+flags = "/AM /G2 /Oailt /Gs"
+
+[[function]]
+name = "ResetYellowVars"
+symbol = "_ResetYellowVars"
+source = "src/simantw/ResetYellowVars.c"
+address = "1:72ba"
+size = 122
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "SetLife"
+symbol = "_SetLife"
+source = "src/simantw/SetLife.c"
+address = "5:5d18"
+size = 432
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "ch_GetPrime"
+symbol = "_ch_GetPrime"
+source = "src/simantw/ch_GetPrime.c"
+address = "7:99c6"
+size = 159
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "BoundPointToTri"
+symbol = "_BoundPointToTri"
+source = "src/simantw/BoundPointToTri.c"
+address = "1:c438"
+size = 176
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "font_DumpFont"
+symbol = "_font_DumpFont"
+source = "src/simantw/font_DumpFont.c"
+address = "7:ac4a"
+size = 123
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "gr_BitMapSize"
+symbol = "_gr_BitMapSize"
+source = "src/simantw/gr_BitMapSize.c"
+address = "2:465c"
+size = 185
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "SetMyLife"
+symbol = "_SetMyLife"
+source = "src/simantw/SetMyLife.c"
+address = "5:6536"
+size = 196
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "IsSamePlane"
+symbol = "_IsSamePlane"
+source = "src/simantw/IsSamePlane.c"
+address = "5:97aa"
+size = 32
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "db_ReleaseObject"
+symbol = "_db_ReleaseObject"
+source = "src/simantw/db_ReleaseObject.c"
+address = "7:8426"
+size = 87
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "GRectOutline"
+symbol = "_GRectOutline"
+source = "src/simantw/GRectOutline.c"
+address = "2:0ede"
+size = 186
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "DrawAnimYardMessage"
+symbol = "_DrawAnimYardMessage"
+source = "src/simantw/DrawAnimYardMessage.c"
+address = "3:b3aa"
+size = 184
+flags = "/AM /G2 /Ox /Gs"

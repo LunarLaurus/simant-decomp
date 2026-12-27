@@ -1,6 +1,4 @@
-// 2:465c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 188 bytes against 185. On the failure path the program loads the pointer with les; this loads its two words
-// apart. Order of the two stores, an int array for the size and other forms of the test did not move it.
+// 2:465c MATCH flags=/AM /G2 /Oxaz /Gs size=185
 struct size { int width, height; };
 struct picture {
     int type;

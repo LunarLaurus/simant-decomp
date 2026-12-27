@@ -1,6 +1,4 @@
-// 1:1c68 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 92 bytes against 86: the program stores only the segment of enumProc in the frame and keeps the
-// OPEN: offset in si alone.
+// 1:1c68 MATCH flags=/AM /G2 /Oxaz /Gs size=86
 #include "winapi.h"
 
 extern HANDLE hInst;

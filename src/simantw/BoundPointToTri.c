@@ -1,6 +1,4 @@
-// 1:c438 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 178 bytes against 176. As in IsPointInIsoTri, the rectangle pointer is loaded in two words here and with les
-// in the program, and the bottom edge sits in another place.
+// 1:c438 MATCH flags=/AM /G2 /Oxaz /Gs size=176
 struct point { int x, y; };
 struct rect { int left, top, right, bottom; };
 

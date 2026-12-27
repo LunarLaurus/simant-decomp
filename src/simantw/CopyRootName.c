@@ -1,5 +1,4 @@
-// 7:8e58 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 106 bytes, the program 107: it loads DS for the dot-skipping loop. Tried while, do, for and an inline helper.
+// 7:8e58 MATCH flags=/AM /G2 /Oxaz /Gs size=107
 extern char __far * __far __cdecl strncpy(char __far *to, const char __far *from, unsigned count);
 extern char __far * __far __cdecl strrchr(const char __far *s, int c);
 

@@ -1,5 +1,4 @@
-// 2:57f2 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: same size; the program copies the segment to di from cx, this build from es (byte 104).
+// 2:57f2 MATCH flags=/AM /G2 /Oxaz /Gs size=160
 #include "winapi.h"
 
 /* The header in front of each block; the member names are guesses. */

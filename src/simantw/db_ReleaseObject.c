@@ -1,5 +1,4 @@
-// 7:8426 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: first difference at byte 4: the program keeps id in di, the compiler in si (87 bytes against 88).
+// 7:8426 MATCH flags=/AM /G2 /Oxaz /Gs size=87
 extern int db_numOfHandles;
 extern int db_cacheTable;
 extern void __far __cdecl Punt(char __far *message, ...);

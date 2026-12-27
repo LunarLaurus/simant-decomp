@@ -1,5 +1,4 @@
-// 7:99c6 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 158 bytes against 159: the program keeps ES on the table across the loop.
+// 7:99c6 MATCH flags=/AM /G2 /Oxaz /Gs size=159
 extern void __far * __far mem_malloc(int size, char __far *name);
 extern void __far mem_free(void __far *block);
 

@@ -1,5 +1,4 @@
-// 7:81ac OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 148 bytes, the program 146: the compiler keeps name in di, the program reads it each time.
+// 7:81ac MATCH flags=/AM /G2 /Oxaz /Gs size=146
 extern int db_numOfHandles;
 extern int db_cacheTable;
 extern int __far db_handles[];

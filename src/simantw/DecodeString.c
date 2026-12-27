@@ -1,7 +1,4 @@
-// 1:010a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 174 bytes against 172. The program loads the block's segment into es from dx, still holding it after the call;
-// this reloads it from the stack. Loop forms, declaration order and the types of the lock and handle did not move it.
-// The name "decode" of the block and the shape of the nibble swap agree with the program.
+// 1:010a MATCH flags=/AM /G2 /Oxaz /Gs size=172
 extern void __far * __far mem_Lock(int mem);
 extern void __far mem_Unlock(int mem);
 extern void __far mem_Free(int mem);

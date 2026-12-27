@@ -1,5 +1,4 @@
-// 5:6536 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 198 bytes, program 196: the program keeps value in si and x in di.
+// 5:6536 MATCH flags=/AM /G2 /Oxaz /Gs size=196
 extern int MeLocX, MeLocY, MeDir, MeType, MePlane;
 extern signed char __far Dx8[];
 extern signed char __far Dy8[];

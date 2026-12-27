@@ -1,5 +1,4 @@
-// 4:7706 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: same size and instructions; this build reserves 128 bytes of stack against 64 (byte 1).
+// 4:7706 MATCH flags=/AM /G2 /Oailt /Gs size=160
 /* The NetBIOS control block; the member names are those of the NetBIOS documentation. */
 struct ncb {
     unsigned char command;
