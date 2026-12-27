@@ -218,3 +218,9 @@ gate's line, so that a later pass can start from it. One file per function; a be
 2026-12-27: the gate in the kit counts 502 functions SAME (2555 resolved references). Another 73 in
 `reddington/pending/` are SAME only under patches 0001 to 0004 and are not counted. 11 of those hold inline assembly
 (patch 0002). The kit's 16-bit gate prints no DISTANCE; the DISTANCE lines in OPEN sources come from patch 0005.
+
+2026-12-27, later: 511 SAME from the kit gate, 2585 resolved references, 0 masked. A function that reads a small
+initialised table of its module now declares the table as a `static` without contents and reads SAME, so no game
+data goes into the repository. An explicit temporary for a table byte accounts for one unused frame word
+(`HoleBorder`); try it on near misses whose frame differs by one word. Nearest new ones: `AddWater` (frame one word
+large), `DrawSimCat`.
