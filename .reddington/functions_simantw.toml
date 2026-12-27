@@ -4312,3 +4312,11 @@ source = "src/simantw/DBPack.c"
 address = "7:8922"
 size = 547
 flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "PackWriteByte"
+symbol = "_PackWriteByte"
+source = "src/simantw/PackWriteByte.c"
+address = "7:a201"
+size = 64
+flags = "/AM /Ox /Gs"
