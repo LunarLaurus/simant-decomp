@@ -224,3 +224,7 @@ initialised table of its module now declares the table as a `static` without con
 data goes into the repository. An explicit temporary for a table byte accounts for one unused frame word
 (`HoleBorder`); try it on near misses whose frame differs by one word. Nearest new ones: `AddWater` (frame one word
 large), `DrawSimCat`.
+
+2026-12-27, evening: 512 SAME from the kit gate (2611 resolved references, 0 masked), 74 held. An explicit local
+for a computed value also matched `GetWinner`. New near misses: `IsNotObstacle`, `SmoothEdgesB/R`, `DrawColonyBars`,
+`DigOutRNest`.
