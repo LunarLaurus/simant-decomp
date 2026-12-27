@@ -4240,3 +4240,11 @@ source = "src/simantw/CreateIndex.c"
 address = "7:9b48"
 size = 251
 flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "db_LoadObject"
+symbol = "_db_LoadObject"
+source = "src/simantw/db_LoadObject.c"
+address = "7:8292"
+size = 188
+flags = "/AM /G2 /Oxaz /Gs"
