@@ -77,6 +77,14 @@ The kit's gate refuses it, so such sources wait in `reddington/pending/` (see `r
 `SIMANTW.SYM` names public functions and globals only. Every parameter name, every `static` name and every struct
 field name in `src/simantw/` is a guess until a string, a caller or another source says otherwise.
 
+## Maintainer's decisions, 2026-12-27
+
+- Based pointers and based externs are allowed where they suit the period (C 7.0 has `__based`). The released gate
+  refuses them, so such a source has `based_externs = true` in the list and is checked by a gate with patch 0004.
+  Report these separately from the released gate's matches.
+- A source file may define more than one function, for example where a module's functions must share a file to
+  match. This replaces "one function per file" for `SIMANTW.EXE`.
+
 ## Reporting
 
 - Quote the tool's own line. Never report a match from memory.

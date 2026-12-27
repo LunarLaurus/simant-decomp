@@ -238,3 +238,7 @@ routines are built without /G2. Some entry points need their module's other func
 
 2026-12-27, night: 559 SIMANTW functions read SAME under the kit gate (559 checked, 0 masked). Held on patches:
 `win_AutoSize` (0003), `UpdateEditIfBufInvalid` (0009). The segment 7 unpacker looks like hand-written assembly.
+
+2026-12-27, late: the maintainer allowed based pointers. 610 SIMANTW functions read SAME (610 checked, 0 masked) with the
+gate carrying patches 0001 to 0009; 561 of them also read SAME under the released kit gate. The other 49 use
+`__based(__segname(...))` externs, which the released gate refuses (patch 0004).
