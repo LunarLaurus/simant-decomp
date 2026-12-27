@@ -4392,3 +4392,27 @@ source = "src/simantw/NbAddName.c"
 address = "4:75b0"
 size = 206
 flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "win_DrawModeWindow"
+symbol = "_win_DrawModeWindow"
+source = "src/simantw/win_DrawModeWindow.c"
+address = "1:c4e8"
+size = 216
+flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "win_DrawCasteWindow"
+symbol = "_win_DrawCasteWindow"
+source = "src/simantw/win_DrawCasteWindow.c"
+address = "1:c656"
+size = 216
+flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "NbDeleteName"
+symbol = "_NbDeleteName"
+source = "src/simantw/NbDeleteName.c"
+address = "4:7a38"
+size = 205
+flags = "/AM /G2 /Ox /Ow /Gs"
