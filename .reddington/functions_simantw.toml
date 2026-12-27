@@ -3888,3 +3888,19 @@ source = "src/simantw/DrawAnimYardMessage.c"
 address = "3:b3aa"
 size = 184
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsPointInIsoTri"
+symbol = "_IsPointInIsoTri"
+source = "src/simantw/IsPointInIsoTri.c"
+address = "1:c37c"
+size = 188
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "RallocFree"
+symbol = "_RallocFree"
+source = "src/simantw/RallocFree.c"
+address = "2:5936"
+size = 53
+flags = "/AM /G2 /Oxw /Gs"
