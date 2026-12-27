@@ -5072,3 +5072,11 @@ source = "src/simantw/GetMyBestDirs.c"
 address = "6:8828"
 size = 256
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GSetSmallFont"
+symbol = "_GSetSmallFont"
+source = "src/simantw/GSetSmallFont.c"
+address = "2:1560"
+size = 259
+flags = "/AM /G2 /Ox /Gs"
