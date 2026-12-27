@@ -1,6 +1,6 @@
 // 5:12e4 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: 152 bytes both; two locals swap stack slots (byte 13).
-// DISTANCE order=6 size=0 slots=2 regs_local=0 regs_eval=0 bytes=9 (patch 0005)
+// DISTANCE order=4 size=0 slots=2 regs_local=0 regs_eval=0 bytes=5 (patch 0005)
 extern unsigned char __far ExitMapB[][64];
 extern char __far Dx8[8];
 extern char __far Dy8[8];
@@ -23,7 +23,9 @@ int __far GetEnterDirB(int x, int y, int from)
         value = ExitMapB[nx][ny];
         if (!value)
             continue;
-        if (value < least || (value == least && SRand2())) {
+        if (value > least)
+            continue;
+        if (value < least || SRand2()) {
             least = value;
             best = i;
         }

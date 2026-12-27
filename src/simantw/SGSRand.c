@@ -12,10 +12,7 @@ int __far SGSRand(int range)
     {
         int b = SRand1(range);
 
-        if (a < b)
-            range = a;
-        else
-            range = b;
+        if (b <= a) range = b; else range = a;
     }
     if (SRand2())
         range = -range;
