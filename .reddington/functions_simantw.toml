@@ -3624,3 +3624,19 @@ source = "src/simantw/NbHangUp.c"
 address = "4:7c70"
 size = 142
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "NbPostReceiveAny"
+symbol = "_NbPostReceiveAny"
+source = "src/simantw/NbPostReceiveAny.c"
+address = "4:7bba"
+size = 181
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "NbReceive"
+symbol = "_NbReceive"
+source = "src/simantw/NbReceive.c"
+address = "4:7b06"
+size = 179
+flags = "/AM /G2 /Ox /Gs"
