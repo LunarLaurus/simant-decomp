@@ -4184,3 +4184,11 @@ source = "src/simantw/GRectPartialMixedOutline.c"
 address = "2:13ea"
 size = 291
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "gr_CenterStrInRectClear"
+symbol = "_gr_CenterStrInRectClear"
+source = "src/simantw/gr_CenterStrInRectClear.c"
+address = "2:4816"
+size = 217
+flags = "/AM /G2 /Ox /Gs"
