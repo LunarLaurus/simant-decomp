@@ -2496,3 +2496,51 @@ source = "src/simantw/GetMyInitialRandDir.c"
 address = "6:8cde"
 size = 91
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DecTSmell"
+symbol = "_DecTSmell"
+source = "src/simantw/DecTSmell.c"
+address = "6:95b6"
+size = 92
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DoTroph"
+symbol = "_DoTroph"
+source = "src/simantw/DoTroph.c"
+address = "1:846e"
+size = 93
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "WaitedEnough"
+symbol = "_WaitedEnough"
+source = "src/simantw/WaitedEnough.c"
+address = "2:47b8"
+size = 94
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GtRegisterClass"
+symbol = "_GtRegisterClass"
+source = "src/simantw/GtRegisterClass.c"
+address = "4:7dc8"
+size = 94
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetNewModeR"
+symbol = "_GetNewModeR"
+source = "src/simantw/GetNewModeR.c"
+address = "7:0a50"
+size = 95
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "CloseDB"
+symbol = "_CloseDB"
+source = "src/simantw/CloseDB.c"
+address = "7:8df8"
+size = 95
+flags = "/AM /G2 /Ox /Gs"
