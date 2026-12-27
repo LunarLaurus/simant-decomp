@@ -140,3 +140,12 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Patched gate: `SAME 274 bytes at 1:9e82 (resolved 21, masked 0); 2 references to the module's own uninitialised data;
   4 bytes of the module's own data equal the program`. Not counted; the source is
   `reddington/pending/SetMapModeAnt.c.pending`.
+
+## `search` reads only 32-bit targets
+
+- Gate line: `ERROR search: target: not a PE32 i386 image: no PE signature (a DOS program?)`.
+- Cause: the search reads the target and judges spellings through the PE path, and its C parser stops at `__far`,
+  `__near` and a `static __inline` helper.
+- Patch: `reddington/patches/0011-search-16bit.patch` (applies after 0010). Each spelling is one run of the compiler and
+  of the 16-bit gate. The rewrites are not aimed, because a 16-bit verdict does not say where the differences are. Its
+  tests fail without the fix. The 32-bit path is unchanged.
