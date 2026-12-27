@@ -3328,3 +3328,51 @@ source = "src/simantw/GRectInvOutline.c"
 address = "2:0e0a"
 size = 167
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_GetObjRect"
+symbol = "_win_GetObjRect"
+source = "src/simantw/win_GetObjRect.c"
+address = "7:c2d2"
+size = 91
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_GetObjSize"
+symbol = "_win_GetObjSize"
+source = "src/simantw/win_GetObjSize.c"
+address = "7:dc5e"
+size = 98
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_IsPointInObj"
+symbol = "_win_IsPointInObj"
+source = "src/simantw/win_IsPointInObj.c"
+address = "7:e2b6"
+size = 108
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_InvalidateObject"
+symbol = "_win_InvalidateObject"
+source = "src/simantw/win_InvalidateObject.c"
+address = "7:e244"
+size = 113
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_ClearObjArea"
+symbol = "_win_ClearObjArea"
+source = "src/simantw/win_ClearObjArea.c"
+address = "7:e322"
+size = 113
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_CenterStrAtObj"
+symbol = "_win_CenterStrAtObj"
+source = "src/simantw/win_CenterStrAtObj.c"
+address = "7:d63a"
+size = 160
+flags = "/AM /G2 /Ox /Gs"

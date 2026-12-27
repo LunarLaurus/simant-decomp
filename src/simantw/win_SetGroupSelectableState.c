@@ -1,5 +1,4 @@
-// 7:eb96 OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: first difference at byte 70: the program keeps the object pointer in bx, the compiler in si. 118 bytes both.
+// 7:eb96 MATCH flags=/AM /G2 /Oxaz /Gs
 #include "window.h"
 
 /* The object's record; only these members are read here. */
@@ -25,7 +24,7 @@ void __far win_SetGroupSelectableState(int id, char group, int state)
 
     win_LockWin(id);
     obj = id & 0xff00;
-    win = win_handles[id >> 8];
+    win = WinOf(id);
     for (i = 0; i < win->count; i++, obj++) {
         object = win->objects[i];
         if (object->group == group)

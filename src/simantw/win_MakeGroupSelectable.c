@@ -1,5 +1,4 @@
-// 7:ec0c OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: 126 bytes, the program 125: first difference at byte 86, it loads the object pointer (les bx) before the group. Tried an inline helper, the object in a local, casts in place and other field types.
+// 7:ec0c MATCH flags=/AM /G2 /Oxaz /Gs
 #include "window.h"
 
 /* The object's record; only these members are read here. */
@@ -24,7 +23,7 @@ static __inline void SetGroup(int id, char group, int state)
 
     win_LockWin(id);
     obj = id & 0xff00;
-    win = win_handles[id >> 8];
+    win = WinOf(id);
     for (i = 0; i < win->count; i++, obj++) {
         object = win->objects[i];
         if (object->group == group)

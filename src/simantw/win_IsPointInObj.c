@@ -1,5 +1,4 @@
-// 7:e2b6 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 112 bytes, the program 108: the same object and window-pointer registers as win_GetObjRect.
+// 7:e2b6 MATCH flags=/AM /G2 /Ox /Gs size=108
 #include "window.h"
 
 struct point {
@@ -20,7 +19,7 @@ int __far win_IsPointInObj(struct point __far *p, int obj)
     struct rect r;
 
     win_LockWin(obj);
-    r = *(struct rect __far *)win_handles[obj >> 8]->objects[(unsigned char)obj];
+    r = *(struct rect __far *)WinOf(obj)->objects[(unsigned char)obj];
     if (ribbonBarHeight) {
         r.right++;
         r.bottom++;

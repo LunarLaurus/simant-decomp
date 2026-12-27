@@ -9,4 +9,10 @@ struct window {
 };
 
 extern struct window __far *win_handles[];
+/* The window an object id belongs to: the high byte of the id. */
+static __inline struct window __far *WinOf(int obj)
+{
+    return win_handles[obj >> 8];
+}
+
 extern void __far __cdecl Punt(char __far *message, ...);
