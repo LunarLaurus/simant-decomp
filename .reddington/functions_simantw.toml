@@ -3552,3 +3552,11 @@ source = "src/simantw/GetRandDir.c"
 address = "7:0f72"
 size = 179
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetCasteProd"
+symbol = "_SetCasteProd"
+source = "src/simantw/SetCasteProd.c"
+address = "7:026e"
+size = 183
+flags = "/AM /G2 /Ox /Gs"

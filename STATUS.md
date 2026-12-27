@@ -197,7 +197,7 @@ generator in `tools/`: entries were added by hand in its format.
 
 ## 2026-12-27
 
-`SIMANTW.EXE`: the whole list gives `444 SAME ... 1929 resolved references, 0 masked`. New: `/Oxaz` (or `/Oailt`) turns
+`SIMANTW.EXE`: the whole list gives `445 SAME ... 1940 resolved references, 0 masked`. New: `/Oxaz` (or `/Oailt`) turns
 word-fill loops into the program's `rep stosw` (`InitGrassMap`); `/Ox` alone does not. A `volatile` local reproduces the
 frame slot in `FollowCatDir` (a guess at the original). Open on gate gaps: `ClrModePop`, `FindInLionList`, `DecEatB`,
 `GetFromAlist`. An `__inline` helper gives the stored far pointer in `TargetAnt` and `StartLifeTransfer`, and a declaration
