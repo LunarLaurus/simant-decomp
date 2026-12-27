@@ -3544,3 +3544,11 @@ source = "src/simantw/IsItDigable.c"
 address = "5:95c6"
 size = 240
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetRandDir"
+symbol = "_GetRandDir"
+source = "src/simantw/GetRandDir.c"
+address = "7:0f72"
+size = 179
+flags = "/AM /G2 /Ox /Gs"
