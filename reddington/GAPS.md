@@ -149,3 +149,16 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Patch: `reddington/patches/0011-search-16bit.patch` (applies after 0010). Each spelling is one run of the compiler and
   of the 16-bit gate. The rewrites are not aimed, because a 16-bit verdict does not say where the differences are. Its
   tests fail without the fix. The 32-bit path is unchanged.
+
+## No one list of every source in a 16-bit project
+
+- Gate line: `114 functions: 0 SAME, 0 DIFFERENT, 114 refused` (`regress` over a list from `open`).
+- Cause: `open` writes a gap for each entry, so the header must declare `size=`, and it lists functions with no source.
+- Patch: `reddington/patches/0012-open-drafted.patch` (applies after 0011). `open --drafted` writes each source with its
+  size, switches and `based_externs`. Its tests fail without the fix.
+- Patched gate: `741 functions: 630 SAME, 111 DIFFERENT, 0 refused, 0 compile failed, 4793 resolved references,
+  0 masked`.
+
+## Upstream v0.95.0
+
+- Patches 0001 to 0012 apply to v0.95.0 and `go test ./...` passes.

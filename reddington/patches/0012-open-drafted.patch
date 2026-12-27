@@ -1,0 +1,271 @@
+From bf417d842654becd966e15adce72eb9bb739faa4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:13:51 +0000
+Subject: [PATCH] x86gate: open --drafted lists only the functions that have a
+ source
+
+A search or a regress over every attempt needs a list of the sources that exist, each with its size, its switches and
+whether it declares based externs. regress then scores a whole project in one run.
+---
+ cmd/reddington-x86gate/open.go             | 47 ++++++++++++++++++
+ cmd/reddington-x86gate/open16_test.go      | 57 ++++++++++++++++++++++
+ docs/settings.md                           |  1 +
+ internal/adapters/x86/openlist/openlist.go | 56 ++++++++++++++++++---
+ internal/settings/catalog_x86gate.go       |  3 ++
+ 5 files changed, 158 insertions(+), 6 deletions(-)
+
+diff --git a/cmd/reddington-x86gate/open.go b/cmd/reddington-x86gate/open.go
+index 337cd75..c6b758c 100644
+--- a/cmd/reddington-x86gate/open.go
++++ b/cmd/reddington-x86gate/open.go
+@@ -49,6 +49,7 @@ func runOpen(args []string, stdout, stderr io.Writer) int {
+ 	findParents := set.Bool(settings.X86FindParents)
+ 	keepMarks := set.Bool(settings.X86KeepMarks)
+ 	candidates := set.String(settings.X86Candidates)
++	drafted := set.Bool(settings.X86OpenDrafted)
+ 	if err := set.Parse(args); err != nil {
+ 		return usageError(stderr, "open: "+err.Error())
+ 	}
+@@ -112,6 +113,11 @@ func runOpen(args []string, stdout, stderr io.Writer) int {
+ 	if err := readOpenExtras(&o, *last, *lastNote, *header); err != nil {
+ 		return usageError(stderr, "open: "+err.Error())
+ 	}
++	if *drafted {
++		if o.Draft, err = draftsOfProgram(*target); err != nil {
++			return usageError(stderr, "open: "+err.Error())
++		}
++	}
+ 	text, n, err := openlist.Generate(o)
+ 	if err != nil {
+ 		return usageError(stderr, "open: "+err.Error())
+@@ -124,6 +130,47 @@ func runOpen(args []string, stdout, stderr io.Writer) int {
+ 	return finishOpen(*out, text, n, *check, stdout, stderr)
+ }
+ 
++// draftsOfProgram reads what a source's header line, "// 1:0040 OPEN flags=/Ox size=12", says of its function. A header
++// with no size= leaves the program to say: the gap without the nop padding at its end.
++func draftsOfProgram(target string) (func(uint32, int, string) (openlist.Draft, bool), error) {
++	data, err := os.ReadFile(target) //nolint:gosec // G304: the program the operator names
++	if err != nil {
++		return nil, err
++	}
++	img, err := ne.Parse(data)
++	if err != nil {
++		return nil, fmt.Errorf("--drafted needs a 16-bit program: %w", err)
++	}
++	return func(address uint32, gap int, path string) (openlist.Draft, bool) {
++		raw, err := os.ReadFile(path) //nolint:gosec // G304: a source of the project, named by the list being written
++		if err != nil {
++			return openlist.Draft{}, false
++		}
++		d := openlist.Draft{Size: gap, BasedExterns: bytes.Contains(raw, []byte("__based(__segname"))}
++		if code, err := img.Bytes(int(address>>16), int(address&0xffff), gap); err == nil {
++			n := len(code)
++			for n > 0 && code[n-1] == 0x90 {
++				n--
++			}
++			if n > 0 {
++				d.Size = n
++			}
++		}
++		line, _, _ := strings.Cut(string(raw), "\n")
++		line = strings.TrimRight(line, "\r")
++		if _, rest, found := strings.Cut(line, " flags="); found {
++			d.Flags = strings.TrimSpace(rest[:gate.FlagsValueEnd(rest)])
++		}
++		if _, rest, found := strings.Cut(line, " size="); found {
++			value, _, _ := strings.Cut(rest, " ")
++			if n, err := strconv.Atoi(value); err == nil && n > 0 {
++				d.Size = n
++			}
++		}
++		return d, true
++	}, nil
++}
++
+ // readMarks reads the with-parent marks of the open list on disk: the address of each marked entry and of its parent, which
+ // is named <prefix>_<address>. A file that does not exist has none. A parent in any other form is an error: the mark would
+ // be written back as another name.
+diff --git a/cmd/reddington-x86gate/open16_test.go b/cmd/reddington-x86gate/open16_test.go
+index 4442314..febf9e5 100644
+--- a/cmd/reddington-x86gate/open16_test.go
++++ b/cmd/reddington-x86gate/open16_test.go
+@@ -108,3 +108,60 @@ func TestOpenNeedsTheProgramToBoundSegmentedGaps(t *testing.T) {
+ 		t.Fatalf("exit %d, %q", c, stderr.String())
+ 	}
+ }
++
++func TestOpenDraftedTakesTheHeadersSizeAndMarksABasedSource(t *testing.T) {
++	dir := open16Fixture(t)
++	t.Chdir(dir)
++	if err := os.MkdirAll(filepath.Join(dir, "src", "g"), 0o750); err != nil {
++		t.Fatal(err)
++	}
++	draft := "// 1:0040 MATCH flags=/Ox size=7\nextern int __based(__segname(\"X\")) x;\nvoid __far Second(void)\n{\n}\n"
++	if err := os.WriteFile(filepath.Join(dir, "src", "g", "Second.c"), []byte(draft), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	var stdout, stderr bytes.Buffer
++	if c := run(open16Args(dir, "--drafted"), &stdout, &stderr, gate.ExecRunner{}); c != 0 {
++		t.Fatalf("exit %d: %s", c, stderr.String())
++	}
++	raw, err := os.ReadFile(filepath.Join(dir, ".reddington", "open.toml"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	if text := string(raw); !strings.Contains(text, "size = 7\n") || !strings.Contains(text, "based_externs = true\n") {
++		t.Errorf("open.toml =\n%s", text)
++	}
++}
++
++func TestOpenDraftedListsOnlyTheFunctionsThatHaveASource(t *testing.T) {
++	dir := open16Fixture(t)
++	t.Chdir(dir)
++	if err := os.MkdirAll(filepath.Join(dir, "src", "g"), 0o750); err != nil {
++		t.Fatal(err)
++	}
++	draft := "// 1:0040 OPEN flags=/Oxaz\nvoid __far Second(void)\n{\n}\n"
++	if err := os.WriteFile(filepath.Join(dir, "src", "g", "Second.c"), []byte(draft), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	// The function is one retf and then nop padding to the end of the segment.
++	code := bytes.Repeat([]byte{0x90}, 0x60)
++	code[0x40] = 0xcb
++	prog := fx.NE([]fx.NESegment{{Code: true, Data: code}, {Data: []byte{0, 0}}}, nil, nil, nil)
++	if err := os.WriteFile(filepath.Join(dir, "orig", "G.EXE"), prog, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	var stdout, stderr bytes.Buffer
++	if c := run(open16Args(dir, "--drafted"), &stdout, &stderr, gate.ExecRunner{}); c != 0 {
++		t.Fatalf("exit %d: %s", c, stderr.String())
++	}
++	raw, err := os.ReadFile(filepath.Join(dir, ".reddington", "open.toml"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	text := string(raw)
++	if !strings.Contains(text, "size = 1\n") || strings.Contains(text, "gap = ") {
++		t.Errorf("open.toml lacks the size:\n%s", text)
++	}
++	if !strings.Contains(text, "name = \"Second\"") || !strings.Contains(text, "flags = \"/Oxaz\"") || strings.Contains(text, "First") {
++		t.Errorf("open.toml =\n%s", text)
++	}
++}
+diff --git a/docs/settings.md b/docs/settings.md
+index 965106f..6744d65 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -345,6 +345,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.max_rounds | --max-rounds | REDDINGTON_X86GATE_MAX_ROUNDS | 32 | integer | the most candidates of each function to try |
+ | x86gate.moved_blocks | --moved-blocks | flag only: a gate strictness: the environment must not loosen a verdict | empty | boolean | compare a function that is not SAME again, following blocks a tool moved after linking; an equal one is SAME-MOVED, never SAME, and exits 4 |
+ | x86gate.obj_format | --obj-format | flag only: it selects what the gate compares | empty | string | omf (Borland, the default) or coff (MSVC); a --compiler profile implies it |
++| x86gate.open_drafted | --drafted | flag only: a per-run mode | empty | boolean | open: a 16-bit program: list only the functions that have a source already, with its header's switches |
+ | x86gate.out | --out | flag only: a per-run output path | empty | string | where the subcommand writes its output (a file or a new folder, see docs/X86-GATE.md) |
+ | x86gate.record | --record | flag only: a per-run argument | .reddington/scaffold.toml | string | open: the scaffold record to read prefix and code_end from, when the flags are not given |
+ | x86gate.refresh | --refresh | flag only: a per-run argument | empty | string | a scaffolded project: write the template's own files again from its record |
+diff --git a/internal/adapters/x86/openlist/openlist.go b/internal/adapters/x86/openlist/openlist.go
+index 0ca3bc0..7a6685d 100644
+--- a/internal/adapters/x86/openlist/openlist.go
++++ b/internal/adapters/x86/openlist/openlist.go
+@@ -73,6 +73,19 @@ type Options struct {
+ 	// with the function that owns it) to that function's address. The start stays in the list with its gap, so no count
+ 	// changes, but it is marked lease = "with-parent" and a worker does not lease it alone. 32-bit programs only.
+ 	Parents map[uint32]uint32
++	// Draft, when set, keeps only the functions of a 16-bit program that have a source already: it is given the function's
++	// address, its gap and the source's path as the list names it, and ok is false when there is no such file.
++	Draft func(address uint32, gap int, source string) (d Draft, ok bool)
++}
++
++// Draft is what a function's source and the program say about its entry.
++type Draft struct {
++	// Flags are the switches of the source's header, or "".
++	Flags string
++	// Size is the function's size, which takes the place of the gap.
++	Size int
++	// BasedExterns marks a source that declares based externs.
++	BasedExterns bool
+ }
+ 
+ // Entry is one open function.
+@@ -203,6 +216,15 @@ func commentBlock(text string) string {
+ 	return b.String()
+ }
+ 
++// sourcePath is where the source of a 16-bit function of this name lies.
++func sourcePath(o Options, name string) string {
++	dir := o.SourceDir
++	if dir == "" {
++		dir = "src"
++	}
++	return strings.TrimRight(dir, "/") + "/" + name + ".c"
++}
++
+ // Render writes the list as TOML text. The text depends only on the options and the entries.
+ func Render(o Options, entries []Entry) string {
+ 	header := o.Header
+@@ -234,13 +256,22 @@ func Render(o Options, entries []Entry) string {
+ 			b.WriteString(commentBlock(note) + "\n")
+ 		}
+ 		if e.Segmented {
+-			dir := o.SourceDir
+-			if dir == "" {
+-				dir = "src"
+-			}
+ 			n := picked[e.Address]
+-			fmt.Fprintf(&b, "[[function]]\nname = \"%s\"\nsource = \"%s/%s.c\"\naddress = \"%x:%04x\"\ngap = %d\nsymbol = \"%s\"\n",
+-				n[0], strings.TrimRight(dir, "/"), n[0], e.Address>>16, e.Address&0xffff, e.Gap, n[1])
++			source := sourcePath(o, n[0])
++			var d Draft
++			extent := fmt.Sprintf("gap = %d", e.Gap)
++			if o.Draft != nil {
++				d, _ = o.Draft(e.Address, e.Gap, source)
++				extent = fmt.Sprintf("size = %d", d.Size)
++			}
++			fmt.Fprintf(&b, "[[function]]\nname = \"%s\"\nsource = \"%s\"\naddress = \"%x:%04x\"\n%s\nsymbol = \"%s\"\n",
++				n[0], source, e.Address>>16, e.Address&0xffff, extent, n[1])
++			if d.Flags != "" {
++				fmt.Fprintf(&b, "flags = %q\n", d.Flags)
++			}
++			if d.BasedExterns {
++				b.WriteString("based_externs = true\n")
++			}
+ 			blocks = append(blocks, b.String())
+ 			continue
+ 		}
+@@ -266,6 +297,19 @@ func Generate(o Options) (string, int, error) {
+ 	if err != nil {
+ 		return "", 0, err
+ 	}
++	if o.Draft != nil {
++		kept := entries[:0]
++		picked := segmentedNames(o.Prefix, o.Names, entries)
++		for _, e := range entries {
++			if !e.Segmented {
++				return "", 0, errors.New("only a 16-bit program's drafts are listed by their sources")
++			}
++			if _, ok := o.Draft(e.Address, e.Gap, sourcePath(o, picked[e.Address][0])); ok {
++				kept = append(kept, e)
++			}
++		}
++		entries = kept
++	}
+ 	text := Render(o, entries)
+ 	if _, err := gate.ParseFunctions([]byte(text)); err != nil {
+ 		return "", 0, fmt.Errorf("the list is not one the gate loads: %w", err)
+diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
+index 76c83d7..45fa34c 100644
+--- a/internal/settings/catalog_x86gate.go
++++ b/internal/settings/catalog_x86gate.go
+@@ -217,6 +217,9 @@ var (
+ 	// X86KeepMarks keeps the with-parent marks of the open list on disk.
+ 	X86KeepMarks = define(Spec{Key: "x86gate.keep_marks", Command: "reddington-x86gate", Flag: "keep-marks", Kind: KindBool,
+ 		FlagOnly: "a per-run mode", Help: "open: take the lease = with-parent marks from the file on disk instead of reading the program, so a check needs no program"})
++	// X86OpenDrafted lists only the functions that have a source.
++	X86OpenDrafted = define(Spec{Key: "x86gate.open_drafted", Command: "reddington-x86gate", Flag: "drafted", Kind: KindBool,
++		FlagOnly: "a per-run mode", Help: "open: a 16-bit program: list only the functions that have a source already, with its header's switches"})
+ 	// X86Refresh refreshes a scaffolded project.
+ 	X86Refresh = define(Spec{Key: "x86gate.refresh", Command: "reddington-x86gate", Flag: "refresh", FlagOnly: "a per-run argument",
+ 		Help: "a scaffolded project: write the template's own files again from its record"})
+-- 
+2.43.0
+
