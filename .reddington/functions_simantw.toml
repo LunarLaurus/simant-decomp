@@ -3968,3 +3968,11 @@ source = "src/simantw/FloorTiles.c"
 address = "5:3406"
 size = 188
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "font_PrintStr"
+symbol = "_font_PrintStr"
+source = "src/simantw/font_PrintStr.c"
+address = "2:6216"
+size = 166
+flags = "/AM /G2 /Ox /Gs"
