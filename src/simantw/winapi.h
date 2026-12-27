@@ -76,6 +76,7 @@ int __far __pascal PeekMessage(MSG __far *msg, HWND wnd, WORD first, WORD last, 
 int __far __pascal WinHelp(HWND wnd, const char __far *file, WORD command, DWORD data);
 int __far __pascal GetKeyState(int key);
 void __far __pascal SetCursor(HANDLE cursor);
+int __far __pascal RectInRegion(HANDLE region, const RECT __far *r);
 WORD __far __pascal GetClassWord(HWND wnd, int index);
 void __far __pascal GetClientRect(HWND wnd, RECT __far *rect);
 void __far __pascal ClientToScreen(HWND wnd, POINT __far *point);
