@@ -4064,3 +4064,27 @@ source = "src/simantw/HoleBorder.c"
 address = "5:1f8e"
 size = 86
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetNearbyPatches"
+symbol = "_GetNearbyPatches"
+source = "src/simantw/GetNearbyPatches.c"
+address = "7:3ce4"
+size = 103
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ConnectWall"
+symbol = "_ConnectWall"
+source = "src/simantw/ConnectWall.c"
+address = "3:854e"
+size = 241
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "UpdateLayQueenModeDisplay"
+symbol = "_UpdateLayQueenModeDisplay"
+source = "src/simantw/UpdateLayQueenModeDisplay.c"
+address = "1:94a4"
+size = 108
+flags = "/AM /G2 /Ox /Gs"
