@@ -3560,3 +3560,19 @@ source = "src/simantw/SetCasteProd.c"
 address = "7:026e"
 size = 183
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "AddAntToList"
+symbol = "_AddAntToList"
+source = "src/simantw/AddAntToList.c"
+address = "5:5c78"
+size = 159
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "PickupMyEgg"
+symbol = "_PickupMyEgg"
+source = "src/simantw/PickupMyEgg.c"
+address = "5:8e96"
+size = 181
+flags = "/AM /G2 /Ox /Gs"
