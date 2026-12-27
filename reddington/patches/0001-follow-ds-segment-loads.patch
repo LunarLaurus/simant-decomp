@@ -1,0 +1,425 @@
+From 3908deb2f30ce743767409e2322ecf5e38840266 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 16:37:44 +0000
+Subject: [PATCH] fix: Follow the segment a 16-bit function loads into DS
+
+---
+ internal/adapters/x86/gate/dsflow.go      | 214 ++++++++++++++++++++++
+ internal/adapters/x86/gate/dsflow_test.go |  71 +++++++
+ internal/adapters/x86/gate/gate16.go      |  52 +++++-
+ 3 files changed, 329 insertions(+), 8 deletions(-)
+ create mode 100644 internal/adapters/x86/gate/dsflow.go
+ create mode 100644 internal/adapters/x86/gate/dsflow_test.go
+
+diff --git a/internal/adapters/x86/gate/dsflow.go b/internal/adapters/x86/gate/dsflow.go
+new file mode 100644
+index 0000000..7b2bd2f
+--- /dev/null
++++ b/internal/adapters/x86/gate/dsflow.go
+@@ -0,0 +1,214 @@
++package gate
++
++import (
++	"encoding/binary"
++
++	"golang.org/x/arch/x86/x86asm"
++
++	"reddington/internal/adapters/x86/ne"
++)
++
++// A 16-bit function may load DS with another data segment (mov ax,SEG; mov ds,ax) and reach that segment's words
++// without an override. dsSegments follows those loads through the function's own control flow, so a DS-relative access
++// is checked against the segment DS holds there.
++
++// dsUnknown is a value the analysis cannot name. A DS-relative reference to a public fails on it.
++const dsUnknown = 0
++
++// segState is the program segment each register that can carry a selector holds; a register that is absent is unknown.
++type segState map[x86asm.Reg]int
++
++// join keeps what both states agree on and reports whether s changed.
++func (s segState) join(o segState) bool {
++	changed := false
++	for r, v := range s {
++		if o[r] != v {
++			delete(s, r)
++			changed = true
++		}
++	}
++	return changed
++}
++
++func (s segState) clone() segState {
++	out := segState{}
++	for r, v := range s {
++		out[r] = v
++	}
++	return out
++}
++
++// reg16 is the 16-bit general register that r is, or is a half of.
++func reg16(r x86asm.Reg) x86asm.Reg {
++	switch {
++	case r >= x86asm.AL && r <= x86asm.BL:
++		return x86asm.AX + (r - x86asm.AL)
++	case r >= x86asm.AH && r <= x86asm.BH:
++		return x86asm.AX + (r - x86asm.AH)
++	case r >= x86asm.EAX && r <= x86asm.EDI:
++		return x86asm.AX + (r - x86asm.EAX)
++	}
++	return r
++}
++
++// dsSegments returns, for each instruction of the program's function, the segment DS holds when it runs: the automatic
++// data segment on entry, the segment of a selector the loader writes after a load, or dsUnknown.
++func (c *compare16) dsSegments(code []byte) map[int]int {
++	insts := map[int]x86asm.Inst{}
++	for pc := 0; pc < len(code); {
++		in, err := x86asm.Decode(code[pc:], 16)
++		if err != nil || in.Len == 0 {
++			break
++		}
++		insts[pc] = in
++		pc += in.Len
++	}
++	entry := segState{x86asm.DS: c.img.AutoData, x86asm.SS: c.img.AutoData}
++	states := map[int]segState{0: entry}
++	work := []int{0}
++	for len(work) > 0 {
++		pc := work[len(work)-1]
++		work = work[:len(work)-1]
++		in, ok := insts[pc]
++		if !ok {
++			continue
++		}
++		out := c.step(code, pc, in, states[pc].clone())
++		for _, next := range successors(pc, in) {
++			if have, seen := states[next]; !seen {
++				states[next] = out.clone()
++				work = append(work, next)
++			} else if have.join(out) {
++				work = append(work, next)
++			}
++		}
++	}
++	// Code the walk did not reach (the cases of a jump table) keeps DGROUP only when the function never changes DS.
++	changesDS := false
++	for _, in := range insts {
++		if in.Op == x86asm.LDS || (in.Op == x86asm.MOV && in.Args[0] == x86asm.DS) || (in.Op == x86asm.POP && in.Args[0] == x86asm.DS) {
++			changesDS = true
++		}
++	}
++	out := map[int]int{}
++	for pc := range insts {
++		if s, ok := states[pc]; ok {
++			out[pc] = s[x86asm.DS]
++		} else if !changesDS {
++			out[pc] = c.img.AutoData
++		}
++	}
++	return out
++}
++
++// successors lists where control can go after the instruction at pc.
++func successors(pc int, in x86asm.Inst) []int {
++	next := pc + in.Len
++	rel, isRel := in.Args[0].(x86asm.Rel)
++	switch in.Op {
++	case x86asm.RET, x86asm.LRET, x86asm.IRET:
++		return nil
++	case x86asm.JMP, x86asm.LJMP:
++		if isRel {
++			return []int{next + int(rel)}
++		}
++		return nil
++	case x86asm.CALL, x86asm.LCALL:
++		return []int{next}
++	}
++	if isRel {
++		return []int{next, next + int(rel)}
++	}
++	return []int{next}
++}
++
++// selectorAt is the program segment whose selector the loader writes at off of segment seg, or dsUnknown.
++func (c *compare16) selectorAt(seg, off int) int {
++	if seg < 1 || seg > len(c.img.Segments) {
++		return dsUnknown
++	}
++	r, ok := c.img.Segments[seg-1].Relocs[uint16(off)] //nolint:gosec // G115: inside a 64 KiB segment
++	if !ok || r.Source != ne.SourceSegment || r.Kind != ne.TargetInternal {
++		return dsUnknown
++	}
++	return int(r.Segment)
++}
++
++// step applies one instruction to the registers that carry selectors.
++func (c *compare16) step(code []byte, pc int, in x86asm.Inst, s segState) segState {
++	set := func(r x86asm.Reg, v int) {
++		if v == dsUnknown {
++			delete(s, r)
++		} else {
++			s[r] = v
++		}
++	}
++	dst, dstIsReg := in.Args[0].(x86asm.Reg)
++	switch in.Op {
++	case x86asm.MOV:
++		if !dstIsReg {
++			return s
++		}
++		v := dsUnknown
++		switch src := in.Args[1].(type) {
++		case x86asm.Imm:
++			if in.Len == 3 {
++				v = c.selectorAt(c.seg, c.off+pc+1)
++			}
++		case x86asm.Reg:
++			v = s[src]
++		case x86asm.Mem:
++			// A word of DGROUP that holds a selector: an absolute address read through DS or SS while it holds DGROUP.
++			base := x86asm.DS
++			if src.Segment != 0 {
++				base = src.Segment
++			}
++			if src.Base == 0 && src.Index == 0 && s[base] == c.img.AutoData {
++				at := pc + dispOffset(in)
++				v = c.selectorAt(c.img.AutoData, int(binary.LittleEndian.Uint16(code[at:])))
++			}
++		}
++		set(reg16(dst), v)
++	case x86asm.PUSH, x86asm.CMP, x86asm.TEST:
++	case x86asm.POP:
++		if !dstIsReg {
++			return s
++		}
++		v := dsUnknown
++		// push ss; pop ds is how the compiler puts DGROUP back.
++		if dst == x86asm.DS && pc >= 1 && code[pc-1] == 0x16 {
++			v = c.img.AutoData
++		}
++		set(reg16(dst), v)
++	case x86asm.CALL, x86asm.LCALL, x86asm.INT:
++		// The callee keeps DS and SS and may change the rest.
++		for r := range s {
++			if r != x86asm.DS && r != x86asm.SS {
++				delete(s, r)
++			}
++		}
++	case x86asm.LDS:
++		delete(s, x86asm.DS)
++		if dstIsReg {
++			delete(s, reg16(dst))
++		}
++	case x86asm.LES:
++		delete(s, x86asm.ES)
++		if dstIsReg {
++			delete(s, reg16(dst))
++		}
++	case x86asm.MUL, x86asm.IMUL, x86asm.DIV, x86asm.IDIV, x86asm.CWD, x86asm.XCHG:
++		delete(s, x86asm.AX)
++		delete(s, x86asm.DX)
++		for _, a := range in.Args {
++			if r, ok := a.(x86asm.Reg); ok {
++				delete(s, reg16(r))
++			}
++		}
++	default:
++		if dstIsReg {
++			delete(s, reg16(dst))
++		}
++	}
++	return s
++}
+diff --git a/internal/adapters/x86/gate/dsflow_test.go b/internal/adapters/x86/gate/dsflow_test.go
+new file mode 100644
+index 0000000..b96a523
+--- /dev/null
++++ b/internal/adapters/x86/gate/dsflow_test.go
+@@ -0,0 +1,71 @@
++package gate
++
++import (
++	"context"
++	"strings"
++	"testing"
++
++	fx "reddington/internal/adapters/x86/x86fixture"
++)
++
++// dsSwitched builds a function that loads DS with segment 3, writes a public of that segment, puts DGROUP back and reads a
++// public of DGROUP:
++//
++//	mov ax, SEG _far    b8 ?? ??
++//	mov ds, ax          8e d8
++//	(between)
++//	dec word [_far]     ff 0e 10 00
++//	push ss; pop ds     16 1f
++//	mov ax, [_near]     a1 34 01
++//	retf                cb
++func dsSwitched(t *testing.T, between []byte, loaded uint16) Verdict {
++	t.Helper()
++	code := append([]byte{0xb8, 0, 0, 0x8e, 0xd8}, between...)
++	dec := len(code) + 2
++	code = append(code, 0xff, 0x0e, 0x10, 0x00, 0x16, 0x1f, 0xa1, 0x34, 0x01, 0xcb)
++	near := len(code) - 3
++	seg1 := make([]byte, 0x80)
++	copy(seg1[0x10:], code)
++	program := fx.NE([]fx.NESegment{
++		{Code: true, Data: seg1, Relocs: []fx.NEReloc{
++			{Source: fx.NESourceSegment, Flags: fx.NETargetInternal, Sites: []uint16{0x11}, Target1: loaded},
++		}},
++		{Data: make([]byte, 0x200)},
++		{Data: make([]byte, 0x20)},
++	}, nil, nil, nil)
++	obj := append([]byte(nil), code...)
++	obj[dec], obj[near], obj[near+1] = 0, 0, 0
++	cfg := workspace16(t, program)
++	cfg.Function.Size = len(code)
++	stub := &stubRunner{object: fx.OMF16(fx.Module16{Name: "F", Code: obj, Refs: []fx.Ref16{
++		{Offset: 1, Loc: fx.OMFSegment, Symbol: "_far"},
++		{Offset: dec, Loc: fx.OMFOffset16, Symbol: "_far"},
++		{Offset: near, Loc: fx.OMFOffset16, Symbol: "_near"},
++	}})}
++	v, err := Check(context.Background(), cfg, stub)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return v
++}
++
++func TestSixteenBitADSLoadedWithAnotherSegmentReachesItsPublics(t *testing.T) {
++	if v := dsSwitched(t, nil, 3); !v.Same {
++		t.Fatalf("verdict %+v", v)
++	}
++}
++
++func TestSixteenBitAWrongSegmentInDSIsDifferent(t *testing.T) {
++	v := dsSwitched(t, nil, 2)
++	if v.Same || !strings.Contains(v.Reason, "segment") {
++		t.Fatalf("verdict %+v", v)
++	}
++}
++
++func TestSixteenBitADSTwoPathsDisagreeOnIsDifferent(t *testing.T) {
++	// or ax,ax; je +2; push ss; pop ds: one path reaches the access with DGROUP in DS, the other with segment 3.
++	v := dsSwitched(t, []byte{0x0b, 0xc0, 0x74, 0x02, 0x16, 0x1f}, 3)
++	if v.Same || !strings.Contains(v.Reason, "cannot follow") {
++		t.Fatalf("verdict %+v", v)
++	}
++}
+diff --git a/internal/adapters/x86/gate/gate16.go b/internal/adapters/x86/gate/gate16.go
+index a5fa578..1bce389 100644
+--- a/internal/adapters/x86/gate/gate16.go
++++ b/internal/adapters/x86/gate/gate16.go
+@@ -163,6 +163,7 @@ func (c *compare16) run(f object.Function, target []byte, fn Function, maxMasked
+ 	}
+ 	c.itemStarts(f)
+ 	ds := dsRelative(f.Bytes)
++	holds := c.dsAt(target, ds)
+ 	covered := make([]bool, len(f.Bytes))
+ 	for _, fx := range f.Fixups {
+ 		for k := 0; k < fx.Width && int(fx.Offset)+k < len(covered); k++ {
+@@ -175,7 +176,7 @@ func (c *compare16) run(f object.Function, target []byte, fn Function, maxMasked
+ 			}
+ 			continue
+ 		}
+-		if why := c.fixup(fx, f.Bytes, target, ds[int(fx.Offset)]); why != "" {
++		if why := c.fixup(fx, f.Bytes, target, holds(int(fx.Offset))); why != "" {
+ 			return fault(int(fx.Offset), why)
+ 		}
+ 	}
+@@ -217,7 +218,7 @@ func (c *compare16) run(f object.Function, target []byte, fn Function, maxMasked
+ }
+ 
+ // fixup checks one fixup of the function and returns why it fails, or "" when it is resolved or masked.
+-func (c *compare16) fixup(fx object.Fixup, code, target []byte, dsAccess bool) string {
++func (c *compare16) fixup(fx object.Fixup, code, target []byte, dsHolds int) string {
+ 	site := c.off + int(fx.Offset)
+ 	if int(fx.Offset)+fx.Width > len(target) {
+ 		return "a fixup runs past the function's end"
+@@ -234,7 +235,7 @@ func (c *compare16) fixup(fx object.Fixup, code, target []byte, dsAccess bool) s
+ 			c.msk += fx.Width
+ 			return ""
+ 		}
+-		return c.toPublic(fx, c.seg, site, addend, got, int(a>>16), int(a&0xffff), dsAccess)
++		return c.toPublic(fx, c.seg, site, addend, got, int(a>>16), int(a&0xffff), dsHolds)
+ 	case fx.TargetSegment > 0 && fx.Kind == object.FixupOffset && !fx.Relative:
+ 		return c.toOwnData(int(fx.Offset), fx.TargetSegment-1, addend, got)
+ 	case fx.TargetSegment > 0 && fx.Kind == object.FixupSegment:
+@@ -275,7 +276,8 @@ func (c *compare16) translatedCall(fx object.Fixup, code, target []byte) string
+ }
+ 
+ // toPublic checks a reference to a public symbol at ts:to.
+-func (c *compare16) toPublic(fx object.Fixup, seg, site, addend, got, ts, to int, dsAccess bool) string {
++// dsHolds is the segment DS holds at a DS-relative memory operand, dsUnknown, or notThroughDS.
++func (c *compare16) toPublic(fx object.Fixup, seg, site, addend, got, ts, to, dsHolds int) string {
+ 	name := fx.Symbol
+ 	relocs := c.img.Segments[seg-1].Relocs
+ 	segmentAt := func(at int) string {
+@@ -301,9 +303,8 @@ func (c *compare16) toPublic(fx object.Fixup, seg, site, addend, got, ts, to int
+ 				return fmt.Sprintf("a near call to %s, which is in segment %d, not %d", name, ts, seg)
+ 			}
+ 			want = to + addend - (site + 2)
+-		} else if dsAccess && ts != c.img.AutoData {
+-			return fmt.Sprintf("%s is in segment %d, but this access goes through DS, which holds DGROUP (segment %d)", name,
+-				ts, c.img.AutoData)
++		} else if dsHolds != notThroughDS && ts != dsHolds {
++			return c.wrongDS(name, ts, dsHolds)
+ 		}
+ 		if got != want&0xffff {
+ 			return fmt.Sprintf("%s is at %d:%04x, the program has offset %04x", name, ts, to, got)
+@@ -445,7 +446,7 @@ func (c *compare16) ownSegment(ls, ps, addend, got int) string {
+ 			cp := fx
+ 			cp.Offset = 0
+ 			if why := c.toPublic(cp, dg, pos, int(binary.LittleEndian.Uint16(s.Data[fx.Offset:])), int(binary.LittleEndian.Uint16(
+-				have[int(fx.Offset)-addend:])), int(a>>16), int(a&0xffff), false); why != "" {
++				have[int(fx.Offset)-addend:])), int(a>>16), int(a&0xffff), notThroughDS); why != "" {
+ 				return "in the module's data: " + why
+ 			}
+ 		}
+@@ -466,6 +467,41 @@ func (c *compare16) ownSegment(ls, ps, addend, got int) string {
+ 	return ""
+ }
+ 
++// notThroughDS marks a fixup that is not a memory operand addressed through DS.
++const notThroughDS = -1
++
++// dsAt returns, for a fixup field's offset, the segment DS holds there when the field is a DS-relative operand.
++func (c *compare16) dsAt(target []byte, ds map[int]bool) func(int) int {
++	segs := c.dsSegments(target)
++	starts := make([]int, 0, len(segs))
++	for pc := range segs {
++		starts = append(starts, pc)
++	}
++	sort.Ints(starts)
++	return func(field int) int {
++		if !ds[field] {
++			return notThroughDS
++		}
++		i := sort.SearchInts(starts, field+1) - 1
++		if i < 0 {
++			return dsUnknown
++		}
++		return segs[starts[i]]
++	}
++}
++
++// wrongDS says why a DS-relative access to name, in segment ts, fails.
++func (c *compare16) wrongDS(name string, ts, holds int) string {
++	what := fmt.Sprintf("segment %d", holds)
++	switch holds {
++	case dsUnknown:
++		what = "a value the gate cannot follow"
++	case c.img.AutoData:
++		what = fmt.Sprintf("DGROUP (segment %d)", holds)
++	}
++	return fmt.Sprintf("%s is in segment %d, but this access goes through DS, which holds %s", name, ts, what)
++}
++
+ // dsRelative marks the start of each fixup field that is a memory operand addressed through DS: no segment override, and
+ // no BP base (which defaults to SS). Fields of immediates and of other operands are false.
+ func dsRelative(code []byte) map[int]bool {
+-- 
+2.43.0
+
