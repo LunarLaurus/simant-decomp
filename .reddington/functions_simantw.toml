@@ -2792,3 +2792,51 @@ source = "src/simantw/EatFoodB.c"
 address = "6:4844"
 size = 112
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ReDrawMapEdit"
+symbol = "_ReDrawMapEdit"
+source = "src/simantw/ReDrawMapEdit.c"
+address = "3:73e4"
+size = 107
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ReadWord"
+symbol = "_ReadWord"
+source = "src/simantw/ReadWord.c"
+address = "2:0804"
+size = 109
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "hanim_MakeAnimSet"
+symbol = "_hanim_MakeAnimSet"
+source = "src/simantw/hanim_MakeAnimSet.c"
+address = "2:6e3a"
+size = 111
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_Events"
+symbol = "_win_Events"
+source = "src/simantw/win_Events.c"
+address = "7:d040"
+size = 112
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetDefaultWindows"
+symbol = "_SetDefaultWindows"
+source = "src/simantw/SetDefaultWindows.c"
+address = "1:d66a"
+size = 113
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DrawSimBird"
+symbol = "_DrawSimBird"
+source = "src/simantw/DrawSimBird.c"
+address = "3:b196"
+size = 105
+flags = "/AM /G2 /Ox /Gs"

@@ -60,6 +60,13 @@ int __far __pascal WinHelp(HWND wnd, const char __far *file, WORD command, DWORD
 
 #define WM_TIMER 0x0113
 #define PM_REMOVE 0x0001
+#define WM_KEYDOWN 0x0100
+#define WM_LBUTTONDOWN 0x0201
+#define WM_LBUTTONUP 0x0202
+#define VK_SPACE 0x20
+#define VK_INSERT 0x2D
+void __far __pascal TranslateMessage(const MSG __far *msg);
+long __far __pascal DispatchMessage(const MSG __far *msg);
 #define PM_NOYIELD 0x0002
 #define HELP_CONTEXT 0x0001
 #define GMEM_DISCARDED 0x4000
