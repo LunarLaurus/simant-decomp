@@ -1,0 +1,35 @@
+// 6:0a74 OPEN flags=/AM /G2 /Ox /Gs size=169
+// OPEN: size differs: the object's function "_SimQueenA" is 170 bytes, declared 169. The program keeps x in the frame
+// and loads y, type, x in that order; ours loads type first. An inline tail check gives the program's 0/1 result.
+// DISTANCE order=30 size=1 slots=5 regs_local=5 regs_eval=2 bytes=125 (patch 0005)
+/* A queen's head ant in list A dies when her tail is neither beside her nor listed there. */
+extern unsigned char __based(__segname("SEG8")) AlistX[];
+extern unsigned char __based(__segname("SEG8")) AlistY[];
+extern unsigned char __based(__segname("SEG8")) AlistT[];
+extern signed char __far Dx8[];
+extern signed char __far Dy8[];
+extern unsigned char LifeA[][64];
+extern int __far FindInAList(int x, int y);
+
+/* Whether the tail belonging to a head of this type is beside it or listed at that place; a guess at the shape. */
+static __inline int HasTail(int x, int y, int type)
+{
+    if (LifeA[x][y] - type == -8 || FindInAList(x, y) >= 0)
+        return 1;
+    return 0;
+}
+
+void __near SimQueenA(int i)
+{
+    int y, type, x;
+
+    y = AlistY[i] & 0xff;
+    type = AlistT[i];
+    LifeA[x = AlistX[i]][y] = type;
+    if ((type & 0x7f) > 0x67) {
+        if (!HasTail(x + Dx8[type & 7], y + Dy8[type & 7], type)) {
+            LifeA[x][y] = 0;
+            AlistT[i] = 0;
+        }
+    }
+}
