@@ -42,6 +42,7 @@ int __far __pascal MessageBox(HWND wnd, const char __far *text, const char __far
 void __far __pascal ReleaseCapture(void);
 
 HANDLE __far __pascal SelectPalette(HANDLE dc, HANDLE palette, int forceBackground);
+unsigned int __far __pascal RealizePalette(HANDLE dc);
 HANDLE __far __pascal SelectObject(HANDLE dc, HANDLE object);
 int __far __pascal ReleaseDC(HWND wnd, HANDLE dc);
 
