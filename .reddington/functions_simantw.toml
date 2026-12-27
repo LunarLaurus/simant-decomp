@@ -4112,3 +4112,11 @@ source = "src/simantw/DigTileThemR.c"
 address = "5:241c"
 size = 318
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsClearTile"
+symbol = "_IsClearTile"
+source = "src/simantw/IsClearTile.c"
+address = "5:5b2c"
+size = 332
+flags = "/AM /G2 /Ox /Gs"
