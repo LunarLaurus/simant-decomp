@@ -4962,3 +4962,48 @@ source = "src/simantw/Pack.c"
 address = "7:a380"
 size = 61
 flags = "/AM /Os /Gs"
+
+[[function]]
+name = "FindAntIndex"
+symbol = "_FindAntIndex"
+source = "src/simantw/FindAntIndex.c"
+address = "5:59fc"
+size = 213
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "FindLifeIndex"
+symbol = "_FindLifeIndex"
+source = "src/simantw/FindLifeIndex.c"
+address = "5:5922"
+size = 217
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "UnRecruit"
+symbol = "_UnRecruit"
+source = "src/simantw/UnRecruit.c"
+address = "7:078a"
+size = 220
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "RemoveFromAList"
+symbol = "_RemoveFromAList"
+source = "src/simantw/RemoveFromAList.c"
+address = "5:2b42"
+size = 255
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "ForceModeA"
+symbol = "_ForceModeA"
+source = "src/simantw/ForceModeA.c"
+address = "7:0550"
+size = 210
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
