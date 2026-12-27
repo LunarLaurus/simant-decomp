@@ -20,7 +20,8 @@ gate" come from a gate built from a clone with the patch; they are not scores.
   `go test ./internal/adapters/x86/gate/` passes.
 
 Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patched gate: `EggBalloons`,
-`FightBalloons`, `QueenBalloons` (169 bytes each) and `GetExitDirB`, `GetExitDirR` (164 bytes each).
+`FightBalloons`, `QueenBalloons` (169 bytes each), `GetExitDirB`, `GetExitDirR` (164 bytes each), `goStepRight`,
+`goStepDown` (181 bytes each) and `FillDirtB`, `FillDirtR` (193 bytes each).
 
 ## Functions written in assembly in the program cannot be listed
 

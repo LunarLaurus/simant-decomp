@@ -1,0 +1,28 @@
+// 3:8718 MATCH flags=/AM /G2 /Ox /Gs
+extern unsigned char MapB[][64];
+extern unsigned char LifeB[][64];
+extern int __far TilesDugB;
+extern long __far TileTotXB;
+extern long __far TileTotYB;
+extern unsigned char __far ExitMapB[][64];
+extern void __far SmoothEdgesB(int x, int y);
+
+void __far FillDirtB(int x, int y)
+{
+    MapB[x][y] = 0x2e;
+    LifeB[x][y] = 0;
+    if (TilesDugB > 1) {
+        TileTotXB -= x;
+        if (TileTotXB < 0)
+            TileTotXB = 0;
+        TileTotYB -= y;
+        if (TileTotYB < 0)
+            TileTotYB = 0;
+        TilesDugB--;
+    }
+    SmoothEdgesB(x, y - 1);
+    SmoothEdgesB(x + 1, y);
+    SmoothEdgesB(x, y + 1);
+    SmoothEdgesB(x - 1, y);
+    ExitMapB[x][y] = 0;
+}
