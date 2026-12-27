@@ -97,3 +97,9 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   the object reader refuses.
 - Patch: `reddington/patches/0006-read-omf-backpatch-records.patch` (applies after 0005, on v0.92.0 and v0.95.0).
 - No function is held on it: it was met while trying switches, and no module is yet known to be compiled that way.
+
+## DS was lost after push ds / pop ds (fault in patch 0001)
+
+- A block copy that borrows DS (`push ds; mov ds,dx; rep/movs; pop ds`) left the patched gate unable to follow DS
+  afterwards, so it refused a later DGROUP or far access that the unpatched gate accepts.
+- Patch: `reddington/patches/0007-restore-ds-after-push-ds.patch` (applies after 0006). Its test fails without the fix.

@@ -228,3 +228,7 @@ large), `DrawSimCat`.
 2026-12-27, evening: 512 SAME from the kit gate (2611 resolved references, 0 masked), 74 held. An explicit local
 for a computed value also matched `GetWinner`. New near misses: `IsNotObstacle`, `SmoothEdgesB/R`, `DrawColonyBars`,
 `DigOutRNest`.
+
+2026-12-27, night: the kit gate gives `525 functions: 525 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 2809 resolved references, 0 masked`; 73 more are held in
+`reddington/pending/`. Patch 0007 fixes a fault in patch 0001 that refused code borrowing DS between `push ds` and
+`pop ds`. OPEN after the struct-copy and fill routines: `GPatBox`, `win_RectFill`, `IncFoodHere`, `ForceModeB`.

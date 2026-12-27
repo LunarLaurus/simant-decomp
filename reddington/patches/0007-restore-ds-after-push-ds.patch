@@ -1,0 +1,74 @@
+From 6764aef67b3c772e2e086d57487ff6a21c0e6fda Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 20:56:45 +0000
+Subject: [PATCH] fix: Restore DS at pop ds after push ds in 16-bit functions
+
+---
+ internal/adapters/x86/gate/dsflow.go      | 15 +++++++++++++--
+ internal/adapters/x86/gate/dsflow_test.go |  8 ++++++++
+ 2 files changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/internal/adapters/x86/gate/dsflow.go b/internal/adapters/x86/gate/dsflow.go
+index 7b2bd2f..ae42735 100644
+--- a/internal/adapters/x86/gate/dsflow.go
++++ b/internal/adapters/x86/gate/dsflow.go
+@@ -15,6 +15,10 @@ import (
+ // dsUnknown is a value the analysis cannot name. A DS-relative reference to a public fails on it.
+ const dsUnknown = 0
+ 
++// savedDS holds, in a segState, the segment the last push ds saved: the compiler brackets a block copy that loads DS
++// with push ds and pop ds.
++const savedDS = x86asm.CR0
++
+ // segState is the program segment each register that can carry a selector holds; a register that is absent is unknown.
+ type segState map[x86asm.Reg]int
+ 
+@@ -169,7 +173,11 @@ func (c *compare16) step(code []byte, pc int, in x86asm.Inst, s segState) segSta
+ 			}
+ 		}
+ 		set(reg16(dst), v)
+-	case x86asm.PUSH, x86asm.CMP, x86asm.TEST:
++	case x86asm.PUSH:
++		if r, ok := in.Args[0].(x86asm.Reg); ok && r == x86asm.DS {
++			set(savedDS, s[x86asm.DS])
++		}
++	case x86asm.CMP, x86asm.TEST:
+ 	case x86asm.POP:
+ 		if !dstIsReg {
+ 			return s
+@@ -178,12 +186,15 @@ func (c *compare16) step(code []byte, pc int, in x86asm.Inst, s segState) segSta
+ 		// push ss; pop ds is how the compiler puts DGROUP back.
+ 		if dst == x86asm.DS && pc >= 1 && code[pc-1] == 0x16 {
+ 			v = c.img.AutoData
++		} else if dst == x86asm.DS {
++			v = s[savedDS]
++			delete(s, savedDS)
+ 		}
+ 		set(reg16(dst), v)
+ 	case x86asm.CALL, x86asm.LCALL, x86asm.INT:
+ 		// The callee keeps DS and SS and may change the rest.
+ 		for r := range s {
+-			if r != x86asm.DS && r != x86asm.SS {
++			if r != x86asm.DS && r != x86asm.SS && r != savedDS {
+ 				delete(s, r)
+ 			}
+ 		}
+diff --git a/internal/adapters/x86/gate/dsflow_test.go b/internal/adapters/x86/gate/dsflow_test.go
+index b96a523..f29b6c7 100644
+--- a/internal/adapters/x86/gate/dsflow_test.go
++++ b/internal/adapters/x86/gate/dsflow_test.go
+@@ -69,3 +69,11 @@ func TestSixteenBitADSTwoPathsDisagreeOnIsDifferent(t *testing.T) {
+ 		t.Fatalf("verdict %+v", v)
+ 	}
+ }
++
++func TestSixteenBitAPushedDSIsRestoredByPopDS(t *testing.T) {
++	// push ds; mov ds,ax; pop ds: a block copy borrows DS, and segment 3 is back afterwards.
++	v := dsSwitched(t, []byte{0x1e, 0x8e, 0xd8, 0x1f}, 3)
++	if !v.Same {
++		t.Fatalf("verdict %+v", v)
++	}
++}
+-- 
+2.43.0
+
