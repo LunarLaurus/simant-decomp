@@ -1,8 +1,5 @@
-// 7:63b8 OPEN flags=/AM /G2 /Ox /Gs
-// A tunnel of count steps dug at random from the entrance of the red nest. Local names are guesses.
-// OPEN: size differs: the object's function "_DigOutRNest" is 220 bytes, declared 218
-// Same shape and difference as DigOutBNest.
-// DISTANCE order=12 size=2 slots=11 regs_local=5 regs_eval=0 bytes=43 (patch 0005)
+// 7:63b8 MATCH flags=/AM /G2 /Oxaz /Gs size=218
+// The red nest's counterpart of DigOutBNest. Local names are guesses.
 extern char __far Dx8[8];
 extern char __far Dy8[8];
 extern char __far HoleMapR[];
@@ -15,12 +12,11 @@ void __far DigOutRNest(int count)
     int dir = 4;
     int y = 1;
     int x = 32;
-    int nx, ny, next;
+    int nx, ny;
 
     DigTileR(x, y);
     for (; count; count--) {
-        dir = (SRand1(5) + dir - 3) & 7;
-        nx = Dx8[dir] + x;
+        nx = Dx8[dir = 7 & (dir + SRand1(5) - 3)] + x;
         ny = Dy8[dir] + y;
         if (nx < 1) {
             nx = 1;
@@ -31,20 +27,15 @@ void __far DigOutRNest(int count)
         }
         if (ny < 2) {
             ny = 1;
-            next = 4;
-        } else {
-            next = dir;
-            if (ny > 62) {
-                ny = 62;
-                next = 0;
-            }
+            dir = 4;
+        } else if (ny > 62) {
+            ny = 62;
+            dir = 0;
         }
         if (DigTileThemR(nx, ny) == 1) {
             x = nx;
-            y = ny;
-            if (y == 1 && !HoleMapR[x])
+            if ((y = ny) == 1 && !HoleMapR[nx])
                 MakeNewHoleR(x);
         }
-        dir = next;
     }
 }

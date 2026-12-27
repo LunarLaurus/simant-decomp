@@ -5176,3 +5176,11 @@ source = "src/simantw/DigOutBNest.c"
 address = "7:62de"
 size = 218
 flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "DigOutRNest"
+symbol = "_DigOutRNest"
+source = "src/simantw/DigOutRNest.c"
+address = "7:63b8"
+size = 218
+flags = "/AM /G2 /Oxaz /Gs"
