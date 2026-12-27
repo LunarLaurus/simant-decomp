@@ -14,12 +14,10 @@ struct db_open {
     int f56;
     long f58, f5c, f60;
     int f64, f66;
-    // STAND-IN: char[4], the start of the data file's header at +0x68 is unknown
-    char f68[4];
+    long magic;             /* the data file's header, 0xe bytes from here: 0x12345678 */
     int records;
     long end;               /* where the next block of the data file goes */
-    // STAND-IN: char[4], the rest of the data file's header at +0x72 is unknown
-    char f72[4];
+    long waste;             /* bytes of the data file no longer used */
     int file;
     int data;               /* the open database file itself */
     int writable;

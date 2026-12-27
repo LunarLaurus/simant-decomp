@@ -21,7 +21,8 @@ gate" come from a gate built from a clone with the patch; they are not scores.
 
 Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patched gate: `EggBalloons`, `GetNewRedTask`,
 `FightBalloons`, `QueenBalloons`, `RestBalloons` (169 bytes each), `GetExitDirB`, `GetExitDirR` (164 bytes each), `goStepRight`,
-`goStepDown` (181 bytes each) and `FillDirtB`, `FillDirtR` (193 bytes each), `AddAntLion` (186).
+`goStepDown` (181 bytes each) and `FillDirtB`, `FillDirtR` (193 bytes each), `AddAntLion` (186), `OpenDB` (517; kit gate:
+`DIFFERENT byte 505 (7:8de9): _openDBData is in segment 9, but this access goes through DS, which holds DGROUP`).
 
 ## Functions written in assembly in the program cannot be listed
 
