@@ -3704,3 +3704,11 @@ source = "src/simantw/Mini_MakeTable.c"
 address = "3:e302"
 size = 114
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "AddRedAnts"
+symbol = "_AddRedAnts"
+source = "src/simantw/AddRedAnts.c"
+address = "7:6cfe"
+size = 173
+flags = "/AM /G2 /Ox /Gs"

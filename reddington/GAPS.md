@@ -61,7 +61,7 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   refused.
 - The segment names in the sources (`SEG8`, `SEG9`) are guesses; only which variables share one is measured.
 - Waiting on it, each `SAME` with the patched gate, not counted: `AddAntToAList`, `AddAntToBList`, `AddAntToRList`
-  (89 bytes each), `CheckNestFightR` (160), `ClearLifeB`, `ClearLifeR` (83), `DoDefendNest` (112), `CompactListA`, `CompactListB`, `CompactListR` (99), `DoAntSimB`,
+  (89 bytes each), `CheckNestFightR` (160), `ClearLifeB`, `ClearLifeR` (83), `DoDefendNest` (112), `DoRepoFly` (172), `CompactListA`, `CompactListB`, `CompactListR` (99), `DoAntSimB`,
   `DoAntSimR` (95), `DrownBList`, `DrownRList` (79), `FillHolesBN`, `FillHolesRN` (102), `FindInAList` (68),
   `FixExitMapB`, `FixExitMapR` (198), `GetAntIndex` (269), `KillTailB`, `KillTailR` (45), `LeaveNestB` (172),
   `MakeRedInitiator` (88), `MowerFall` (166), `RaidInB`, `RaidInR` (235), `SetAntIndex` (216) and `SmoothAlarm` (187).
