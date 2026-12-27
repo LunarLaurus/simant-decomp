@@ -63,6 +63,8 @@ int __far __pascal GetDeviceCaps(HANDLE dc, int index);
 int __far __pascal wvsprintf(char __far *buffer, const char __far *format, const void __far *args);
 void __far __pascal OutputDebugString(const char __far *string);
 int __far __pascal lstrlen(const char __far *string);
+char __far * __far __pascal lstrcpy(char __far *destination, const char __far *source);
+char __far * __far __pascal AnsiPrev(const char __far *start, const char __far *current);
 
 typedef int (__far __pascal *FARPROC)();
 typedef struct tagMSG { HWND hwnd; WORD message; WORD wParam; long lParam; DWORD time; POINT pt; } MSG;
