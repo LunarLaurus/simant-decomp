@@ -1,0 +1,69 @@
+// 7:6dec OPEN flags=/AM /G2 /Ox /Gs size=273
+// OPEN: size differs: 262 bytes, declared 273. The program clears the nine list arrays with `rep stosw` through es;
+// _fmemset on based arrays gives `push ds; pop es; rep stosb`. Tried plain loops, __far and int declarations.
+// DISTANCE order=60 size=11 slots=0 regs_local=6 regs_eval=0 bytes=92 (patch 0005)
+/* Clears the maps, the pheromone maps, the ant lists and the yard populations. */
+extern unsigned char MapA[][64], LifeA[][64], MapB[][64], MapR[][64], LifeB[][64], LifeR[][64];
+extern unsigned char __based(__segname("SEG8")) ExitMapB[][64];
+extern unsigned char __based(__segname("SEG8")) ExitMapR[][64];
+extern unsigned char __based(__segname("SEG8")) PherMapF[][32];
+extern unsigned char __based(__segname("SEG8")) PherMapA[][32];
+extern unsigned char __based(__segname("SEG8")) PherMapBN[][32];
+extern unsigned char __based(__segname("SEG8")) PherMapBT[][32];
+extern unsigned char __based(__segname("SEG8")) PherMapRN[][32];
+extern unsigned char __based(__segname("SEG8")) PherMapRT[][32];
+extern unsigned char __based(__segname("SEG8")) AlistS[];
+extern unsigned char __based(__segname("SEG8")) AlistM[];
+extern unsigned char __based(__segname("SEG8")) AlistT[];
+extern unsigned char __based(__segname("SEG8")) BlistS[];
+extern unsigned char __based(__segname("SEG8")) BlistM[];
+extern unsigned char __based(__segname("SEG8")) BlistT[];
+extern unsigned char __based(__segname("SEG8")) RlistS[];
+extern unsigned char __based(__segname("SEG8")) RlistM[];
+extern unsigned char __based(__segname("SEG8")) RlistT[];
+extern unsigned char __based(__segname("SEG8")) YMapPopB[][16];
+extern unsigned char __based(__segname("SEG8")) YMapPopR[][16];
+extern void __far * __cdecl _fmemset(void __far *to, int value, unsigned size);
+
+void __far ClrArrays(void)
+{
+    int x, y;
+
+    for (x = 0; x < 128; x++)
+        for (y = 0; y < 64; y++) {
+            MapA[x][y] = 0;
+            LifeA[x][y] = 0;
+        }
+    for (x = 0; x < 64; x++)
+        for (y = 0; y < 64; y++) {
+            MapB[x][y] = 0;
+            MapR[x][y] = 0;
+            ExitMapB[x][y] = 0;
+            ExitMapR[x][y] = 0;
+            LifeB[x][y] = 0;
+            LifeR[x][y] = 0;
+        }
+    for (x = 0; x < 64; x++)
+        for (y = 0; y < 32; y++) {
+            PherMapF[x][y] = 0;
+            PherMapA[x][y] = 0;
+            PherMapBN[x][y] = 0;
+            PherMapBT[x][y] = 0;
+            PherMapRN[x][y] = 0;
+            PherMapRT[x][y] = 0;
+        }
+    _fmemset(AlistS, 0, 1000);
+    _fmemset(AlistM, 0, 1000);
+    _fmemset(AlistT, 0, 1000);
+    _fmemset(RlistS, 0, 500);
+    _fmemset(RlistM, 0, 500);
+    _fmemset(RlistT, 0, 500);
+    _fmemset(BlistS, 0, 500);
+    _fmemset(BlistM, 0, 500);
+    _fmemset(BlistT, 0, 500);
+    for (x = 0; x < 12; x++)
+        for (y = 0; y < 16; y++) {
+            YMapPopB[x][y] = 0;
+            YMapPopR[x][y] = 0;
+        }
+}
