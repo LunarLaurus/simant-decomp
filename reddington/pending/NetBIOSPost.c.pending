@@ -1,0 +1,15 @@
+// 1:1d72 MATCH flags=/AM /G2 /Ox /Gs size=77
+// The network's completion routine: notes the control block's address in a ring of ten. Parameter names follow the
+// order an interrupt function receives the registers in.
+extern int __far ncbHead;
+extern unsigned __far ncbSegment[];
+extern unsigned __far ncbOffset[];
+
+void __interrupt __far NetBIOSPost(unsigned es, unsigned ds, unsigned di, unsigned si, unsigned bp, unsigned sp,
+                                   unsigned bx)
+{
+    ncbSegment[ncbHead] = es;
+    ncbOffset[ncbHead] = bx;
+    if (++ncbHead == 10)
+        ncbHead = 0;
+}

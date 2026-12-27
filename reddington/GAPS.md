@@ -104,3 +104,14 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - A block copy that borrows DS (`push ds; mov ds,dx; rep/movs; pop ds`) left the patched gate unable to follow DS
   afterwards, so it refused a later DGROUP or far access that the unpatched gate accepts.
 - Patch: `reddington/patches/0007-restore-ds-after-push-ds.patch` (applies after 0006). Its test fails without the fix.
+
+## An interrupt function's load of DGROUP is refused
+
+- Gate line: `DIFFERENT byte 7 (1:1d79): the segment of the module's _DATA: not checked by the 16-bit gate yet`
+  (`NetBIOSPost`).
+- Cause: an `__interrupt` function loads DS with the selector of the module's own `_DATA`, which is part of DGROUP, and
+  the gate checks a selector only for a far segment.
+- Patch: `reddington/patches/0008-check-dgroup-selector.patch` (applies after 0007). The program must load the automatic
+  data segment's selector there. Its test fails without the fix.
+- Patched gate: `SAME 77 bytes at 1:1d72 (resolved 11, masked 0); 8 bytes of the module's own data equal the program`.
+  Not counted; the source is `reddington/pending/NetBIOSPost.c.pending`.

@@ -1,0 +1,102 @@
+From e119d3b3022e29e7561bbc8fbd42dd4e2762ae10 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 21:27:44 +0000
+Subject: [PATCH] fix: Check a segment fixup to the module's DGROUP data in
+ 16-bit functions
+
+---
+ internal/adapters/x86/gate/dgroupsel_test.go | 44 ++++++++++++++++++++
+ internal/adapters/x86/gate/gate16.go         | 17 +++++++-
+ 2 files changed, 59 insertions(+), 2 deletions(-)
+ create mode 100644 internal/adapters/x86/gate/dgroupsel_test.go
+
+diff --git a/internal/adapters/x86/gate/dgroupsel_test.go b/internal/adapters/x86/gate/dgroupsel_test.go
+new file mode 100644
+index 0000000..566a2e2
+--- /dev/null
++++ b/internal/adapters/x86/gate/dgroupsel_test.go
+@@ -0,0 +1,44 @@
++package gate
++
++import (
++	"strings"
++	"testing"
++
++	fx "reddington/internal/adapters/x86/x86fixture"
++)
++
++// loadsDGROUP is how an interrupt function starts: mov ax,DGROUP; mov ds,ax; retf. The object names its own _DATA, which
++// the linker puts in DGROUP, so the loader must write the selector of the automatic data segment (segment 2 here).
++func loadsDGROUP(t *testing.T, relocs []fx.NEReloc) Verdict {
++	t.Helper()
++	code := []byte{0xb8, 0xff, 0xff, 0x8e, 0xd8, 0xcb}
++	seg1 := make([]byte, 0x40)
++	copy(seg1[0x10:], code)
++	cfg := workspace16(t, fx.NE([]fx.NESegment{
++		{Code: true, Data: seg1, Relocs: relocs},
++		{Data: make([]byte, 0x200)},
++		{Data: make([]byte, 0x20)},
++	}, nil, nil, nil))
++	cfg.Function.Size = len(code)
++	cfg.Symbols = map[string]uint32{"_F": 1<<16 | 0x10}
++	v, _ := check16Verdict(t, cfg, fx.Module16{Name: "F", Code: []byte{0xb8, 0, 0, 0x8e, 0xd8, 0xcb},
++		Refs: []fx.Ref16{{Offset: 1, Loc: fx.OMFSegment, Segment: "_DATA"}}})
++	return v
++}
++
++func TestSixteenBitTheSelectorOfDGROUPIsResolved(t *testing.T) {
++	to := func(segment uint16) []fx.NEReloc {
++		return []fx.NEReloc{{Source: fx.NESourceSegment, Flags: fx.NETargetInternal, Sites: []uint16{0x11},
++			Target1: segment}}
++	}
++	if v := loadsDGROUP(t, to(2)); !v.Same || v.Resolved != 1 || v.Masked != 0 {
++		t.Fatalf("verdict %+v", v)
++	}
++	for name, relocs := range map[string][]fx.NEReloc{"another data segment": to(3), "no relocation": nil} {
++		t.Run(name, func(t *testing.T) {
++			if v := loadsDGROUP(t, relocs); v.Same || !strings.Contains(v.Reason, "DGROUP") {
++				t.Errorf("verdict %+v", v)
++			}
++		})
++	}
++}
+diff --git a/internal/adapters/x86/gate/gate16.go b/internal/adapters/x86/gate/gate16.go
+index 0eb2334..db44f96 100644
+--- a/internal/adapters/x86/gate/gate16.go
++++ b/internal/adapters/x86/gate/gate16.go
+@@ -424,10 +424,10 @@ func (c *compare16) ownCode(ls, addend, got int) string {
+ // write the selector of one data segment there, not DGROUP's, and every selector of ls must name the same one.
+ func (c *compare16) selectorOf(ls, seg, site int) string {
+ 	s := c.obj.Segments[ls]
++	r, ok := c.img.Segments[seg-1].Relocs[uint16(site)] //nolint:gosec // G115: inside a 64 KiB segment
+ 	if !farClass(s) {
+-		return fmt.Sprintf("the segment of the module's %s: not checked by the 16-bit gate yet", s.Name)
++		return c.selectorOfDGROUP(s, r, ok)
+ 	}
+-	r, ok := c.img.Segments[seg-1].Relocs[uint16(site)] //nolint:gosec // G115: inside a 64 KiB segment
+ 	switch {
+ 	case !ok || r.Source != ne.SourceSegment || r.Kind != ne.TargetInternal:
+ 		return fmt.Sprintf("the selector of the module's far segment %s: the program has no segment relocation here", s.Name)
+@@ -445,6 +445,19 @@ func (c *compare16) selectorOf(ls, seg, site int) string {
+ 	return ""
+ }
+ 
++// selectorOfDGROUP checks a segment fixup to the module's own _DATA, CONST or _BSS, which the linker puts in DGROUP: the
++// loader must write the automatic data segment's selector there. An interrupt function loads DS this way.
++func (c *compare16) selectorOfDGROUP(s *object.Segment, r ne.Reloc, ok bool) string {
++	if s.Code {
++		return fmt.Sprintf("the segment of the module's %s: not checked by the 16-bit gate yet", s.Name)
++	}
++	if !ok || r.Source != ne.SourceSegment || r.Kind != ne.TargetInternal || int(r.Segment) != c.img.AutoData {
++		return fmt.Sprintf("the module's %s is in DGROUP, the program does not load DGROUP's selector here", s.Name)
++	}
++	c.resolved++
++	return ""
++}
++
+ // ownSegment checks an offset into the module's own data segment ls, which the program places at got in segment ps.
+ func (c *compare16) ownSegment(ls, ps, addend, got int) string {
+ 	s := c.obj.Segments[ls]
+-- 
+2.43.0
+
