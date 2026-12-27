@@ -3424,3 +3424,43 @@ source = "src/simantw/GInvOutline.c"
 address = "2:0d8a"
 size = 128
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_ModeControlClosed"
+symbol = "_win_ModeControlClosed"
+source = "src/simantw/win_ModeControlClosed.c"
+address = "1:c5c0"
+size = 149
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_CasteControlClosed"
+symbol = "_win_CasteControlClosed"
+source = "src/simantw/win_CasteControlClosed.c"
+address = "1:c72e"
+size = 149
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ExchangeLives"
+symbol = "_ExchangeLives"
+source = "src/simantw/ExchangeLives.c"
+address = "5:67ac"
+size = 149
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "CalcBitmapStuff"
+symbol = "_CalcBitmapStuff"
+source = "src/simantw/CalcBitmapStuff.c"
+address = "2:1e72"
+size = 146
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "EatFoodR"
+symbol = "_EatFoodR"
+source = "src/simantw/EatFoodR.c"
+address = "6:6bb6"
+size = 112
+flags = "/AM /G2 /Ox /Gs"
