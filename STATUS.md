@@ -79,6 +79,13 @@ global resolved against the original and no byte masked. Count a function only o
   the compiler stores the handle from `edi`. The rest of the open launcher functions are 187 bytes and longer; the
   smallest are `0x004047e4`, `0x00401322` and `0x00402a70`.
 
+## Score gains
+
+`OPEN` functions that came closer (`AGENTS.md`, "Score gains"). One line each: function, old `DISTANCE`, new `DISTANCE`.
+Matched bytes above stay the headline.
+
+None yet.
+
 ## Next
 
 1. The one candidate of the earlier work that did not pass, and the 90 functions that nobody had written on 2026-12-25 (106 before;

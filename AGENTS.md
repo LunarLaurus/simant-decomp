@@ -39,7 +39,7 @@ Needed: address, size, compiler switches.
        --functions .reddington/functions.toml --functions-sha256 <sha256 of that file> \
        --compiler-dir <compiler folder> --compiler msvc-5.0-sp3 --symbols-from-names --max-masked 0
    ```
-5. Only `SAME` counts. `DIFFERENT` names the first difference.
+5. Only `SAME` is a match. `DIFFERENT` names the first difference and ends with a `DISTANCE` line (see "Score gains").
 6. Work on the first difference only.
 7. After two rounds that do not move the first difference, stop. Leave an `OPEN:` comment with that difference
    and what was tried.
@@ -63,7 +63,7 @@ The compiler is Microsoft C/C++ 7.0, run as C7-R (the recompiled `msc7.exe` with
    ```
    `LIBW.LIB` is the Windows 3.1 import library (`MSVC\LIB\LIBW.LIB` on the Visual C++ 1.0 disc, which the maintainer
    supplies; it is not in this repository). It names the `USER`, `KERNEL` and `GDI` ordinals the program calls.
-3. Only `SAME` counts. The gate resolves every global and call against the program, so a wrong name is
+3. Only `SAME` is a match. The gate resolves every global and call against the program, so a wrong name is
    `DIFFERENT`, with the reason. A call to the wrong Windows function is `DIFFERENT` too, for example
    `GETKEYSTATE is USER.106, the program calls USER.249`.
 4. Declare the Windows functions a source calls in `src/simantw/winapi.h`, as the SDK's `WINDOWS.H` declares them
@@ -73,6 +73,21 @@ The header is `// <segment>:<offset> MATCH flags=/AM /G2 /Ox /Gs size=<n>`.
 
 `SIMANTW.SYM` names public functions and globals only. Every parameter name, every `static` name and every struct
 field name in `src/simantw/` is a guess until a string, a caller or another source says otherwise.
+
+## Score gains
+
+A function that is not a match yet may still be committed as `OPEN`, and it counts as progress when it came closer. The
+gate ends each `DIFFERENT` verdict line with `DISTANCE order=N size=N slots=N regs_local=N regs_eval=N bytes=N`. Lower is
+closer, the fields rank in that order, and all zero is a match. The line holds counts only.
+
+- Commit an `OPEN` function when its `DISTANCE` is lower than the one committed before (compared field by field in that
+  order), or when the function is new.
+- Copy the gate's `DISTANCE ...` line, as printed, into the `OPEN:` comment beside the first difference. Do not put it in
+  the `// 0xVA OPEN flags=... size=N` header line: `tools/progress.py` and `tools/function_list.py` read that line with
+  a strict pattern.
+- Never commit a change that raises a committed distance, or one that drops the `DISTANCE` line.
+- Matched bytes (`SAME`) stay the headline count. `STATUS.md` keeps a short list of score gains: the function, the old
+  distance and the new one.
 
 ## Reporting
 
