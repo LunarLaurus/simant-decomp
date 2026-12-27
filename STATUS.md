@@ -197,7 +197,7 @@ generator in `tools/`: entries were added by hand in its format.
 
 ## 2026-12-27
 
-`SIMANTW.EXE`: the whole list gives `492 SAME ... 2398 resolved references, 0 masked`. New: `/Oxaz` (or `/Oailt`) turns
+`SIMANTW.EXE`: the whole list gives `493 SAME ... 2399 resolved references, 0 masked`. New: `/Oxaz` (or `/Oailt`) turns
 word-fill loops into the program's `rep stosw` (`InitGrassMap`); `/Ox` alone does not. A `volatile` local reproduces the
 frame slot in `FollowCatDir` (a guess at the original). Open on gate gaps: `ClrModePop`, `FindInLionList`, `DecEatB`,
 `GetFromAlist`. An `__inline` helper gives the stored far pointer in `TargetAnt` and `StartLifeTransfer`, and a declaration
@@ -209,3 +209,6 @@ into their sources.
 Sweep every OPEN source for switches before giving up on it (`/Oxaz` first). Eighteen sources that differed only under
 `/Ox` match under `/Oxaz` or `/Oailt`: far pointers loaded with `les`, parameters kept in other registers and frame
 sizes all follow from the switch.
+
+Two things that have closed OPEN sources: a comparison written with the constant first (`0 > x`) can change which
+register the compiler picks, and so can the order of local declarations and of the assignments to them.

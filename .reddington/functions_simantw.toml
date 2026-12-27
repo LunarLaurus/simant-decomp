@@ -3936,3 +3936,11 @@ source = "src/simantw/LostTailR.c"
 address = "6:67ee"
 size = 98
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GrabMap"
+symbol = "_GrabMap"
+source = "src/simantw/GrabMap.c"
+address = "7:6dac"
+size = 64
+flags = "/AM /G2 /Oxaz /Gs"
