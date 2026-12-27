@@ -4304,3 +4304,11 @@ source = "src/simantw/ch_AddEntry.c"
 address = "7:9470"
 size = 706
 flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "DBPack"
+symbol = "_DBPack"
+source = "src/simantw/DBPack.c"
+address = "7:8922"
+size = 547
+flags = "/AM /G2 /Oxaz /Gs"
