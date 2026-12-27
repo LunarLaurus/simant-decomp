@@ -5112,3 +5112,11 @@ source = "src/simantw/GetDir.c"
 address = "5:10cc"
 size = 86
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetSmellT"
+symbol = "_GetSmellT"
+source = "src/simantw/GetSmellT.c"
+address = "6:9612"
+size = 106
+flags = "/AM /G2 /Ox /Gs"
