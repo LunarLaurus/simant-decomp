@@ -50,6 +50,7 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   way (patched gate: `SAME 100 bytes at 2:1902 (resolved 9, masked 0)`).
 - `GBoxFill` waits too (patched gate: `SAME 203 bytes at 2:19e6 (resolved 13, masked 0)`; kit gate:
   `DIFFERENT byte 118 (2:1a5c): an offset into the module's own code: not checked by the 16-bit gate yet`).
+- `win_AutoSize` waits too (patched gate: `SAME 225 bytes at 7:e406 (resolved 20, masked 0)`).
 
 ## Functions that load one selector for several far variables are refused
 

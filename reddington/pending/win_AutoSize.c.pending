@@ -1,4 +1,4 @@
-// 7:e406 OPEN flags=/AM /G2 /Ox /Gs
+// 7:e406 MATCH flags=/AM /G2 /Ox /Ow /Gs size=225
 // The size an object wants, by its type. Member and static names are guesses.
 #include "winapi.h"
 
@@ -14,7 +14,7 @@ struct obj {
     union {
         char text[4];
         HANDLE bitmap;
-        struct { int value; char text[1]; } labelled;
+        struct { int value, other; char text[1]; } labelled;
     } u;
 };
 
