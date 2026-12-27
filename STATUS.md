@@ -198,8 +198,10 @@ generator in `tools/`: entries were added by hand in its format.
 
 ## 2026-12-27
 
-`SIMANTW.EXE`: the whole list gives `277 SAME ... 558 resolved references, 0 masked`. New: `/Oxaz` (or `/Oailt`) turns
+`SIMANTW.EXE`: the whole list gives `287 SAME ... 612 resolved references, 0 masked`. New: `/Oxaz` (or `/Oailt`) turns
 word-fill loops into the program's `rep stosw` (`InitGrassMap`); `/Ox` alone does not. A `volatile` local reproduces the
-frame slot in `FollowCatDir` (a guess at the original). Open on gate gaps: `ClrModePop`, `FindInLionList`, `DecEatB`.
+frame slot in `FollowCatDir` (a guess at the original). Open on gate gaps: `ClrModePop`, `FindInLionList`, `DecEatB`,
+`GetFromAlist`. An `__inline` helper gives the stored far pointer in `TargetAnt` and `StartLifeTransfer`, and a declaration
+in an inner block gives the unused two-byte frame in `SGRand` (both guesses at the original). `SGSRand` is open.
 Open for the maintainer: whether the small built-in tile tables of `MakeKnob`, `MakePlugH` and `MakeClip` may be written
 into their sources.

@@ -9,7 +9,7 @@ gate" come from a gate built from a clone with the patch; they are not scores.
   - `DIFFERENT byte 43 (6:0375): _FlyAwayB is in segment 9, but this access goes through DS, which holds DGROUP (segment 10)`
     (`ClrModePop`)
   - `DIFFERENT byte 19 (6:490b): _EatCountB is in segment 9, but this access goes through DS, which holds DGROUP (segment 10)`
-    (`DecEatB`)
+    (`DecEatB`; `GetFromAlist` too, patched gate: `SAME 72 bytes at 5:2ffe (resolved 5, masked 0)`)
   - `DIFFERENT byte 34 (7:4b34): _LionListX is in segment 9, but this access goes through DS, which holds DGROUP (segment 10)`
     (`FindInLionList`; patched gate: `SAME 69 bytes at 7:4b12 (resolved 6, masked 0); 2 bytes of the module's own data equal the program`)
 - Cause (read in the source): the 16-bit comparison treats every memory operand without an override and without a `BP`

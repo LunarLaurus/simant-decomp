@@ -2216,3 +2216,83 @@ source = "src/simantw/InitGrassMap.c"
 address = "7:2096"
 size = 32
 flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "DetectDisplay"
+symbol = "_DetectDisplay"
+source = "src/simantw/DetectDisplay.c"
+address = "2:00ca"
+size = 65
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "StartLifeTransfer"
+symbol = "_StartLifeTransfer"
+source = "src/simantw/StartLifeTransfer.c"
+address = "5:6744"
+size = 73
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "TargetAnt"
+symbol = "_TargetAnt"
+source = "src/simantw/TargetAnt.c"
+address = "5:66dc"
+size = 73
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DoNextWindow"
+symbol = "_DoNextWindow"
+source = "src/simantw/DoNextWindow.c"
+address = "1:182c"
+size = 74
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "db_SaveObject"
+symbol = "_db_SaveObject"
+source = "src/simantw/db_SaveObject.c"
+address = "7:8542"
+size = 72
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetFreeHandle"
+symbol = "_GetFreeHandle"
+source = "src/simantw/GetFreeHandle.c"
+address = "7:8ec4"
+size = 72
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "fracCOS"
+symbol = "_fracCOS"
+source = "src/simantw/fracCOS.c"
+address = "7:6a0e"
+size = 74
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "Punt"
+symbol = "_Punt"
+source = "src/simantw/Punt.c"
+address = "2:18be"
+size = 67
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SGRand"
+symbol = "_SGRand"
+source = "src/simantw/SGRand.c"
+address = "5:14a4"
+size = 39
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "IsItFood"
+symbol = "_IsItFood"
+source = "src/simantw/IsItFood.c"
+address = "6:2d1a"
+size = 51
+flags = "/AM /G2 /Ox /Gs"

@@ -45,6 +45,11 @@ HANDLE __far __pascal SelectPalette(HANDLE dc, HANDLE palette, int forceBackgrou
 HANDLE __far __pascal SelectObject(HANDLE dc, HANDLE object);
 int __far __pascal ReleaseDC(HWND wnd, HANDLE dc);
 
+HWND __far __pascal GetDesktopWindow(void);
+HANDLE __far __pascal GetDC(HWND wnd);
+int __far __pascal GetDeviceCaps(HANDLE dc, int index);
+int __far __pascal wvsprintf(char __far *buffer, const char __far *format, const void __far *args);
+
 typedef int (__far __pascal *FARPROC)();
 typedef struct tagMSG { HWND hwnd; WORD message; WORD wParam; long lParam; DWORD time; POINT pt; } MSG;
 int __far __pascal KillTimer(HWND wnd, int id);
