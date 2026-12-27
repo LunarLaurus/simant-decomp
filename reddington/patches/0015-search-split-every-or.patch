@@ -1,0 +1,107 @@
+From bca519a10ecde1aa1d295d7b481dd65cc5175d58 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:33:07 +0000
+Subject: [PATCH] permute: search splits every joined test before it guesses
+
+split-condition is applied at random, one site at a time, so a function whose compiler keeps each test apart needs
+several lucky choices. One spelling with every leaving "||" split is now tried with the drafts.
+---
+ internal/permute/rewrites.go  | 19 ++++++++++++++++++
+ internal/permute/search.go    |  6 ++++++
+ internal/permute/seed_test.go | 37 +++++++++++++++++++++++++++++++++++
+ 3 files changed, 62 insertions(+)
+ create mode 100644 internal/permute/seed_test.go
+
+diff --git a/internal/permute/rewrites.go b/internal/permute/rewrites.go
+index 00e9db2..03f1c9c 100644
+--- a/internal/permute/rewrites.go
++++ b/internal/permute/rewrites.go
+@@ -621,6 +621,25 @@ func splitCondition(c *change) bool {
+ 	return true
+ }
+ 
++// splitEveryOr splits each "if (a || b)" whose arm leaves, however many there are.
++func splitEveryOr(c *change) bool {
++	split := false
++	for range 64 { // a bound, far above any condition a function holds
++		p, ok := c.pick(c.places(), func(p place) bool {
++			s := p.stmt()
++			return s.Kind == csrc.If && len(s.Else) == 0 && s.E.Op == csrc.Binary && s.E.Text == "||" && len(s.Body) == 1 && leaves(s.Body[0])
++		})
++		if !ok {
++			break
++		}
++		s := p.stmt()
++		p.replace(1, &csrc.Stmt{Kind: csrc.If, E: s.E.Kids[0], Body: csrc.CloneList(s.Body)},
++			&csrc.Stmt{Kind: csrc.If, E: s.E.Kids[1], Body: s.Body})
++		split = true
++	}
++	return split
++}
++
+ // flipIf: the arms of an if change places; so do an arm that leaves and the code behind it, when that leaves too.
+ func flipIf(c *change) bool {
+ 	rest := func(p place) int {
+diff --git a/internal/permute/search.go b/internal/permute/search.go
+index 3e9fb08..c609f5e 100644
+--- a/internal/permute/search.go
++++ b/internal/permute/search.go
+@@ -223,6 +223,12 @@ func Search(o Options, drafts []*csrc.File, compile Compile) (Result, error) {
+ 			tidy(c.f)
+ 			first = add(first, c.f)
+ 		}
++		// A compiler that keeps separate tests apart needs every one split, which random choices reach only slowly.
++		c = &change{f: d.Clone(), r: rand.New(rand.NewSource(o.Seed))} //nolint:gosec // G404: as above
++		if splitEveryOr(c) {
++			tidy(c.f)
++			first = add(first, c.f)
++		}
+ 	}
+ 	for len(first) > 0 {
+ 		n := min(o.Batch, len(first))
+diff --git a/internal/permute/seed_test.go b/internal/permute/seed_test.go
+new file mode 100644
+index 0000000..a363f87
+--- /dev/null
++++ b/internal/permute/seed_test.go
+@@ -0,0 +1,37 @@
++package permute
++
++import (
++	"strings"
++	"testing"
++
++	"reddington/internal/csrc"
++)
++
++// splitOnly is near only when no condition of the text joins two tests.
++type splitOnly struct{ text string }
++
++func (s splitOnly) Same() bool             { return !strings.Contains(s.text, "||") }
++func (s splitOnly) Distance() float64      { return float64(strings.Count(s.text, "||")) }
++func (s splitOnly) Wrong() map[int]float64 { return nil }
++
++func TestSearchTriesEveryJoinedTestSplitBeforeItGuesses(t *testing.T) {
++	f, err := csrc.Parse("int f(int x, int y)\n{\n\tif (x < 0 || x > 63 || y < 0 || y > 31)\n\t\treturn 0;\n\treturn 1;\n}\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	compile := func(texts []string) ([]Compiled, error) {
++		out := make([]Compiled, len(texts))
++		for i, text := range texts {
++			code := splitOnly{text}
++			out[i] = Compiled{Index: i, Code: code, Equal: code.Same}
++		}
++		return out, nil
++	}
++	res, err := Search(Options{Seed: 1, Tries: 1, Batch: 4, Furthest: 100}, []*csrc.File{f}, compile)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !res.Found || res.Tried > 2 || strings.Count(res.Source, "return 0;") != 4 {
++		t.Errorf("found %v after %d spellings:\n%s", res.Found, res.Tried, res.Source)
++	}
++}
+-- 
+2.43.0
+

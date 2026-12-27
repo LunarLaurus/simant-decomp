@@ -180,3 +180,8 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   DGROUP (segment 10)` (`DecEatB`; the other five fail the same way).
 - Patched gate: `SAME` for `DecEatB`, `ClrModePop`, `FindInLionList`, `GetFromAlist`, `KillAntLion` and
   `AddMsgBalloon`. Not counted; the sources are in `reddington/pending/`.
+
+## `search` splits a joined test one random site at a time
+
+- Case: `GetSmellT` needed one `||` condition split into four tests. The search found it after 857 spellings.
+- Patch: `reddington/patches/0015-search-split-every-or.patch` (applies after 0014). Its test fails without the fix.
