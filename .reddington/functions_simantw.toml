@@ -4192,3 +4192,11 @@ source = "src/simantw/gr_CenterStrInRectClear.c"
 address = "2:4816"
 size = 217
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "gr_JustifyStrInRect"
+symbol = "_gr_JustifyStrInRect"
+source = "src/simantw/gr_JustifyStrInRect.c"
+address = "7:b300"
+size = 234
+flags = "/AM /G2 /Ox /Gs"

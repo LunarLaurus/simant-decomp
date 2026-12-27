@@ -1,4 +1,4 @@
-// 7:b300 OPEN flags=/AM /G2 /Ox /Gs
+// 7:b300 MATCH flags=/AM /G2 /Ox /Gs size=234
 // Draws a string centred, left or right in a rectangle; the last way also clears the rest of the line. Parameter,
 // local and type names are guesses.
 struct rect { int left, top, right, bottom; };
@@ -15,7 +15,7 @@ extern void __far GBoxFill(int left, int top, int right, int bottom, int color);
 void __far gr_JustifyStrInRect(struct rect __far *r, char __far *string, int how)
 {
     struct rect line;
-    int x, y;
+    int x;
 
     line = *r;
     switch (how) {
@@ -32,10 +32,10 @@ void __far gr_JustifyStrInRect(struct rect __far *r, char __far *string, int how
     }
     if (x < line.left)
         x = line.left;
-    y = (line.bottom - font_FontHeight() + line.top) / 2;
-    font_PrintStr(x, y, string);
+    line.top = (line.bottom - font_FontHeight() + line.top) / 2;
+    font_PrintStr(x, line.top, string);
     if (how == 3) {
-        GBoxFill(lastStrPos.x, y, r->right, fontHeight + y, _backColor);
-        GBoxFill(r->left, y, x, fontHeight + y, _backColor);
+        GBoxFill(lastStrPos.x, line.top, r->right, fontHeight + line.top, _backColor);
+        GBoxFill(r->left, line.top, x, fontHeight + line.top, _backColor);
     }
 }
