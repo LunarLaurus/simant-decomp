@@ -1,0 +1,184 @@
+From a4f284e3c27d3cb2996a169899dbd2c21edaf807 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 20:18:45 +0000
+Subject: [PATCH] feat: read OMF BAKPAT records
+
+Gap: Microsoft C writes record 0xB2 without optimisation, and the reader
+refused the object, so no function compiled that way could be gated.
+
+The record's additions are applied to the segment data after every data
+record has been read.
+---
+ internal/adapters/x86/omf/bakpat_test.go | 49 +++++++++++++++++
+ internal/adapters/x86/omf/omf.go         | 67 +++++++++++++++++++++++-
+ internal/adapters/x86/omf/omf_test.go    |  2 +-
+ 3 files changed, 115 insertions(+), 3 deletions(-)
+ create mode 100644 internal/adapters/x86/omf/bakpat_test.go
+
+diff --git a/internal/adapters/x86/omf/bakpat_test.go b/internal/adapters/x86/omf/bakpat_test.go
+new file mode 100644
+index 0000000..1de79de
+--- /dev/null
++++ b/internal/adapters/x86/omf/bakpat_test.go
+@@ -0,0 +1,49 @@
++package omf
++
++import (
++	"errors"
++	"testing"
++
++	"reddington/internal/adapters/x86/x86fixture"
++)
++
++// bakpatted is build16 with one more record before its MODEND.
++func bakpatted(body []byte) []byte {
++	raw := build16()
++	end := len(raw) - len(x86fixture.OMFRecord(0x8A, []byte{0}))
++	out := append(append([]byte(nil), raw[:end]...), x86fixture.OMFRecord(0xB2, body)...)
++	return append(out, raw[end:]...)
++}
++
++func TestABackpatchAddsItsValueAtItsPlace(t *testing.T) {
++	// Segment 1, words: add 0x1234 at offset 6 and 0xffff (that is, -1) at offset 9, where 0 stands.
++	obj, err := Parse(bakpatted([]byte{1, 1, 6, 0, 0x34, 0x12, 9, 0, 0xff, 0xff}))
++	if err != nil {
++		t.Fatal(err)
++	}
++	f, err := obj.Find("_f")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if got := f.Bytes[6:8]; got[0] != 0x34 || got[1] != 0x12 {
++		t.Errorf("bytes at 6: % x", got)
++	}
++	if got := f.Bytes[9:11]; got[0] != 0xff || got[1] != 0xff {
++		t.Errorf("bytes at 9: % x", got)
++	}
++}
++
++func TestABackpatchThatCannotBeAppliedIsAnError(t *testing.T) {
++	for name, c := range map[string]struct {
++		body []byte
++		want error
++	}{
++		"past the data":    {[]byte{1, 1, 0x40, 0, 1, 0}, ErrCorrupt},
++		"unknown location": {[]byte{1, 3, 6, 0, 1, 0}, ErrUnsupported},
++		"cut off":          {[]byte{1, 1, 6, 0, 1}, ErrCorrupt},
++	} {
++		if _, err := Parse(bakpatted(c.body)); !errors.Is(err, c.want) {
++			t.Errorf("%s: got %v", name, err)
++		}
++	}
++}
+diff --git a/internal/adapters/x86/omf/omf.go b/internal/adapters/x86/omf/omf.go
+index 08200d2..7e53253 100644
+--- a/internal/adapters/x86/omf/omf.go
++++ b/internal/adapters/x86/omf/omf.go
+@@ -145,7 +145,9 @@ type parser struct {
+ 	// tthreads are the target threads set by FIXUPP THREAD subrecords.
+ 	tthreads [4]struct{ method, datum int }
+ 	cur      *dataRec
+-	sawEnd   bool
++	// backpatches are BAKPAT additions, applied once every data record has been read.
++	backpatches []backpatch
++	sawEnd      bool
+ }
+ 
+ // Parse reads one OMF object module. It never panics on malformed input: every fault is returned as an error that wraps
+@@ -184,6 +186,9 @@ func Parse(data []byte) (*object.Object, error) {
+ 	if !p.sawEnd {
+ 		return nil, fmt.Errorf("%w: no MODEND record (the object is cut off)", ErrCorrupt)
+ 	}
++	if err := p.backpatch(); err != nil {
++		return nil, err
++	}
+ 	p.obj.Externs = p.externs[1:]
+ 	return p.obj, nil
+ }
+@@ -256,7 +261,9 @@ func (p *parser) record(typ byte, b []byte) error {
+ 		return nil
+ 	case recCOMDAT &^ 1:
+ 		return fmt.Errorf("%w: COMDAT records (Microsoft-style communal data)", ErrUnsupported)
+-	case recLCOMDEF &^ 1, recCEXTDEF &^ 1, recBAKPAT &^ 1, recNBKPAT &^ 1:
++	case recBAKPAT &^ 1:
++		p.bakpat(r, big)
++	case recLCOMDEF &^ 1, recCEXTDEF &^ 1, recNBKPAT &^ 1:
+ 		// These renumber externals or patch data after the fact, so skipping them would give wrong bytes.
+ 		return fmt.Errorf("%w: record type %#x", ErrUnsupported, typ)
+ 	default:
+@@ -643,3 +650,59 @@ func (p *parser) mark(dataOff, w int, fx object.Fixup) error {
+ 	}
+ 	return nil
+ }
++
++// backpatch is one BAKPAT entry: value is added to the width bytes at off in segment seg.
++type backpatch struct {
++	seg, width int
++	off, value uint32
++}
++
++// bakpat reads a BAKPAT record, which Microsoft's compiler writes without optimisation to fill in forward references:
++// a segment index, a location type (0 a byte, 1 a word, 2 a doubleword), then pairs of an offset and the value to add
++// there. Offsets and values are 2 bytes, or 4 in the 32-bit form.
++func (p *parser) bakpat(r *rec, big bool) {
++	segIdx := r.index()
++	kind := r.u8()
++	if r.err != nil {
++		return
++	}
++	if kind > 2 {
++		r.err = fmt.Errorf("%w: BAKPAT location type %d", ErrUnsupported, kind)
++		return
++	}
++	seg, err := p.segment(segIdx)
++	if err != nil {
++		r.err = err
++		return
++	}
++	field := 2
++	if big {
++		field = 4
++	}
++	for r.more() {
++		off, value := r.uN(field), r.uN(field)
++		if r.err != nil {
++			return
++		}
++		p.backpatches = append(p.backpatches, backpatch{seg: seg, width: 1 << kind, off: off, value: value})
++	}
++}
++
++// backpatch applies the BAKPAT additions to the segments' data.
++func (p *parser) backpatch() error {
++	for _, b := range p.backpatches {
++		data := p.obj.Segments[b.seg].Data
++		if uint64(b.off)+uint64(b.width) > uint64(len(data)) {
++			return fmt.Errorf("%w: a BAKPAT reaches past the data of segment %q", ErrCorrupt, p.obj.Segments[b.seg].Name)
++		}
++		var v uint32
++		for i := b.width - 1; i >= 0; i-- {
++			v = v<<8 | uint32(data[int(b.off)+i])
++		}
++		v += b.value
++		for i := 0; i < b.width; i++ {
++			data[int(b.off)+i] = byte(v >> (8 * i))
++		}
++	}
++	return nil
++}
+diff --git a/internal/adapters/x86/omf/omf_test.go b/internal/adapters/x86/omf/omf_test.go
+index 1afbce1..5e502e1 100644
+--- a/internal/adapters/x86/omf/omf_test.go
++++ b/internal/adapters/x86/omf/omf_test.go
+@@ -261,7 +261,7 @@ func TestDataCommunalIsNotAFunction(t *testing.T) {
+ }
+ 
+ func TestRecordsThatChangeNumberingOrDataAreUnsupported(t *testing.T) {
+-	for _, typ := range []byte{0xB8, 0xBC, 0xB2, 0xB3, 0xC8, 0xC9} {
++	for _, typ := range []byte{0xB8, 0xBC, 0xC8, 0xC9} {
+ 		raw := x86fixture.OMFRecord(0x80, x86fixture.OMFName("t"))
+ 		raw = append(raw, x86fixture.OMFRecord(typ, []byte{0, 0, 0})...)
+ 		raw = append(raw, x86fixture.OMFRecord(0x8A, []byte{0})...)
+-- 
+2.43.0
+

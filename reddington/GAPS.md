@@ -87,3 +87,11 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Cause: `check16` never measures the distance, so two attempts that are not SAME cannot be ranked.
 - Patch: `reddington/patches/0005-report-distance-for-16-bit.patch` (applies after 0004, on v0.92.0 and v0.95.0). The
   `DISTANCE` lines in the OPEN comments come from a gate built with it. It only measures; it changes no verdict.
+
+## An object with a BAKPAT record is refused
+
+- Gate line: `COMPILE-FAILED compile failed: record type 0xb2 at byte 494: unsupported OMF feature: record type 0xb2`.
+- Cause: without optimisation (`/Od`, or no `/O` switch) C 7.0 fills in forward references with BAKPAT records, which
+  the object reader refuses.
+- Patch: `reddington/patches/0006-read-omf-backpatch-records.patch` (applies after 0005, on v0.92.0 and v0.95.0).
+- No function is held on it: it was met while trying switches, and no module is yet known to be compiled that way.
