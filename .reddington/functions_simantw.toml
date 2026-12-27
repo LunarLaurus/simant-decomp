@@ -3992,3 +3992,27 @@ source = "src/simantw/CleanUp.c"
 address = "1:0050"
 size = 186
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GotoBQueen"
+symbol = "_GotoBQueen"
+source = "src/simantw/GotoBQueen.c"
+address = "1:aab6"
+size = 205
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GotoSpider"
+symbol = "_GotoSpider"
+source = "src/simantw/GotoSpider.c"
+address = "1:a844"
+size = 205
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GotoMyAnt"
+symbol = "_GotoMyAnt"
+source = "src/simantw/GotoMyAnt.c"
+address = "1:a764"
+size = 224
+flags = "/AM /G2 /Ox /Gs"
