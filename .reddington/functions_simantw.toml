@@ -4441,3 +4441,19 @@ address = "1:5464"
 size = 197
 flags = "/AM /G2 /Ox /Ow /Gs"
 
+
+[[function]]
+name = "FinishDiagStep"
+symbol = "_FinishDiagStep"
+source = "src/simantw/FinishDiagStep.c"
+address = "7:7676"
+size = 215
+flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "MoveMyLife"
+symbol = "_MoveMyLife"
+source = "src/simantw/MoveMyLife.c"
+address = "5:65fa"
+size = 217
+flags = "/AM /G2 /Ox /Ow /Gs"
