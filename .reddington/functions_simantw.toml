@@ -4473,3 +4473,11 @@ source = "src/simantw/CustomerIDDialog.c"
 address = "1:6954"
 size = 227
 flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "InitSimYard"
+symbol = "_InitSimYard"
+source = "src/simantw/InitSimYard.c"
+address = "7:1378"
+size = 304
+flags = "/AM /G2 /Ox /Ow /Gs"
