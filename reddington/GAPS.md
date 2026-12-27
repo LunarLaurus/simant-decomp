@@ -48,6 +48,23 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   Not counted; the source is `reddington/pending/DoUserButtonUpdate.c.pending`. `CreateMonoSolidBrush` waits the same
   way (patched gate: `SAME 100 bytes at 2:1902 (resolved 9, masked 0)`).
 
+## Functions that load one selector for several far variables are refused
+
+- Gate line: `COMPILE-FAILED source refused: src/simantw/CompactListA.c contains the forbidden token "__based"`.
+- Cause: the program loads a segment register once and reads several far arrays through it. C 7.0 does that for
+  `extern ... __based(__segname("NAME"))` declarations, and loads each array's segment again for plain `__far` ones.
+  The source scan refuses the keyword. `FindInAList`, `ClearLifeB`, `ClearLifeR`, `DrownBList`, `DrownRList`,
+  `KillTailB` and `KillTailR` are `OPEN` in `src/simantw/` for this reason.
+- Patch: `reddington/patches/0004-allow-based-segment-externs.patch` (applies after 0003). A list entry with
+  `based_externs = true` lets that source declare one based extern to a line. The gate requires each to be referred to
+  by its own name and to be in the program segment that its NAME's selector loads. Other uses of `__based` stay
+  refused.
+- The segment names in the sources (`SEG8`, `SEG9`) are guesses; only which variables share one is measured.
+- Waiting on it, each `SAME` with the patched gate, not counted: `AddAntToAList`, `AddAntToBList`, `AddAntToRList`
+  (89 bytes each), `ClearLifeB`, `ClearLifeR` (83), `CompactListA`, `CompactListB`, `CompactListR` (99), `DoAntSimB`,
+  `DoAntSimR` (95), `DrownBList`, `DrownRList` (79), `FillHolesBN`, `FillHolesRN` (102), `FindInAList` (68),
+  `KillTailB`, `KillTailR` (45) and `MakeRedInitiator` (88).
+
 ## Routines that look like separate assembly files
 
 - `FlipWord`, `FlipLong`, `invert`, `UnpackSetBuf`, `MemRChr`, `ClearBuffer` and `DoInt3` have no compiler-style epilogue

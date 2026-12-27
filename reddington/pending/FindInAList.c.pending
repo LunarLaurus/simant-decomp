@@ -1,0 +1,20 @@
+// 5:2c42 MATCH flags=/AM /G2 /Ox /Gs size=68
+// (mov ax, seg; mov ds, ax) and reads them through ds, where the compiler loads each extern __far array's segment
+// again. Declaring the three arrays as based on one segment name (the compiler's based-pointer keyword) gives the
+// exe's code exactly, but the gate refuses a source with that keyword ("forbidden token"). ListIndexA, AlistX, AlistY and AlistT are named by SIMANTW.SYM (9:80f0,
+extern int __far ListIndexA;
+extern unsigned char __based(__segname("SEG8")) AlistX[1000];
+extern unsigned char __based(__segname("SEG8")) AlistY[1000];
+extern unsigned char __based(__segname("SEG8")) AlistT[1000];
+
+int __far FindInAList(int x, int y)
+{
+    int i = ListIndexA;
+
+    while (i > 0) {
+        i--;
+        if (AlistX[i] == x && AlistY[i] == y && AlistT[i] != 0)
+            return i;
+    }
+    return -1;
+}

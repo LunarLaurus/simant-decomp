@@ -1,0 +1,393 @@
+From d9d74ed6e0de9cbed51f779e987648cb718b03c3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 17:42:05 +0000
+Subject: [PATCH] feat: allow based segment externs in the 16-bit gate
+
+Gap: a function that loads one selector for several far variables needs
+__based(__segname("NAME")) on them, and the gate refused the keyword.
+
+A list entry with based_externs = true lets that source declare one based
+extern to a line. The gate requires each to be referred to by its own name
+and to be in the program segment that the NAME selector loads. Every other
+use of __based stays refused. Beside such sources, a source may include
+only headers.
+---
+ cmd/reddington-x86gate/main.go            |  3 +
+ internal/adapters/x86/gate/based.go       | 84 ++++++++++++++++++++
+ internal/adapters/x86/gate/based_test.go  | 97 +++++++++++++++++++++++
+ internal/adapters/x86/gate/compile.go     |  9 ++-
+ internal/adapters/x86/gate/functions.go   |  2 +
+ internal/adapters/x86/gate/gate16.go      | 17 ++++
+ internal/adapters/x86/gate/scan.go        | 17 ++--
+ internal/adapters/x86/gate/types.go       |  2 +
+ internal/adapters/x86/x86fixture/omf16.go |  5 ++
+ 9 files changed, 230 insertions(+), 6 deletions(-)
+ create mode 100644 internal/adapters/x86/gate/based.go
+ create mode 100644 internal/adapters/x86/gate/based_test.go
+
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index b87ecc1..5da90b3 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -164,6 +164,9 @@ func (c *common) load(stderr io.Writer) (gate.Config, []gate.Function, error) {
+ 		if fn.InlineAsm {
+ 			cfg.AsmSources = append(cfg.AsmSources, fn.Source)
+ 		}
++		if fn.BasedExterns {
++			cfg.BasedSources = append(cfg.BasedSources, fn.Source)
++		}
+ 	}
+ 	if cfg.Compiler != "" {
+ 		ev, err := gate.CheckEvidence(cfg.Target, cfg.Compiler, cfg.ObjFormat)
+diff --git a/internal/adapters/x86/gate/based.go b/internal/adapters/x86/gate/based.go
+new file mode 100644
+index 0000000..79ad34e
+--- /dev/null
++++ b/internal/adapters/x86/gate/based.go
+@@ -0,0 +1,84 @@
++package gate
++
++import (
++	"fmt"
++	"regexp"
++	"strings"
++
++	"reddington/internal/adapters/x86/object"
++)
++
++// Microsoft C 7.0 loads a segment register once for several far variables only when it is told they share a segment,
++// which a source says with __based(__segname("NAME")). __based can also place data at a chosen address, so the gate takes
++// one form of it alone: one extern variable or array to a line, in the function's own source. Nothing is defined, so
++// nothing is placed; and the gate checks that every variable so declared is, in the program, in the segment the program
++// loads for NAME.
++var basedDeclRe = regexp.MustCompile(`^[ \t]*extern[ \t]+[A-Za-z_][A-Za-z_0-9 \t]*[ \t]__based[ \t]*\([ \t]*__segname[ \t]*` +
++	`\([ \t]*"([A-Za-z_][A-Za-z_0-9]*)"[ \t]*\)[ \t]*\)[ \t]*([A-Za-z_][A-Za-z_0-9]*)[ \t]*(?:\[[ \t0-9]*\][ \t]*)*;[ \t\r]*$`)
++
++// basedDecl is one based extern: the variable's C name and the segment name it was declared with.
++type basedDecl struct{ name, segment string }
++
++var headerIncludeRe = regexp.MustCompile(`^[ \t]*#[ \t]*include[ \t]+(?:"[^"]+\.[hH]"|<[^>]+\.[hH]>)[ \t\r]*$`)
++
++// includesOtherThanHeaders refuses a source that includes anything but a header: another source that may hold assembly or
++// a based extern would bring it into a function whose entry does not say so.
++func includesOtherThanHeaders(src []byte) string {
++	for _, line := range strings.Split(string(src), "\n") {
++		t := strings.TrimLeft(line, " \t")
++		if strings.HasPrefix(t, "#") && strings.HasPrefix(strings.TrimLeft(t[1:], " \t"), "include") && !headerIncludeRe.MatchString(line) {
++			return fmt.Sprintf("source refused: only headers may be included here, not %q", strings.TrimSpace(line))
++		}
++	}
++	return ""
++}
++
++// stripBased returns src with each based extern line blanked, and those declarations. A line that continues the line
++// before it is left as it is, since it may be part of a macro.
++func stripBased(src []byte) ([]byte, []basedDecl) {
++	lines := strings.Split(string(src), "\n")
++	var decls []basedDecl
++	continued := false
++	for i, line := range lines {
++		m := basedDeclRe.FindStringSubmatch(line)
++		if m != nil && !continued {
++			decls = append(decls, basedDecl{name: m[2], segment: m[1]})
++			lines[i] = ""
++		}
++		end := strings.TrimRight(line, " \t\r")
++		continued = strings.HasSuffix(end, `\`) || strings.HasSuffix(end, "??/")
++	}
++	return []byte(strings.Join(lines, "\n")), decls
++}
++
++// checkBased checks each based extern of the function's source against the program: the function refers to it by that
++// name (so a macro has not renamed it), the symbol map names it, and it is in the segment the selector of NAME names.
++func (c *compare16) checkBased(f object.Function) string {
++	for _, d := range c.based {
++		symbol := "_" + d.name
++		used := false
++		for _, fx := range f.Fixups {
++			used = used || fx.Symbol == symbol
++		}
++		if !used {
++			return fmt.Sprintf("%s is declared __based, but the function has no reference to %s", d.name, symbol)
++		}
++		a, ok := c.syms[symbol]
++		if !ok {
++			return fmt.Sprintf("%s is declared __based, but the symbol map does not name it", d.name)
++		}
++		loaded := 0
++		for ls, s := range c.obj.Segments {
++			if s.Name == d.segment && farClass(s) {
++				loaded = c.farSeg[ls]
++			}
++		}
++		if loaded == 0 {
++			return fmt.Sprintf("%s is based on %q, whose selector the function never loads", d.name, d.segment)
++		}
++		if int(a>>16) != loaded {
++			return fmt.Sprintf("%s is in segment %d, but it is based on %q, which is segment %d", d.name, a>>16, d.segment, loaded)
++		}
++	}
++	return ""
++}
+diff --git a/internal/adapters/x86/gate/based_test.go b/internal/adapters/x86/gate/based_test.go
+new file mode 100644
+index 0000000..961f06a
+--- /dev/null
++++ b/internal/adapters/x86/gate/based_test.go
+@@ -0,0 +1,97 @@
++package gate
++
++import (
++	"os"
++	"testing"
++
++	fx "reddington/internal/adapters/x86/x86fixture"
++)
++
++func TestOnlyAListedSourceMayDeclareABasedExtern(t *testing.T) {
++	t.Chdir(t.TempDir())
++	src := "extern unsigned char __based(__segname(\"S\")) a[];\nextern int __based(__segname(\"S\")) b;\n"
++	if err := os.WriteFile("a.c", []byte(src), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	if err := scanTree(".", nil, "a.c"); err != nil {
++		t.Errorf("the listed source was refused: %v", err)
++	}
++	if err := ScanTree("."); err == nil {
++		t.Error("another file with a based extern was accepted")
++	}
++}
++
++func TestOtherUsesOfBasedStayRefused(t *testing.T) {
++	for _, src := range []string{
++		"int __based(__segname(\"S\")) x;",
++		"extern int __based(__segname(\"S\")) x = 1;",
++		"extern int __based(__segname(\"S\")) x, y;",
++		"extern int __based((__segment)0x40) x;",
++		"extern int __based(__segname(\"S\")) *p;",
++		"static int __based(__segname(\"_CODE\")) x;",
++		"#define D \\\nextern int __based(__segname(\"S\")) x;",
++		"#define B __based",
++	} {
++		rest, _ := stripBased([]byte(src))
++		if scanSource(rest, false) == "" {
++			t.Errorf("%q was accepted", src)
++		}
++	}
++}
++
++// based16 is "extern int __based(__segname("S")) x; x = ax;": the selector of S comes from a CONST word the loader fills.
++func based16(t *testing.T, selectorSegment uint16, symbolSegment int, source string) Verdict {
++	t.Helper()
++	code := []byte{0x8e, 0x06, 0xe2, 0x00, 0x26, 0xa3, 0x10, 0x00, 0xcb}
++	seg1 := make([]byte, 0x40)
++	copy(seg1[0x10:], code)
++	prog := fx.NE([]fx.NESegment{
++		{Code: true, Data: seg1},
++		{Data: make([]byte, 0x200), Relocs: []fx.NEReloc{
++			{Source: fx.NESourceSegment, Flags: fx.NETargetInternal, Sites: []uint16{0xe2}, Target1: selectorSegment},
++		}},
++		{Data: make([]byte, 0x20)},
++		{Data: make([]byte, 0x20)},
++	}, nil, nil, nil)
++	m := fx.Module16{
++		Name: "F", Code: []byte{0x8e, 0x06, 0, 0, 0x26, 0xa3, 0, 0, 0xcb},
++		Refs:  []fx.Ref16{{Offset: 2, Loc: fx.OMFOffset16, Segment: "CONST"}, {Offset: 6, Loc: fx.OMFOffset16, Symbol: "_x"}},
++		Const: []byte{0, 0}, ConstRefs: []fx.Ref16{{Offset: 0, Loc: fx.OMFSegment, Segment: "FAR"}}, Based: "S",
++	}
++	cfg := workspace16(t, prog)
++	if err := os.WriteFile("f.c", []byte(source), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	cfg.Function.Size = len(code)
++	cfg.Function.BasedExterns = true
++	cfg.Symbols = map[string]uint32{"_F": 1<<16 | 0x10, "_x": uint32(symbolSegment)<<16 | 0x10}
++	v, _ := check16Verdict(t, cfg, m)
++	return v
++}
++
++const basedSrc = "extern int __based(__segname(\"S\")) x;\n"
++
++func TestSixteenBitABasedExternMustBeInTheSegmentTheProgramLoads(t *testing.T) {
++	if v := based16(t, 3, 3, basedSrc); !v.Same || v.Masked != 0 {
++		t.Fatalf("verdict %+v", v)
++	}
++	for name, v := range map[string]Verdict{
++		"the program loads another segment":  based16(t, 4, 3, basedSrc),
++		"a declared name is not referred to": based16(t, 3, 3, basedSrc+"extern int __based(__segname(\"S\")) y;\n"),
++	} {
++		if v.Same {
++			t.Errorf("%s: SAME: %s", name, v.Reason)
++		}
++	}
++}
++
++func TestASourceNextToABasedOneMayIncludeOnlyHeaders(t *testing.T) {
++	if why := includesOtherThanHeaders([]byte("#include \"a.h\"\n#include <b.H>\n")); why != "" {
++		t.Error(why)
++	}
++	for _, src := range []string{`#include "a.c"`, " # include INC"} {
++		if includesOtherThanHeaders([]byte(src)) == "" {
++			t.Errorf("%q was accepted", src)
++		}
++	}
++}
+diff --git a/internal/adapters/x86/gate/compile.go b/internal/adapters/x86/gate/compile.go
+index ca28a28..67b0feb 100644
+--- a/internal/adapters/x86/gate/compile.go
++++ b/internal/adapters/x86/gate/compile.go
+@@ -48,7 +48,14 @@ func Compile(ctx context.Context, cfg Config, run Runner) (*object.Object, error
+ 	if fn.InlineAsm {
+ 		asmSources = append([]string{fn.Source}, asmSources...)
+ 	}
+-	if err := scanTree(".", asmSources); err != nil {
++	var basedSources []string
++	if prof.Family == "msc16" { // only the 16-bit gate checks where a based extern lands
++		basedSources = cfg.BasedSources
++		if fn.BasedExterns {
++			basedSources = append([]string{fn.Source}, basedSources...)
++		}
++	}
++	if err := scanTree(".", asmSources, basedSources...); err != nil {
+ 		return nil, err
+ 	}
+ 
+diff --git a/internal/adapters/x86/gate/functions.go b/internal/adapters/x86/gate/functions.go
+index 6247eeb..f59e074 100644
+--- a/internal/adapters/x86/gate/functions.go
++++ b/internal/adapters/x86/gate/functions.go
+@@ -47,6 +47,8 @@ type Function struct {
+ 	// (_asm, __asm, asm). Byte emission (_emit, __emit__, .byte), naked and __based stay refused. It takes effect only
+ 	// from the function list, which is pinned.
+ 	InlineAsm bool `toml:"inline_asm"`
++	// BasedExterns says this entry's source declares based externs (see based.go), which the source scan then allows in it.
++	BasedExterns bool `toml:"based_externs"`
+ 
+ 	// Address is AddressText parsed; LoadFunctions fills it.
+ 	Address uint32 `toml:"-"`
+diff --git a/internal/adapters/x86/gate/gate16.go b/internal/adapters/x86/gate/gate16.go
+index 7e7fe45..26f3931 100644
+--- a/internal/adapters/x86/gate/gate16.go
++++ b/internal/adapters/x86/gate/gate16.go
+@@ -87,10 +87,24 @@ func check16(ctx context.Context, cfg Config, run Runner) (Verdict, error) {
+ 	}
+ 	c := &compare16{img: img, obj: obj, seg: int(seg), off: int(off), syms: cfg.Symbols, imports: cfg.Imports,
+ 		bssBase: map[int]int{}}
++	src, err := os.ReadFile(cfg.Function.Source)
++	if err != nil {
++		return Verdict{}, fmt.Errorf("read source: %w", err)
++	}
++	if cfg.Function.BasedExterns {
++		_, c.based = stripBased(src)
++	}
++	if len(cfg.AsmSources)+len(cfg.BasedSources) > 0 || cfg.Function.BasedExterns {
++		if why := includesOtherThanHeaders(src); why != "" {
++			return Verdict{}, errors.New(why)
++		}
++	}
+ 	return c.run(f, target, cfg.Function, cfg.MaxMasked), nil
+ }
+ 
+ type compare16 struct {
++	// based are the based externs of the function's source.
++	based    []basedDecl
+ 	img      *ne.Image
+ 	obj      *object.Object
+ 	seg, off int
+@@ -193,6 +207,9 @@ func (c *compare16) run(f object.Function, target []byte, fn Function, maxMasked
+ 			return fault(u.pos, why)
+ 		}
+ 	}
++	if why := c.checkBased(f); why != "" {
++		return fault(0, why)
++	}
+ 	relocs := c.img.Segments[c.seg-1].Relocs
+ 	for i := range target {
+ 		if _, ok := relocs[uint16(c.off+i)]; ok && !covered[i] { //nolint:gosec // G115: inside a 64 KiB segment
+diff --git a/internal/adapters/x86/gate/scan.go b/internal/adapters/x86/gate/scan.go
+index a9e95ba..a1b1ff9 100644
+--- a/internal/adapters/x86/gate/scan.go
++++ b/internal/adapters/x86/gate/scan.go
+@@ -105,15 +105,19 @@ func ScanTree(root string) error {
+ 	return scanTree(root, nil)
+ }
+ 
+-// scanTree is ScanTree with the sources that may hold assembly blocks.
+-func scanTree(root string, asmSources []string) error {
++// scanTree is ScanTree with the sources that may hold assembly blocks and those that may declare based externs.
++func scanTree(root string, asmSources []string, basedSources ...string) error {
+ 	asm := map[string]bool{}
+ 	for _, s := range asmSources {
+ 		asm[filepath.ToSlash(filepath.Clean(s))] = true
+ 	}
+ 	return filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+ 		rel, relErr := filepath.Rel(root, p)
+-		return scanEntry(root, p, d, err, relErr == nil && asm[filepath.ToSlash(rel)])
++		var isBased bool
++		for _, b := range basedSources {
++			isBased = isBased || relErr == nil && filepath.ToSlash(rel) == filepath.ToSlash(filepath.Clean(b))
++		}
++		return scanEntry(root, p, d, err, relErr == nil && asm[filepath.ToSlash(rel)], isBased)
+ 	})
+ }
+ 
+@@ -121,7 +125,7 @@ func scanTree(root string, asmSources []string) error {
+ // another job of the same run removes its scratch directory from the tree (a compiler that sees only the current
+ // directory works there), and what is not there cannot be compiled. The root itself must exist, since a scan of
+ // nothing has failed.
+-func scanEntry(root, p string, d fs.DirEntry, err error, allowAsm ...bool) error {
++func scanEntry(root, p string, d fs.DirEntry, err error, allow ...bool) error {
+ 	if err != nil {
+ 		if errors.Is(err, fs.ErrNotExist) && p != root {
+ 			return nil
+@@ -157,7 +161,10 @@ func scanEntry(root, p string, d fs.DirEntry, err error, allowAsm ...bool) error
+ 	if err != nil {
+ 		return fmt.Errorf("scan %s: %w", p, err)
+ 	}
+-	if why := scanSource(raw, len(allowAsm) > 0 && allowAsm[0]); why != "" {
++	if len(allow) > 1 && allow[1] {
++		raw, _ = stripBased(raw)
++	}
++	if why := scanSource(raw, len(allow) > 0 && allow[0]); why != "" {
+ 		return &RefusedError{Token: why, Detail: filepath.ToSlash(p)}
+ 	}
+ 	return nil
+diff --git a/internal/adapters/x86/gate/types.go b/internal/adapters/x86/gate/types.go
+index 7e19d94..8b0d2e6 100644
+--- a/internal/adapters/x86/gate/types.go
++++ b/internal/adapters/x86/gate/types.go
+@@ -26,6 +26,8 @@ type Config struct {
+ 	// AsmSources are the sources, relative to the tree, that the function list marks inline_asm. The tree scan allows
+ 	// assembly blocks in them and in no other file.
+ 	AsmSources []string
++	// BasedSources are the sources that the function list marks based_externs.
++	BasedSources []string
+ 	// Flags overrides Function.Flags when non-nil; the CLI fills it from .reddington/flags.
+ 	Flags *string
+ 	// CompilerDir is the root of the unpacked compiler.
+diff --git a/internal/adapters/x86/x86fixture/omf16.go b/internal/adapters/x86/x86fixture/omf16.go
+index b3b25ab..5fc0a76 100644
+--- a/internal/adapters/x86/x86fixture/omf16.go
++++ b/internal/adapters/x86/x86fixture/omf16.go
+@@ -29,6 +29,9 @@ type Module16 struct {
+ 	ConstRefs []Ref16
+ 	BSS       int
+ 	FarBSS    int
++	// Based, when not "", adds an empty FAR_DATA segment of this name, as __based(__segname("NAME")) externs do; a Ref16
++	// names it as "FAR". It does not go with FarBSS.
++	Based string
+ }
+ 
+ // OMF16 writes the module.
+@@ -37,6 +40,8 @@ func OMF16(m Module16) []byte {
+ 	classes := []string{"CODE", "DATA", "CONST", "BSS"}
+ 	if m.FarBSS > 0 {
+ 		segNames, classes = append(segNames, m.Name+"5_DATA"), append(classes, "FAR_DATA")
++	} else if m.Based != "" {
++		segNames, classes = append(segNames, m.Based), append(classes, "FAR_DATA")
+ 	}
+ 	lnames := []string{""}
+ 	lname := func(s string) int { // an OMF name index counts from 1, and the first name written is the empty one
+-- 
+2.43.0
+

@@ -1,0 +1,16 @@
+// 6:6762 MATCH flags=/AM /G2 /Ox /Gs size=45
+// once (mov ax, seg; mov es, ax) and reads all three through es, where the compiler loads each extern __far array's
+// segment from its own word of DGROUP (three mov es, [word]). Declaring the arrays as based on one segment name gives
+// the exe's load (see FindInAList.c), but the gate refuses that token. A struct, a data_seg pragma and unsized arrays
+// did not help (a struct gives the one load but needs the layout of segment 8). RlistX, RlistY, RlistT (8:3736, 8:392c,
+// the names are 502 bytes).
+extern unsigned char __based(__segname("SEG8")) RlistX[];
+extern unsigned char __based(__segname("SEG8")) RlistY[];
+extern unsigned char __based(__segname("SEG8")) RlistT[];
+extern unsigned char LifeR[][64];
+
+void __far KillTailR(int i)
+{
+    RlistT[i] = 0;
+    LifeR[RlistX[i] & 0xff][RlistY[i]] = 0;
+}
