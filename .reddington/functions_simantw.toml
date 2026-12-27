@@ -4200,3 +4200,11 @@ source = "src/simantw/gr_JustifyStrInRect.c"
 address = "7:b300"
 size = 234
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ch_CleanupTable"
+symbol = "_ch_CleanupTable"
+source = "src/simantw/ch_CleanupTable.c"
+address = "7:97a4"
+size = 226
+flags = "/AM /G2 /Ox /Gs"
