@@ -3728,3 +3728,11 @@ source = "src/simantw/GetBestDir.c"
 address = "6:405e"
 size = 246
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetRedBestDirs"
+symbol = "_GetRedBestDirs"
+source = "src/simantw/GetRedBestDirs.c"
+address = "6:9a18"
+size = 220
+flags = "/AM /G2 /Ox /Gs"
