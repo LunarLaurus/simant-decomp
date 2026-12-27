@@ -1,4 +1,4 @@
-// 6:9940 OPEN flags=/AM /G2 /Ox /Gs
+// 6:9940 MATCH flags=/AM /G2 /Ox /Gs size=215
 // Chooses what the red colony does next. Local names are guesses; the meaning of the caste counts too.
 extern int MePlane, MeLocX;
 extern int CastePopR[];

@@ -19,7 +19,7 @@ gate" come from a gate built from a clone with the patch; they are not scores.
 - Patched gate: `SAME 67 bytes at 6:034a (resolved 10, masked 0)` and `SAME 50 bytes at 6:48f8 (resolved 8, masked 0)`.
   `go test ./internal/adapters/x86/gate/` passes.
 
-Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patched gate: `EggBalloons`,
+Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patched gate: `EggBalloons`, `GetNewRedTask`,
 `FightBalloons`, `QueenBalloons`, `RestBalloons` (169 bytes each), `GetExitDirB`, `GetExitDirR` (164 bytes each), `goStepRight`,
 `goStepDown` (181 bytes each) and `FillDirtB`, `FillDirtR` (193 bytes each), `AddAntLion` (186).
 
