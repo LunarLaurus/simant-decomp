@@ -10,3 +10,4 @@ static int __far songMore;               /* 9:8d0e */
 // STAND-IN: int[6], unused words at +0x0a of the record at 9:8d06, what they hold is unknown
 static int __far songUnknown[6];
 static int __far songPlaying;            /* 9:8d1c */
+static void __far * __far songData;      /* 9:8d1e */
