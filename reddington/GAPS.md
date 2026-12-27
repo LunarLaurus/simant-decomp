@@ -59,6 +59,13 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   `based_externs = true` lets that source declare one based extern to a line. The gate requires each to be referred to
   by its own name and to be in the program segment that its NAME's selector loads. Other uses of `__based` stay
   refused.
+- Why a based extern and not a trick: `#pragma same_seg` gets `warning C4143: pragma 'same_seg' not supported; use
+  __based allocation` from C 7.0, so this is the compiler's own way to say where the variables are. It declares no
+  pointer and fixes no address. Separate `__far` externs load each segment again; one far `struct` over the arrays gives
+  one load, but `SIMANTW.SYM` names each array, so they were not members of a structure.
+- Checked on 2026-12-27: patches 0001 to 0004 apply to Reddington v0.95.0 and `go test ./internal/adapters/x86/gate/`
+  passes. Every source in `reddington/pending/` reads `SAME` under the patched 0.92.0 gate. None of them is counted
+  until a released gate includes the patches.
 - The segment names in the sources (`SEG8`, `SEG9`) are guesses; only which variables share one is measured.
 - Waiting on it, each `SAME` with the patched gate, not counted: `AddAntToAList`, `AddAntToBList`, `AddAntToRList`
   (89 bytes each), `CheckNestFightR` (160), `ClearLifeB`, `ClearLifeR` (83), `DoDefendNest` (112), `DoRepoFly` (172), `DoRepoExit` (208), `DoDrownB`, `DoDrownR` (210), `StartFightA` (138), `GoInNest` (240), `DoRandB` (246), `GetOutB`, `GetOutR` (314), `YellowFight` (457), `PlaceDrop` (170), `SimEggA` (88), `AddRock3` (188), `BuildAntListA` (162), `KillSomeAnts` (198), `AddRock5` (191), `DoRandR` (248), `DoRecruitN` (232), `DoRestB` (294), `DoRestR` (298), `CompactListA`, `CompactListB`, `CompactListR` (99), `DoAntSimB`,
