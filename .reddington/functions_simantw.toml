@@ -2128,3 +2128,91 @@ source = "src/simantw/StartAttack.c"
 address = "7:050e"
 size = 66
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "AlarmHere"
+symbol = "_AlarmHere"
+source = "src/simantw/AlarmHere.c"
+address = "6:943c"
+size = 65
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "FollowCatDir"
+symbol = "_FollowCatDir"
+source = "src/simantw/FollowCatDir.c"
+address = "7:32a6"
+size = 67
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "ExtractWord"
+symbol = "_ExtractWord"
+source = "src/simantw/ExtractWord.c"
+address = "2:83f6"
+size = 68
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "_hanim_FindObject"
+symbol = "__hanim_FindObject"
+source = "src/simantw/_hanim_FindObject.c"
+address = "2:63ca"
+size = 69
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DialogClearWaitInit"
+symbol = "_DialogClearWaitInit"
+source = "src/simantw/DialogClearWaitInit.c"
+address = "1:9b9a"
+size = 70
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MSClipEnd"
+symbol = "_MSClipEnd"
+source = "src/simantw/MSClipEnd.c"
+address = "2:3e4c"
+size = 70
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SetQueenTail"
+symbol = "_SetQueenTail"
+source = "src/simantw/SetQueenTail.c"
+address = "5:64f0"
+size = 70
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "fracSIN"
+symbol = "_fracSIN"
+source = "src/simantw/fracSIN.c"
+address = "7:69c8"
+size = 70
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_ObjInv"
+symbol = "_win_ObjInv"
+source = "src/simantw/win_ObjInv.c"
+address = "7:dcc0"
+size = 71
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "MaAllocHandle"
+symbol = "_MaAllocHandle"
+source = "src/simantw/MaAllocHandle.c"
+address = "4:81ec"
+size = 66
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "InitGrassMap"
+symbol = "_InitGrassMap"
+source = "src/simantw/InitGrassMap.c"
+address = "7:2096"
+size = 32
+flags = "/AM /G2 /Oxaz /Gs"

@@ -41,6 +41,10 @@ void __far __pascal UpdateWindow(HWND wnd);
 int __far __pascal MessageBox(HWND wnd, const char __far *text, const char __far *caption, WORD type);
 void __far __pascal ReleaseCapture(void);
 
+HANDLE __far __pascal SelectPalette(HANDLE dc, HANDLE palette, int forceBackground);
+HANDLE __far __pascal SelectObject(HANDLE dc, HANDLE object);
+int __far __pascal ReleaseDC(HWND wnd, HANDLE dc);
+
 typedef int (__far __pascal *FARPROC)();
 typedef struct tagMSG { HWND hwnd; WORD message; WORD wParam; long lParam; DWORD time; POINT pt; } MSG;
 int __far __pascal KillTimer(HWND wnd, int id);
