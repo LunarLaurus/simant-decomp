@@ -3592,3 +3592,11 @@ source = "src/simantw/CheckMyBestDirs.c"
 address = "6:8b40"
 size = 169
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DBReplace"
+symbol = "_DBReplace"
+source = "src/simantw/DBReplace.c"
+address = "7:8b46"
+size = 169
+flags = "/AM /G2 /Ox /Gs"
