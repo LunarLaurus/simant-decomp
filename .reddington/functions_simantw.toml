@@ -2968,3 +2968,59 @@ source = "src/simantw/FlipHandleWords.c"
 address = "7:7860"
 size = 82
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "WinPrintf"
+symbol = "_WinPrintf"
+source = "src/simantw/WinPrintf.c"
+address = "2:62bc"
+size = 101
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DebugWinPrintf"
+symbol = "_DebugWinPrintf"
+source = "src/simantw/DebugWinPrintf.c"
+address = "2:6322"
+size = 101
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OpenCasteWindow"
+symbol = "_OpenCasteWindow"
+source = "src/simantw/OpenCasteWindow.c"
+address = "1:bbec"
+size = 141
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "OpenModeWindow"
+symbol = "_OpenModeWindow"
+source = "src/simantw/OpenModeWindow.c"
+address = "1:bc7a"
+size = 141
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "TryEatFoodR"
+symbol = "_TryEatFoodR"
+source = "src/simantw/TryEatFoodR.c"
+address = "6:6b38"
+size = 126
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DropFoodR"
+symbol = "_DropFoodR"
+source = "src/simantw/DropFoodR.c"
+address = "6:6242"
+size = 100
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "Bounce"
+symbol = "_Bounce"
+source = "src/simantw/Bounce.c"
+address = "7:12ec"
+size = 140
+flags = "/AM /G2 /Ox /Gs"

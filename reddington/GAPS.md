@@ -41,7 +41,8 @@ gate" come from a gate built from a clone with the patch; they are not scores.
 - Patch: `reddington/patches/0003-check-offsets-into-own-code.patch` (applies after 0002). An offset into the function
   itself must be the same distance from its start in the program.
 - Patched gate: `SAME 131 bytes at 1:01b6 (resolved 25, masked 0); 14 bytes of the module's own data equal the program`.
-  Not counted; the source is `reddington/pending/DoUserButtonUpdate.c.pending`.
+  Not counted; the source is `reddington/pending/DoUserButtonUpdate.c.pending`. `CreateMonoSolidBrush` waits the same
+  way (patched gate: `SAME 100 bytes at 2:1902 (resolved 9, masked 0)`).
 
 ## Routines that look like separate assembly files
 
