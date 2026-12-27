@@ -4128,3 +4128,11 @@ source = "src/simantw/IsLiftable.c"
 address = "5:97ca"
 size = 275
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetDefendDir"
+symbol = "_GetDefendDir"
+source = "src/simantw/GetDefendDir.c"
+address = "7:1026"
+size = 365
+flags = "/AM /G2 /Ox /Gs"
