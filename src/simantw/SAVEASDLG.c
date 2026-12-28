@@ -1,7 +1,7 @@
 // 3:94e4 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "SAVEASDLG" is 962 bytes, declared 1083
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=543 size=121 slots=106 regs_local=33 regs_eval=12 bytes=830 (patch 0005)
+// DISTANCE order=543 size=121 slots=106 regs_local=33 regs_eval=12 bytes=828 (patch 0005)
 static int g_1048_c170;
 static int __far g_1038_93a0;
 extern void __far UpdateListBox();
@@ -10,6 +10,7 @@ extern int __far strchr();
 int __far __pascal SAVEASDLG(int a1,int a2,int a3,int a4)
 
 {
+    int copy_a2 = a2;
   long lRet1;
   long lRet2;
   int stack0x6b59;
@@ -114,7 +115,7 @@ int __far __pascal SAVEASDLG(int a1,int a2,int a3,int a4)
       ENDDIALOG();
     }
     else if (a3 == 0x194) {
-      if (a2 == 1) {
+      if (copy_a2 == 1) {
         v6 = DLGDIRSELECT();
         if (v6 != 0) {
           v9 = (char *)0x9f10;
@@ -155,7 +156,7 @@ int __far __pascal SAVEASDLG(int a1,int a2,int a3,int a4)
         SENDDLGITEMMESSAGE();
         return 1;
       }
-      if (a2 != 2) {
+      if (copy_a2 != 2) {
         return 1;
       }
       lRet2 = GETDLGITEMTEXT();

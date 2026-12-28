@@ -1,7 +1,7 @@
 // 6:6c8c OPEN flags=/AM /G2 /Oswg /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoFoodInR" is 622 bytes, declared 640
+// OPEN: DIFFERENT size differs: the object's function "_DoFoodInR" is 626 bytes, declared 640
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=154 size=18 slots=46 regs_local=10 regs_eval=5 bytes=485 (patch 0005)
+// DISTANCE order=154 size=14 slots=53 regs_local=11 regs_eval=5 bytes=486 (patch 0005)
 extern int __far EatCountR;
 extern int __far FoodR;
 extern int HealthR;
@@ -31,6 +31,7 @@ extern void __far YellowFight(int list, int i);
 
 void __far DoFoodInR(int a1, int a2, unsigned char a3)
 {
+    int copy_a2 = a2;
     unsigned char *v1;
     int v2;
     int v3;
@@ -47,9 +48,9 @@ void __far DoFoodInR(int a1, int a2, unsigned char a3)
     int __far *l1a;
     int __far *l12;
 
-    v7 = (char *)GetEnterDirR(a1, a2, a3 & 7);
+    v7 = (char *)GetEnterDirR(a1, copy_a2, a3 & 7);
     if (((int)v7 < 0) || (v10 = SRand16(), v10 == 0)) {
-        v12 = (unsigned char *)MapR + a1 * 0x40 + a2;
+        v12 = (unsigned char *)MapR + a1 * 0x40 + copy_a2;
         if (*v12 < 0x10) {
             *v12 = 0x10;
         } else if (*v12 < 0x13) {
@@ -86,11 +87,11 @@ void __far DoFoodInR(int a1, int a2, unsigned char a3)
     }
     v8 = (a3 & 0xf8) | (unsigned)v7;
     v6 = (unsigned char)v8;
-    ((unsigned char *)LifeR)[a1 * 0x40 + a2] = v6;
+    ((unsigned char *)LifeR)[a1 * 0x40 + copy_a2] = v6;
     l12 = (int __far *)&Tindex;
     *(unsigned char __far *)((char __far *)&RlistT + Tindex) = v6;
     v10 = *v7 + a1;
-    v13 = v7[8] + a2;
+    v13 = v7[8] + copy_a2;
     if (0x3f < v10) {
         return;
     }
@@ -108,7 +109,7 @@ void __far DoFoodInR(int a1, int a2, unsigned char a3)
     if (0x2f < (unsigned char)((unsigned char *)MapR)[v11]) {
         return;
     }
-    ((unsigned char *)LifeR)[a1 * 0x40 + a2] = 0;
+    ((unsigned char *)LifeR)[a1 * 0x40 + copy_a2] = 0;
     v5 = ((unsigned char *)LifeR)[v11];
     if ((v5 < 8) || (0x67 < v5)) {
         v9 = IsYellowAnt(v5);

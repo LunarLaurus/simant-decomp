@@ -1,7 +1,7 @@
 // 3:0e5c OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_ScrollEditArrays" is 778 bytes, declared 734
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=320 size=44 slots=44 regs_local=11 regs_eval=21 bytes=539 (patch 0005)
+// DISTANCE order=318 size=44 slots=44 regs_local=17 regs_eval=20 bytes=539 (patch 0005)
 extern int editWidth, editHeight;
 extern int editWidth;
 static int g_1048_1442;
@@ -13,6 +13,7 @@ extern void __far memmove();
 void __far ScrollEditArrays(int a1,int a2)
 
 {
+    int copy_a2 = a2;
   unsigned char *v1;
   unsigned long v2;
   int v3;
@@ -27,8 +28,8 @@ void __far ScrollEditArrays(int a1,int a2)
   int l8;
   unsigned char *l6;
   
-  if (a2 < 1) {
-    if (-1 < a2) {
+  if (copy_a2 < 1) {
+    if (-1 < copy_a2) {
       if (a1 != 0) {
         if (a1 < 0) {
           memmove(g_1048_1442,g_1048_1444,g_1048_1442 + a1 * -2,g_1048_1444,
@@ -45,16 +46,16 @@ void __far ScrollEditArrays(int a1,int a2)
       }
       goto LAB_1010_105e;
     }
-    v7 = -a2;
+    v7 = -copy_a2;
     memmove(g_1048_1442,g_1048_1444,g_1048_1442 + (v7 * editWidth - a1) * 2,
-            g_1048_1444,((editHeight + a2) * editWidth + a1) * 2);
+            g_1048_1444,((editHeight + copy_a2) * editWidth + a1) * 2);
     memmove(g_1048_143e,g_1048_1440,g_1048_143e + (v7 * editWidth - a1),g_1048_1440,
-            (editHeight + a2) * editWidth + a1);
-    v5 = (editHeight + a2 + -1) * editWidth;
+            (editHeight + copy_a2) * editWidth + a1);
+    v5 = (editHeight + copy_a2 + -1) * editWidth;
     v2 = (unsigned long)g_1048_1442 >> 0x10;
-    a2 = (v7 + 1) * editWidth;
+    copy_a2 = (v7 + 1) * editWidth;
     v4 = (unsigned char *)g_1048_1442 + v5 * 2;
-    for (v7 = a2 * 2; v7 != 0; v7 = v7 + -1) {
+    for (v7 = copy_a2 * 2; v7 != 0; v7 = v7 + -1) {
       v1 = v4;
       v4 = v4 + 1;
       *v1 = 0xff;
@@ -63,14 +64,14 @@ void __far ScrollEditArrays(int a1,int a2)
     v10 = (int)((unsigned long)g_1048_143e >> 0x10);
   }
   else {
-    memmove(g_1048_1442 + (editWidth * a2 + a1) * 2,g_1048_1444,g_1048_1442,
-            g_1048_1444,((editHeight - a2) * editWidth - a1) * 2);
-    memmove(g_1048_143e + a1 + editWidth * a2,g_1048_1440,g_1048_143e,g_1048_1440,
-            (editHeight - a2) * editWidth - a1);
+    memmove(g_1048_1442 + (editWidth * copy_a2 + a1) * 2,g_1048_1444,g_1048_1442,
+            g_1048_1444,((editHeight - copy_a2) * editWidth - a1) * 2);
+    memmove(g_1048_143e + a1 + editWidth * copy_a2,g_1048_1440,g_1048_143e,g_1048_1440,
+            (editHeight - copy_a2) * editWidth - a1);
     v10 = g_1048_1444;
-    a2 = editWidth * a2;
+    copy_a2 = editWidth * copy_a2;
     v4 = g_1048_1442;
-    for (v5 = a2 * 2; v5 != 0; v5 = v5 + -1) {
+    for (v5 = copy_a2 * 2; v5 != 0; v5 = v5 + -1) {
       v1 = v4;
       v4 = v4 + 1;
       *v1 = 0xff;
@@ -78,7 +79,7 @@ void __far ScrollEditArrays(int a1,int a2)
     v4 = g_1048_143e;
     v10 = g_1048_1440;
   }
-  for (; a2 != 0; a2 = a2 + -1) {
+  for (; copy_a2 != 0; copy_a2 = copy_a2 + -1) {
     *v4 = 0xff;
     v4 = v4 + 1;
   }

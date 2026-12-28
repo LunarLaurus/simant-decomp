@@ -1,7 +1,7 @@
 // 2:246e OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_ConvertBitmap" is 730 bytes, declared 674
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=317 size=56 slots=115 regs_local=19 regs_eval=29 bytes=624 (patch 0005)
+// DISTANCE order=313 size=56 slots=111 regs_local=19 regs_eval=32 bytes=623 (patch 0005)
 extern int __far _aFldiv();
 extern int __far _aFlmul();
 extern int __far _aFlrem();
@@ -10,6 +10,7 @@ void __far
 ConvertBitmap(unsigned a1,int a2,unsigned a3,int a4,unsigned a5,int a6)
 
 {
+    int copy_a6 = a6;
   unsigned char v1;
   unsigned char v2;
   unsigned char v3;
@@ -33,19 +34,19 @@ ConvertBitmap(unsigned a1,int a2,unsigned a3,int a4,unsigned a5,int a6)
   unsigned l6;
   unsigned l4;
   
-  v7 = a6 * 4 + 0x1f;
+  v7 = copy_a6 * 4 + 0x1f;
   v8 = ((int)(v7 + (v7 >> 0xf & 0x1fU)) >> 5) << 2;
   v13 = (int)v8 >> 0xf;
-  if (a6 % 8 == 0) {
-    a6 = a6 + (a6 >> 0xf & 7U);
-    v9 = a6 >> 3;
-    a6 = a6 >> 0xf;
+  if (copy_a6 % 8 == 0) {
+    copy_a6 = copy_a6 + (copy_a6 >> 0xf & 7U);
+    v9 = copy_a6 >> 3;
+    copy_a6 = copy_a6 >> 0xf;
   }
   else {
-    a6 = a6 + (a6 >> 0xf & 7U);
-    v14 = a6 >> 3;
+    copy_a6 = copy_a6 + (copy_a6 >> 0xf & 7U);
+    v14 = copy_a6 >> 3;
     v9 = v14 + 1;
-    a6 = (a6 >> 0xf) + (unsigned)(0xfffe < v14);
+    copy_a6 = (copy_a6 >> 0xf) + (unsigned)(0xfffe < v14);
   }
   lc = 0;
   le = 0;
@@ -55,7 +56,7 @@ ConvertBitmap(unsigned a1,int a2,unsigned a3,int a4,unsigned a5,int a6)
     do {
       v16 = _aFlmul((a5 - le) + -1,
                        ((((int)a5 >> 0xf) - lc) - (unsigned)(a5 < le)) -
-                       (unsigned)(a5 - le == 0),v9,a6);
+                       (unsigned)(a5 - le == 0),v9,copy_a6);
       v10 = (int)v16;
       l4 = 0;
       l6 = 0;
@@ -67,16 +68,16 @@ ConvertBitmap(unsigned a1,int a2,unsigned a3,int a4,unsigned a5,int a6)
             v18 = v18 + ((long)(((int)((unsigned long)v16 >> 0x10) << 1 | (unsigned)(v10 < 0)) << 1
                                        | (unsigned)(v10 << 1 < 0)) << 16 | (unsigned)(v10 * 4));
             v6 = _aFlrem(l6,l4,4,0);
-            v5 = (unsigned char *)(v18 + ((long)((a6 << 1 | (unsigned)((int)v9 < 0)) + a6 +
+            v5 = (unsigned char *)(v18 + ((long)((copy_a6 << 1 | (unsigned)((int)v9 < 0)) + copy_a6 +
                                                 (unsigned)((unsigned)(v9 * 2) + (unsigned)(v9) < (unsigned)(v9 * 2))) << 16 | (unsigned)(v9 * 3)) +
                              (unsigned long)a3);
             v1 = *(unsigned char *)v5;
             v2 = *(unsigned char *)(unsigned char *)(v18 + (unsigned long)a3);
             v11 = v6 * -2 + 7;
             v12 = v6 * -2 + 6;
-            v5 = (unsigned char *)(v18 + ((long)(a6) << 16 | (unsigned)(v9)) + (unsigned long)a3);
+            v5 = (unsigned char *)(v18 + ((long)(copy_a6) << 16 | (unsigned)(v9)) + (unsigned long)a3);
             v3 = *(unsigned char *)v5;
-            v5 = (unsigned char *)(v18 + ((long)(a6 << 1 | (unsigned)((int)v9 < 0)) << 16 | (unsigned)(v9 * 2)) +
+            v5 = (unsigned char *)(v18 + ((long)(copy_a6 << 1 | (unsigned)((int)v9 < 0)) << 16 | (unsigned)(v9 * 2)) +
                              (unsigned long)a3);
             v4 = *(unsigned char *)v5;
             v5 = (unsigned char *)(v17 + ((long)(l4) << 16 | (unsigned)(l6)) + (unsigned long)a1);

@@ -1,7 +1,7 @@
 // 3:9248 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "OPENDLG" is 628 bytes, declared 667
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=363 size=39 slots=68 regs_local=22 regs_eval=8 bytes=535 (patch 0005)
+// DISTANCE order=361 size=39 slots=68 regs_local=22 regs_eval=7 bytes=534 (patch 0005)
 static int g_1048_c170;
 static int __far g_1038_93a0;
 extern void __far UpdateListBox();
@@ -10,6 +10,7 @@ extern int __far strchr();
 int __far __pascal OPENDLG(int a1,int a2,int a3,int a4)
 
 {
+    int copy_a2 = a2;
   long lRet1;
   int stack0x6a59;
   char *v1;
@@ -46,7 +47,7 @@ int __far __pascal OPENDLG(int a1,int a2,int a3,int a4)
     if (a3 != 0x194) {
       return 0;
     }
-    if (a2 == 1) {
+    if (copy_a2 == 1) {
       v6 = DLGDIRSELECT();
       if (v6 != 0) {
         v9 = (char *)0x9f10;
@@ -87,7 +88,7 @@ int __far __pascal OPENDLG(int a1,int a2,int a3,int a4)
       SENDDLGITEMMESSAGE();
       return 1;
     }
-    if (a2 != 2) {
+    if (copy_a2 != 2) {
       return 1;
     }
   }

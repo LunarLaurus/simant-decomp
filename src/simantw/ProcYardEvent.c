@@ -1,7 +1,7 @@
 // 3:a51e OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ProcYardEvent" is 444 bytes, declared 432
+// OPEN: DIFFERENT size differs: the object's function "_ProcYardEvent" is 446 bytes, declared 432
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=142 size=12 slots=3 regs_local=2 regs_eval=3 bytes=277 (patch 0005)
+// DISTANCE order=139 size=14 slots=2 regs_local=2 regs_eval=4 bytes=257 (patch 0005)
 extern int __far CurGameType;
 extern int __far FlyAwayB;
 extern int __far LayDownQueenMode;
@@ -29,6 +29,7 @@ extern void __far win_MakeObjUnselected(int id);
 void __far ProcYardEvent(int a1,int a2)
 
 {
+    int copy_a2 = a2;
   int v1;
   long v2;
   int v3;
@@ -36,7 +37,7 @@ void __far ProcYardEvent(int a1,int a2)
   
   switch(*(int *)(a1 + 0xc)) {
   case 0x1902:
-    YardArea(a1,a2);
+    YardArea(a1,copy_a2);
     return;
   default:
     goto switchD_1010_a53a_caseD_1903;

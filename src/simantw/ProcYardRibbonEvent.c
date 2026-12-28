@@ -1,7 +1,7 @@
 // 3:a6ce OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT size differs: the object's function "_ProcYardRibbonEvent" is 722 bytes, declared 714
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=224 size=8 slots=9 regs_local=7 regs_eval=5 bytes=465 (patch 0005)
+// DISTANCE order=222 size=8 slots=10 regs_local=7 regs_eval=4 bytes=450 (patch 0005)
 extern int __far CurGameType;
 extern int __far FlyAwayB;
 extern int __far LayDownQueenMode;
@@ -34,12 +34,13 @@ extern void __far win_Open();
 
 void __far ProcYardRibbonEvent(int a1, int a2)
 {
+    int copy_a1 = a1;
     int v1;
     int v2;
     int v3;
     unsigned v4;
 
-    switch (*(int *)(a1 + 0xc)) {
+    switch (*(int *)(copy_a1 + 0xc)) {
     case 0x2302:
         v1 = win_IsWinOpen(0x1900);
         if (v1 == 0) {
@@ -137,7 +138,7 @@ LAB_1010_a901:
     case 0x2310:
     case 0x2311:
     case 0x2312:
-        DoUserButton(*(int *)(a1 + 0xc), *(int *)(a1 + 0xc) + -0x230b);
+        DoUserButton(*(int *)(copy_a1 + 0xc), *(int *)(copy_a1 + 0xc) + -0x230b);
         return;
     case 0x2313:
     case 0x2314:
@@ -146,21 +147,21 @@ LAB_1010_a901:
     case 0x2317:
     case 0x2318:
     case 0x2319:
-        DoBookMark(*(int *)(a1 + 0xc) + -0x2313);
+        DoBookMark(*(int *)(copy_a1 + 0xc) + -0x2313);
         return;
     default:
         return;
     case 0x2324:
-        v1 = win_IsPointInObj(a1 + 8, a2, (char *)"ytyrnooopkllmqvwrqddrqvwrnoop@AAABCNNNDCNLNDCNNNDFGGGI");
+        v1 = win_IsPointInObj(copy_a1 + 8, a2, (char *)"ytyrnooopkllmqvwrqddrqvwrnoop@AAABCNNNDCNLNDCNNNDFGGGI");
         if (v1 == 0) {
-            v1 = win_IsPointInObj(a1 + 8, a2, (char *)"tyrnooopkllmqvwrqddrqvwrnoop@AAABCNNNDCNLNDCNNNDFGGGI");
+            v1 = win_IsPointInObj(copy_a1 + 8, a2, (char *)"tyrnooopkllmqvwrqddrqvwrnoop@AAABCNNNDCNLNDCNNNDFGGGI");
             if (v1 == 0) {
                 DrawCastePopUp();
                 return;
             }
-            DoWarnSetB(a1, a2, (char *)"tyrnooopkllmqvwrqddrqvwrnoop@AAABCNNNDCNLNDCNNNDFGGGI");
+            DoWarnSetB(copy_a1, a2, (char *)"tyrnooopkllmqvwrqddrqvwrnoop@AAABCNNNDCNLNDCNNNDFGGGI");
         } else {
-            DoHealthSetY(a1, a2, (char *)"ytyrnooopkllmqvwrqddrqvwrnoop@AAABCNNNDCNLNDCNNNDFGGGI");
+            DoHealthSetY(copy_a1, a2, (char *)"ytyrnooopkllmqvwrqddrqvwrnoop@AAABCNNNDCNLNDCNNNDFGGGI");
         }
         return;
     }

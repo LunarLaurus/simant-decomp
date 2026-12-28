@@ -1,7 +1,7 @@
 // 7:0c30 OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GetNestDir" is 522 bytes, declared 547
+// OPEN: DIFFERENT size differs: the object's function "_GetNestDir" is 526 bytes, declared 547
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=220 size=25 slots=40 regs_local=30 regs_eval=1 bytes=463 (patch 0005)
+// DISTANCE order=215 size=21 slots=35 regs_local=30 regs_eval=1 bytes=449 (patch 0005)
 extern int __far LastNewHoleB;
 extern int __far LastNewHoleR;
 static int g_1048_c4e6;
@@ -13,6 +13,7 @@ extern int __far SRand8();
 
 unsigned __far GetNestDir(int a1, int a2, int a3, int a4)
 {
+    int copy_a4 = a4;
     unsigned char v1;
     unsigned char v2;
     int v3;
@@ -29,7 +30,7 @@ unsigned __far GetNestDir(int a1, int a2, int a3, int a4)
 
     v3 = a1 >> 1;
     v4 = a2 >> 1;
-    a4 = a4 >> 7;
+    copy_a4 = copy_a4 >> 7;
     if (a1 == 0) {
         if (a2 == 0) {
             v10 = 3;
@@ -76,13 +77,13 @@ LAB_1030_0cc8:
         l6 = (char)v5;
         return (unsigned char)(l6 - 1) & 7;
     }
-    if (a4 == 0) {
+    if (copy_a4 == 0) {
         v6 = *(char *)(v3 * 0x20 + v4 + 0x62d2);
     } else {
         v6 = *(char *)(v3 * 0x20 + v4 + 0x72d2);
     }
     if (v6 == '\0') {
-        if (a4 == 0) {
+        if (copy_a4 == 0) {
             v3 = GetDir(a1, a2, *(int __far *)&LastNewHoleB, *(int *)0x835c);
             if ((v3 != 0) && (v4 = SRand4(), v4 != 0)) {
                 v10 = *(int *)&g_1048_c4e6;
@@ -110,7 +111,7 @@ LAB_1030_0e2f:
             v9 = (*v8 + v3) & 0x3f;
             le = (char)v4;
             v7 = (unsigned char)(v8[8] + le) & 0x1f;
-            if (a4 == 0) {
+            if (copy_a4 == 0) {
                 v2 = *(unsigned char *)(v9 * 0x20 + v7 + 0x62d2);
             } else {
                 v2 = *(unsigned char *)(v9 * 0x20 + v7 + 0x72d2);

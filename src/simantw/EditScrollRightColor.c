@@ -1,9 +1,10 @@
 // 4:4c60 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_EditScrollRightColor" is 312 bytes, declared 197
+// OPEN: DIFFERENT size differs: the object's function "_EditScrollRightColor" is 302 bytes, declared 197
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=159 size=115 slots=52 regs_local=17 regs_eval=5 bytes=190 (patch 0005)
+// DISTANCE order=156 size=105 slots=51 regs_local=18 regs_eval=5 bytes=193 (patch 0005)
 int __far EditScrollRightColor(int *a1, unsigned char *a2, int *a3, int a4, int a5, int a6, unsigned a7)
 {
+    int copy_a4 = a4;
     int *v1;
     unsigned char *v2;
     int *v3;
@@ -19,7 +20,7 @@ int __far EditScrollRightColor(int *a1, unsigned char *a2, int *a3, int a4, int 
     int v15;
     int v16;
 
-    v4 = (unsigned long)(((a5 * a7 * 4 + 0x1f) >> 5) << 1) * (unsigned long)(unsigned)(a4 * a6);
+    v4 = (unsigned long)(((a5 * a7 * 4 + 0x1f) >> 5) << 1) * (unsigned long)(unsigned)(copy_a4 * a6);
     v7 = (int)((unsigned long)v4 >> 0x10);
     v5 = (int)v4 - (a7 >> 2);
     v14 = (int)((unsigned long)a1 >> 0x10);
@@ -60,7 +61,7 @@ int __far EditScrollRightColor(int *a1, unsigned char *a2, int *a3, int a4, int 
     } while (v7 != 0);
 LAB_1018_4cd5:
     v15 = (int)((unsigned long)a2 >> 0x10);
-    v14 = a5 * a4 + -1;
+    v14 = a5 * copy_a4 + -1;
     v12 = a2;
     v9 = a2;
     for (v6 = v14; v9 = v9 + 1, v6 != 0; v6 = v6 + -1) {
@@ -83,7 +84,7 @@ LAB_1018_4cd5:
         *a3 = 0xffff;
         a2 = a2 + a5;
         a3 = a3 + a5;
-        a4 = a4 + -1;
-    } while (a4 != 0);
+        copy_a4 = copy_a4 + -1;
+    } while (copy_a4 != 0);
     return in_AX;
 }

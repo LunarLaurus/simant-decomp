@@ -1,7 +1,7 @@
 // 7:d8b4 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_win_ObjFormatPrint" is 608 bytes, declared 552
+// OPEN: DIFFERENT size differs: the object's function "_win_ObjFormatPrint" is 614 bytes, declared 552
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=268 size=56 slots=54 regs_local=19 regs_eval=12 bytes=479 (patch 0005)
+// DISTANCE order=267 size=62 slots=67 regs_local=19 regs_eval=12 bytes=478 (patch 0005)
 #include "winapi.h"
 extern int clipDC;
 extern int ribbonBarHeight;
@@ -19,6 +19,7 @@ extern void __far win_UnlockWin();
 void __far win_ObjFormatPrint(unsigned a1)
 
 {
+    unsigned copy_a1 = a1;
   char *v1;
   char *v2;
   long v3;
@@ -41,15 +42,15 @@ void __far win_ObjFormatPrint(unsigned a1)
   int l6;
   int uStack_4;
   
-  win_LockWin(a1);
-  v7 = ((int)a1 >> 8) * 4;
+  win_LockWin(copy_a1);
+  v7 = ((int)copy_a1 >> 8) * 4;
   v8 = *(int *)((unsigned char *)win_handles + v7);
   l8 = *(unsigned *)(v7 + -0x3164);
-  if (*(int *)(v8 + 0xc) <= (int)(a1 & 0xff)) {
+  if (*(int *)(v8 + 0xc) <= (int)(copy_a1 & 0xff)) {
     Punt((char *)"Attempt to get obj address outsize window",
          (char *)".\n");
   }
-  v3 = *(long *)((a1 & 0xff) * 4 + v8 + 0x2c);
+  v3 = *(long *)((copy_a1 & 0xff) * 4 + v8 + 0x2c);
   uStack_4 = (int)((unsigned long)v3 >> 0x10);
   l6 = (int)v3;
   if ((*(unsigned char *)(l6 + 0x24) & 1) != 0) {
@@ -121,8 +122,8 @@ void __far win_ObjFormatPrint(unsigned a1)
       *v2 = *v1;
     }
     font_SetFont((int)*(char *)(l6 + 0x28));
-    l8 = a1;
-    win_SetColorFromObjNum(a1);
+    l8 = copy_a1;
+    win_SetColorFromObjNum(copy_a1);
     win_LockWin(l8);
     v8 = (l8 & 0xff) * 4;
     v11 = (int)
@@ -148,7 +149,7 @@ void __far win_ObjFormatPrint(unsigned a1)
     RestoreDC((char *)"Tempo: %lu %#lx\n",0xffff);
     font_SetFont(0,v11,v12);
   }
-  win_UnlockWin(a1);
+  win_UnlockWin(copy_a1);
   return;
 }
 

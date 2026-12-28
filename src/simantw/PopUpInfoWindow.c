@@ -1,7 +1,7 @@
 // 4:610c OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: DIFFERENT size differs: the object's function "_PopUpInfoWindow" is 1456 bytes, declared 1231
+// OPEN: DIFFERENT size differs: the object's function "_PopUpInfoWindow" is 1460 bytes, declared 1231
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=465 size=225 slots=210 regs_local=41 regs_eval=16 bytes=1003 (patch 0005)
+// DISTANCE order=464 size=229 slots=217 regs_local=41 regs_eval=16 bytes=1002 (patch 0005)
 #include "winapi.h"
 extern int clipDC;
 extern int clipWind;
@@ -29,6 +29,7 @@ extern void __far win_SetColorFromObjNum();
 
 void __far PopUpInfoWindow(int a1, int a2, int a3, int a4)
 {
+    int copy_a2 = a2;
     unsigned char v1;
     int *v2;
     int v3;
@@ -72,7 +73,7 @@ void __far PopUpInfoWindow(int a1, int a2, int a3, int a4)
     int __far *l6;
 
     v8 = (char *)".\n";
-    a2 = a2 + -4;
+    copy_a2 = copy_a2 + -4;
     a3 = a3 + 4;
     win_GetObjRect(0x502, &l2c);
     clip_Push();
@@ -146,12 +147,12 @@ void __far PopUpInfoWindow(int a1, int a2, int a3, int a4)
         v5 = v5 + 5;
         l6 = (int __far *)(((long)v5 << 16) | (unsigned)(int *)l6);
         if ((l22 + -10) < (v5 + a3)) {
-            l32 = l2a - v5 + a2;
+            l32 = l2a - v5 + copy_a2;
         } else {
             l32 = a3 + l2a;
-            a2 = a3 + v5;
+            copy_a2 = a3 + v5;
         }
-        l36 = l2a + a2;
+        l36 = l2a + copy_a2;
         l3c = l34;
         l3a = l32;
         v5 = GETSYSTEMMETRICS(0x1030, 7);

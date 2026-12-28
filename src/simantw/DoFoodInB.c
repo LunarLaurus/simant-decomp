@@ -1,7 +1,7 @@
 // 6:492a OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoFoodInB" is 674 bytes, declared 678
+// OPEN: DIFFERENT size differs: the object's function "_DoFoodInB" is 682 bytes, declared 678
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=164 size=4 slots=42 regs_local=33 regs_eval=2 bytes=516 (patch 0005)
+// DISTANCE order=164 size=4 slots=41 regs_local=35 regs_eval=2 bytes=519 (patch 0005)
 extern int __far BlistM;
 extern int __far BlistS;
 extern int __far BlistT;
@@ -31,6 +31,7 @@ extern void __far YellowFight();
 
 void __far DoFoodInB(int a1, int a2, unsigned char a3)
 {
+    int copy_a2 = a2;
     unsigned char *v1;
     int v2;
     int v3;
@@ -48,9 +49,9 @@ void __far DoFoodInB(int a1, int a2, unsigned char a3)
     int __far *l12;
     unsigned char l4;
 
-    v7 = (char *)GetEnterDirB(a1, a2, a3 & 7);
+    v7 = (char *)GetEnterDirB(a1, copy_a2, a3 & 7);
     if (((int)v7 < 0) || (v10 = SRand16(), v10 == 0)) {
-        v13 = (unsigned char *)MapB + a1 * 0x40 + a2;
+        v13 = (unsigned char *)MapB + a1 * 0x40 + copy_a2;
         if (*v13 < 0x10) {
             *v13 = 0x10;
         } else if (*v13 < 0x13) {
@@ -86,11 +87,11 @@ void __far DoFoodInB(int a1, int a2, unsigned char a3)
     } else {
         v8 = (a3 & 0xf8) | (unsigned)v7;
         v6 = (unsigned char)v8;
-        ((unsigned char *)LifeB)[a1 * 0x40 + a2] = v6;
+        ((unsigned char *)LifeB)[a1 * 0x40 + copy_a2] = v6;
         l12 = (int __far *)&Tindex;
         *(unsigned char __far *)((char __far *)&BlistT + Tindex) = v6;
         v10 = *v7 + a1;
-        v11 = v7[8] + a2;
+        v11 = v7[8] + copy_a2;
         if ((v10 < 0x40) && (-1 < v10) && (v11 < 0x40)) {
             if (v11 < 1) {
                 GetOutB(a1);
@@ -98,7 +99,7 @@ void __far DoFoodInB(int a1, int a2, unsigned char a3)
             }
             v12 = v10 * 0x40 + v11;
             if ((unsigned char)((unsigned char *)MapB)[v12] < 0x30) {
-                ((unsigned char *)LifeB)[a2 + a1 * 0x40] = 0;
+                ((unsigned char *)LifeB)[copy_a2 + a1 * 0x40] = 0;
                 if (((((unsigned char *)LifeB)[v12] & 0x80) != 0) && (v9 = IsYellowAnt(((unsigned char *)LifeB)[v12]), (v9 == 0) || (((int *)grndTile)[1] != 0))) {
                     v5 = ((unsigned char *)LifeB)[v12];
                     v9 = IsYellowAnt(v5);

@@ -1,7 +1,7 @@
 // 3:756e OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ExpDig" is 1136 bytes, declared 997
+// OPEN: DIFFERENT size differs: the object's function "_ExpDig" is 1128 bytes, declared 997
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=290 size=139 slots=56 regs_local=13 regs_eval=16 bytes=838 (patch 0005)
+// DISTANCE order=286 size=131 slots=60 regs_local=64 regs_eval=16 bytes=838 (patch 0005)
 extern int __far ExitMapB;
 extern unsigned char LifeB[];
 extern unsigned char LifeR[];
@@ -35,6 +35,7 @@ extern int __far myBeginSound();
 
 void __far ExpDig(unsigned a1, unsigned a2, int a3, int a4)
 {
+    unsigned copy_a1 = a1;
     int v1;
     unsigned v2;
     int v3;
@@ -57,7 +58,7 @@ void __far ExpDig(unsigned a1, unsigned a2, int a3, int a4)
             v3 = MapPlane;
             if (-1 < v3) {
                 if (v3 < 2) {
-                    v3 = DigMyNewHole(a1, a2);
+                    v3 = DigMyNewHole(copy_a1, a2);
                     if (v3 == 0) {
                         myBeginSound(1, 0, 0x7e);
                         v9 = 0x78;
@@ -72,18 +73,18 @@ LAB_1010_76aa:
 LAB_1010_7916:
                     myBeginSound(v10, 0, 0x7e);
                 } else if (v3 == 2) {
-                    v3 = IsItDigable(2, a1, a2);
+                    v3 = IsItDigable(2, copy_a1, a2);
                     if ((v3 != 0) && (a2 != 0)) {
-                        DigTileB(a1, a2);
+                        DigTileB(copy_a1, a2);
                         if (a2 == 1) {
-                            MakeNewHoleB(a1);
+                            MakeNewHoleB(copy_a1);
                         }
                         goto LAB_1010_76aa;
                     }
-                } else if ((v3 == 3) && (v3 = IsItDigable(3, a1, a2), v3 != 0) && (a2 != 0)) {
-                    DigTileR(a1, a2);
+                } else if ((v3 == 3) && (v3 = IsItDigable(3, copy_a1, a2), v3 != 0) && (a2 != 0)) {
+                    DigTileR(copy_a1, a2);
                     if (a2 == 1) {
-                        MakeNewHoleR(a1);
+                        MakeNewHoleR(copy_a1);
                     }
                     goto LAB_1010_76aa;
                 }
@@ -101,15 +102,15 @@ LAB_1010_7916:
 LAB_1010_763b:
                     EditMessage(v6, v10, v9, 0, 1);
                 } else if (v3 == 2) {
-                    v3 = IsItDigable(2, a1, a2);
+                    v3 = IsItDigable(2, copy_a1, a2);
                     if ((v3 == 0) && (a2 != 0)) {
-                        v3 = a1 * 0x40 + a2;
+                        v3 = copy_a1 * 0x40 + a2;
                         if (((unsigned char *)LifeB)[v3] != '\0') {
                             v4 = ListIndexB;
                             while (v1 = v4, v1 != 0) {
                                 v4 = v1 + -1;
                                 v7 = 0;
-                                if ((*(char *)(v1 + 0x3d17) != '\0') && (*(unsigned char *)(v1 + 0x3735) == a1) && (*(unsigned char *)(v1 + 0x392b) == a2)) {
+                                if ((*(char *)(v1 + 0x3d17) != '\0') && (*(unsigned char *)(v1 + 0x3735) == copy_a1) && (*(unsigned char *)(v1 + 0x392b) == a2)) {
                                     *(unsigned char *)(v1 + 0x3d17) = 0;
                                 }
                             }
@@ -118,9 +119,9 @@ LAB_1010_763b:
                         ((unsigned char *)MapB)[v3] = 0x2e;
                         ((unsigned char *)LifeB)[v3] = 0;
                         if (1 < TilesDugB) {
-                            v8 = TileTotXB < a1;
-                            TileTotXB = TileTotXB - a1;
-                            g_1040_8106 = g_1040_8106 - ((int)a1 >> 0xf) - (unsigned)v8;
+                            v8 = TileTotXB < copy_a1;
+                            TileTotXB = TileTotXB - copy_a1;
+                            g_1040_8106 = g_1040_8106 - ((int)copy_a1 >> 0xf) - (unsigned)v8;
                             if (g_1040_8106 < 0) {
                                 g_1040_8106 = 0;
                                 TileTotXB = 0;
@@ -134,21 +135,21 @@ LAB_1010_763b:
                             }
                             TilesDugB = TilesDugB + -1;
                         }
-                        SmoothEdgesB(a1, a2 - 1);
-                        SmoothEdgesB(a1 + 1, a2);
-                        SmoothEdgesB(a1, a2 + 1);
-                        SmoothEdgesB(a1 - 1, a2);
+                        SmoothEdgesB(copy_a1, a2 - 1);
+                        SmoothEdgesB(copy_a1 + 1, a2);
+                        SmoothEdgesB(copy_a1, a2 + 1);
+                        SmoothEdgesB(copy_a1 - 1, a2);
                         *(unsigned char __far *)((char __far *)&ExitMapB + v3) = 0;
                         goto LAB_1010_7910;
                     }
-                } else if ((v3 == 3) && (v3 = IsItDigable(3, a1, a2), v3 == 0) && (a2 != 0)) {
-                    v3 = a1 * 0x40 + a2;
+                } else if ((v3 == 3) && (v3 = IsItDigable(3, copy_a1, a2), v3 == 0) && (a2 != 0)) {
+                    v3 = copy_a1 * 0x40 + a2;
                     if (((unsigned char *)LifeR)[v3] != '\0') {
                         v4 = ListIndexR;
                         while (v1 = v4, v1 != 0) {
                             v4 = v1 + -1;
                             v7 = 0;
-                            if ((*(char *)(v1 + 0x46e5) != '\0') && (*(unsigned char *)(v1 + 0x4103) == a1) && (*(unsigned char *)(v1 + 0x42f9) == a2)) {
+                            if ((*(char *)(v1 + 0x46e5) != '\0') && (*(unsigned char *)(v1 + 0x4103) == copy_a1) && (*(unsigned char *)(v1 + 0x42f9) == a2)) {
                                 *(unsigned char *)(v1 + 0x46e5) = 0;
                             }
                         }
@@ -157,9 +158,9 @@ LAB_1010_763b:
                     ((unsigned char *)MapR)[v3] = 0x2e;
                     ((unsigned char *)LifeR)[v3] = 0;
                     if (1 < TilesDugR) {
-                        v8 = TileTotXR < a1;
-                        TileTotXR = TileTotXR - a1;
-                        g_1040_9dde = g_1040_9dde - ((int)a1 >> 0xf) - (unsigned)v8;
+                        v8 = TileTotXR < copy_a1;
+                        TileTotXR = TileTotXR - copy_a1;
+                        g_1040_9dde = g_1040_9dde - ((int)copy_a1 >> 0xf) - (unsigned)v8;
                         if (g_1040_9dde < 0) {
                             g_1040_9dde = 0;
                             TileTotXR = 0;
@@ -173,10 +174,10 @@ LAB_1010_763b:
                         }
                         TilesDugR = TilesDugR + -1;
                     }
-                    SmoothEdgesR(a1, a2 - 1);
-                    SmoothEdgesR(a1 + 1, a2);
-                    SmoothEdgesR(a1, a2 + 1);
-                    SmoothEdgesR(a1 - 1, a2);
+                    SmoothEdgesR(copy_a1, a2 - 1);
+                    SmoothEdgesR(copy_a1 + 1, a2);
+                    SmoothEdgesR(copy_a1, a2 + 1);
+                    SmoothEdgesR(copy_a1 - 1, a2);
                     ((char *)"ocPlayMemUnFormat")[v3] = '\0';
 LAB_1010_7910:
                     v10 = 0x12;
@@ -184,8 +185,8 @@ LAB_1010_7910:
                 }
             }
         }
-        v3 = GetDir(a1, a2, a3, a4);
-        a1 = a1 + (int)*(char *)(v3 + 0x10);
+        v3 = GetDir(copy_a1, a2, a3, a4);
+        copy_a1 = copy_a1 + (int)*(char *)(v3 + 0x10);
         a2 = a2 + (int)*(char *)(v3 + 0x1a);
         if (v3 == 0) {
             return;

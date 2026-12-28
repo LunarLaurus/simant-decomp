@@ -1,7 +1,7 @@
 // 7:0ab0 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GetForageDir" is 356 bytes, declared 384
+// OPEN: DIFFERENT size differs: the object's function "_GetForageDir" is 354 bytes, declared 384
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=131 size=28 slots=25 regs_local=24 regs_eval=2 bytes=299 (patch 0005)
+// DISTANCE order=129 size=30 slots=22 regs_local=25 regs_eval=2 bytes=285 (patch 0005)
 static int g_1048_c4e6;
 extern int __far SRand1(int range);
 extern int __far SRand8(void);
@@ -9,6 +9,7 @@ extern int __far SRand8(void);
 unsigned __far GetForageDir(int a1,int a2,int a3,unsigned char a4)
 
 {
+    int copy_a1 = a1;
   unsigned char v1;
   char v2;
   int v3;
@@ -21,7 +22,7 @@ unsigned __far GetForageDir(int a1,int a2,int a3,unsigned char a4)
   char l12;
   char *lc;
   
-  if (a1 == 0) {
+  if (copy_a1 == 0) {
     if (a2 != 0) {
       if (a2 != 0x3f) {
         v6 = SRand1(3);
@@ -32,13 +33,13 @@ unsigned __far GetForageDir(int a1,int a2,int a3,unsigned char a4)
     v5 = 3;
   }
   else if (a2 == 0) {
-    if (a1 != 0x7f) {
+    if (copy_a1 != 0x7f) {
       v6 = SRand1(3);
       return v6 + 3;
     }
     v5 = 5;
   }
-  else if (a1 == 0x7f) {
+  else if (copy_a1 == 0x7f) {
     if (a2 != 0x3f) {
       v6 = SRand1(3);
       return v6 + 5;
@@ -50,19 +51,19 @@ unsigned __far GetForageDir(int a1,int a2,int a3,unsigned char a4)
       v2 = SRand1(3);
       return (unsigned char)(v2 - 1) & 7;
     }
-    a1 = a1 >> 1;
+    copy_a1 = copy_a1 >> 1;
     a2 = a2 >> 1;
     if ((a4 & 0x80) == 0) {
-      v3 = *(unsigned char *)(a1 * 0x20 + a2 + 0x6ad2);
+      v3 = *(unsigned char *)(copy_a1 * 0x20 + a2 + 0x6ad2);
     }
     else {
-      v3 = *(unsigned char *)(a1 * 0x20 + a2 + 0x7ad2);
+      v3 = *(unsigned char *)(copy_a1 * 0x20 + a2 + 0x7ad2);
     }
     lc = (char *)SRand8();
     v1 = 0;
     v7 = (char *)0x0;
     do {
-      v8 = *v7 + a1 & 0x3f;
+      v8 = *v7 + copy_a1 & 0x3f;
       l12 = (char)a2;
       v5 = (unsigned char)(v7[8] + l12) & 0x1f;
       if ((a4 & 0x80) == 0) {

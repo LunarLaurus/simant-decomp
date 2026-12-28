@@ -265,4 +265,4 @@ read 16-bit programs; on the current list it finds nothing left to copy.
 - 2026-12-28: hand-written functions now gate with MASM 5.10 (patch 0036, profile `masm-5.10`): 10 `SAME` (`SRand1` to
   `SRand256`, `BlockMove`), listed apart in `.reddington/functions_simantw_asm.toml` and counted apart from C matches.
 - 2026-12-28: patch 0037 (`asm16`) writes these sources from the program and 0038 checks DGROUP's selector and
-  imported constants. 34 assembly matches, on a series of 38 patches. Now 44 assembly matches on 53 patches. `FlipWord` moved from C to assembly.
+  imported constants. 34 assembly matches, on a series of 38 patches. Now 44 assembly matches on 54 patches. `FlipWord` moved from C to assembly.

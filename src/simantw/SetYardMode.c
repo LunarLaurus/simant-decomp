@@ -1,7 +1,7 @@
 // 1:9f94 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_SetYardMode" is 1038 bytes, declared 1009
+// OPEN: DIFFERENT size differs: the object's function "_SetYardMode" is 1042 bytes, declared 1009
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=299 size=29 slots=97 regs_local=10 regs_eval=22 bytes=763 (patch 0005)
+// DISTANCE order=296 size=33 slots=128 regs_local=12 regs_eval=23 bytes=773 (patch 0005)
 #include "winapi.h"
 struct rect { int left, top, right, bottom; };
 extern int OldMapPlane;
@@ -38,6 +38,7 @@ extern void __far win_YardClosed(int x, int y, int redraw);
 void __far SetYardMode(int a1)
 
 {
+    int copy_a1 = a1;
   long lRet1;
   int v1;
   int v2;
@@ -60,7 +61,7 @@ void __far SetYardMode(int a1)
   int l6;
   int l4;
   
-  if (a1 == 4) {
+  if (copy_a1 == 4) {
     SetMapPlane(OldMapPlane);
     goto code_r0x1000a37d;
   }
@@ -68,8 +69,8 @@ void __far SetYardMode(int a1)
   lRet1 = mem_Lock(*(int *)&mapBuf);
   l6 = (int)lRet1;
   l4 = (int)(lRet1 >> 16);
-  if ((a1 == 0) || (a1 == 1)) {
-    YardMode = a1;
+  if ((copy_a1 == 0) || (copy_a1 == 1)) {
+    YardMode = copy_a1;
     win_LockWin(0x1900);
     win_MakeObjInvisible(0x1903);
     win_MakeObjInvisible((char *)"balloon");
@@ -77,7 +78,7 @@ void __far SetYardMode(int a1)
     win_MakeObjInvisible((char *)"on");
     win_UnlockWin(0x1900);
     win_YardClosed(l6,l4,1);
-    win_SetObjBitmap(0x1903,a1 + 7000);
+    win_SetObjBitmap(0x1903,copy_a1 + 7000);
     gr_BitMapSize(l16);
     l22 = (int __far *)&mapXsize;
     l26 = (int __far *)&mapYsize;
@@ -85,7 +86,7 @@ void __far SetYardMode(int a1)
     if (l14 < mapYsize * 0x40) {
       v2 = l14;
     }
-    DrawBitMapToBuffer(l6,l4,0,0,v2,mapXsize << 7,a1 + 7000,le);
+    DrawBitMapToBuffer(l6,l4,0,0,v2,mapXsize << 7,copy_a1 + 7000,le);
     if (displayType == 10) {
       v5 = 0x1b5a;
     }
@@ -102,7 +103,7 @@ void __far SetYardMode(int a1)
     la = la + -1;
   }
   else {
-    YardMode = a1;
+    YardMode = copy_a1;
     win_LockWin(0x1900);
     win_MakeObjInvisible(0x1903);
     win_MakeObjInvisible((char *)"balloon");

@@ -1,7 +1,7 @@
 // 1:3fda OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "WINMAIN" is 2010 bytes, declared 1546
+// OPEN: DIFFERENT size differs: the object's function "WINMAIN" is 2008 bytes, declared 1546
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=719 size=464 slots=99 regs_local=24 regs_eval=21 bytes=1086 (patch 0005)
+// DISTANCE order=719 size=462 slots=100 regs_local=24 regs_eval=21 bytes=1091 (patch 0005)
 #include "winapi.h"
 extern int __far OptionStates;
 extern int __far UDMapFlip;
@@ -51,6 +51,7 @@ extern void __far win_Recalc();
 
 int __far __pascal WINMAIN(int a1, int a2, int a3, int a4, int a5)
 {
+    int copy_a5 = a5;
     int *v1;
     int *v2;
     int v3;
@@ -90,10 +91,10 @@ int __far __pascal WINMAIN(int a1, int a2, int a3, int a4, int a5)
         return 0;
     }
     SetDebugFlag(1, v20);
-    if ((a4 == 0) && (v4 = InitApplication(a5), v4 == 0)) {
+    if ((a4 == 0) && (v4 = InitApplication(copy_a5), v4 == 0)) {
         return 0;
     }
-    v4 = InitInstance(a5, a1);
+    v4 = InitInstance(copy_a5, a1);
     if (v4 == 0) {
         return 0;
     }

@@ -1,7 +1,7 @@
 // 3:5c6e OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoEditScroll" is 1106 bytes, declared 1047
+// OPEN: DIFFERENT size differs: the object's function "_DoEditScroll" is 1096 bytes, declared 1047
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=268 size=59 slots=40 regs_local=12 regs_eval=10 bytes=733 (patch 0005)
+// DISTANCE order=260 size=49 slots=40 regs_local=19 regs_eval=8 bytes=740 (patch 0005)
 #include "winapi.h"
 extern int __far LessonTemp;
 extern int __far MapPnt;
@@ -34,6 +34,7 @@ extern int __far win_IsWinOpen();
 
 void __far DoEditScroll(int a1, int a2, int a3, char *a4)
 {
+    int copy_a1 = a1;
     int v1;
     unsigned v2;
     char *v3;
@@ -59,7 +60,7 @@ void __far DoEditScroll(int a1, int a2, int a3, char *a4)
             }
             MapPnt = MapPnt + -1;
             SetScrollPos((char *)"lu %#lx\n", 1, *(int __far *)&MapPnt, 0);
-            v1 = win_IsWinInFront(0, a1, a1);
+            v1 = win_IsWinInFront(0, copy_a1, copy_a1);
             if ((v1 == 0) || (v1 = win_IsWinExposed(0), v1 == 0)) {
                 DoEditScrollLine(0x6c);
                 goto switchD_1010_5ca9_default;
@@ -72,7 +73,7 @@ void __far DoEditScroll(int a1, int a2, int a3, char *a4)
             }
             *(int *)0x7d30 = *(int *)0x7d30 + -1;
             SetScrollPos((char *)"lu %#lx\n", 1, *(int *)0x7d30, 1);
-            v1 = win_IsWinInFront(0, a1, a1);
+            v1 = win_IsWinInFront(0, copy_a1, copy_a1);
             if ((v1 == 0) || (v1 = win_IsWinExposed(0), v1 == 0)) {
                 v7 = 0x75;
                 goto code_r0x10105dc9;
@@ -88,7 +89,7 @@ void __far DoEditScroll(int a1, int a2, int a3, char *a4)
             }
             MapPnt = MapPnt + 1;
             SetScrollPos((char *)"lu %#lx\n", 1, *(int __far *)&MapPnt, 0);
-            v1 = win_IsWinInFront(0, a1, a1);
+            v1 = win_IsWinInFront(0, copy_a1, copy_a1);
             if ((v1 == 0) || (v1 = win_IsWinExposed(0), v1 == 0)) {
                 v7 = 0x72;
 code_r0x10105dc9:
@@ -104,7 +105,7 @@ code_r0x10105dc9:
             }
             *(int *)0x7d30 = *(int *)0x7d30 + 1;
             SetScrollPos((char *)"lu %#lx\n", 1, *(int *)0x7d30, 1);
-            v1 = win_IsWinInFront(0, a1, a1);
+            v1 = win_IsWinInFront(0, copy_a1, copy_a1);
             if ((v1 == 0) || (v1 = win_IsWinExposed(0), v1 == 0)) {
                 v7 = 100;
                 goto code_r0x10105dc9;

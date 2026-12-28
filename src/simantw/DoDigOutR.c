@@ -1,7 +1,7 @@
 // 6:722a OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT byte 612 (6:748e): _RpopT is at 10:ac84, the program has offset aca4
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=160 size=0 slots=44 regs_local=25 regs_eval=2 bytes=440 (patch 0005)
+// DISTANCE order=156 size=0 slots=40 regs_local=25 regs_eval=2 bytes=443 (patch 0005)
 extern int __far EatCountR;
 extern int __far FoodR;
 extern int HealthR;
@@ -31,6 +31,7 @@ extern void __far YellowFight();
 
 void __far DoDigOutR(int a1, int a2, unsigned char a3)
 {
+    int copy_a2 = a2;
     char *v1;
     int v2;
     int v3;
@@ -48,34 +49,34 @@ void __far DoDigOutR(int a1, int a2, unsigned char a3)
     unsigned char l8;
     unsigned char l6;
 
-    v7 = GetExitDirR(a1, a2, a3 & 7);
+    v7 = GetExitDirR(a1, copy_a2, a3 & 7);
     if (v7 < 1) {
         v12 = (char *)RandTurn(a3 & 7);
     } else {
         v12 = (char *)(v7 + -1);
     }
     v8 = (a3 & 0xf8) | (unsigned)v12;
-    v10 = a1 * 0x40 + a2;
+    v10 = a1 * 0x40 + copy_a2;
     v6 = (unsigned char)v8;
     ((unsigned char *)LifeR)[v10] = v6;
     l16 = (int __far *)&Tindex;
     *(unsigned char __far *)((char __far *)&RlistT + Tindex) = v6;
     v7 = *v12 + a1;
-    a2 = v12[8] + a2;
+    copy_a2 = v12[8] + copy_a2;
     if (v7 < 0) {
         return;
     }
     if (0x3f < v7) {
         return;
     }
-    if (0x3f < a2) {
+    if (0x3f < copy_a2) {
         return;
     }
-    if (a2 < 1) {
+    if (copy_a2 < 1) {
         GetOutR(a1);
         return;
     }
-    v11 = v7 * 0x40 + a2;
+    v11 = v7 * 0x40 + copy_a2;
     if (0x2f < (unsigned char)((unsigned char *)MapR)[v11]) {
         if (((char *)"ocPlayMemUnFormat")[v10] != '\0') {
             ((char *)"ocPlayMemUnFormat")[v10] = ((char *)"ocPlayMemUnFormat")[v10] + -1;
@@ -107,7 +108,7 @@ void __far DoDigOutR(int a1, int a2, unsigned char a3)
         }
         YellowFight(3, *l16);
     } else {
-        v9 = FindInRList(v7, a2, v4);
+        v9 = FindInRList(v7, copy_a2, v4);
         if (v9 < 0) {
 LAB_1028_7400:
             v2 = 0;
@@ -132,7 +133,7 @@ LAB_1028_7405:
         *(unsigned char __far *)((char __far *)&RlistT + v9) = l10;
         l8 = (unsigned char)v7;
         *(unsigned char __far *)((char __far *)&RlistX + v9) = l8;
-        l6 = (unsigned char)a2;
+        l6 = (unsigned char)copy_a2;
         *(unsigned char __far *)((char __far *)&RlistY + v9) = l6;
         v7 = SRand64();
         if ((HealthR < v7) && (v4 = ((unsigned char *)MapR)[v10], 0xf < v4) && (v4 < 0x14)) {

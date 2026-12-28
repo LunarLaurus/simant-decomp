@@ -1,7 +1,7 @@
 // 5:7576 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DropMyFood" is 1208 bytes, declared 1093
+// OPEN: DIFFERENT size differs: the object's function "_DropMyFood" is 1218 bytes, declared 1093
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=360 size=115 slots=72 regs_local=26 regs_eval=13 bytes=953 (patch 0005)
+// DISTANCE order=354 size=125 slots=92 regs_local=28 regs_eval=12 bytes=977 (patch 0005)
 extern int __far FoodB;
 extern int __far FoodR;
 extern unsigned char LifeA[][64];
@@ -22,6 +22,7 @@ extern void __far myBeginSound(int sound, int a, int volume);
 int __far DropMyFood(int a1, int a2, int a3, int a4, int a5)
 
 {
+    int copy_a3 = a3;
   unsigned char v1;
   int v2;
   unsigned char v3;
@@ -40,7 +41,7 @@ int __far DropMyFood(int a1, int a2, int a3, int a4, int a5)
     return 0;
   }
   lc = 0;
-  v2 = GetDir(a2,a3,a4,a5);
+  v2 = GetDir(a2,copy_a3,a4,a5);
   if (v2 < 1) {
     l8 = MeDir;
   }
@@ -52,7 +53,7 @@ int __far DropMyFood(int a1, int a2, int a3, int a4, int a5)
     if (7 < l6) break;
     l12 = (char *)((unsigned char)(*(char *)(l6 + 0x6c) + (char)l8) & 7);
     l10 = *l12 + a2;
-    le = l12[8] + a3;
+    le = l12[8] + copy_a3;
     if (a1 < 2) {
       if (((l10 < 0) || (0x7f < l10)) || ((le < 0 || (0x3f < le))))
       goto LAB_1020_7632;
@@ -152,15 +153,15 @@ LAB_1020_7785:
   if (lc == 0) {
     l12 = l8;
     l10 = a2;
-    le = a3;
+    le = copy_a3;
     if (a1 < 2) {
-      if (((a2 < 0) || (0x7f < a2)) || ((a3 < 0 || (0x3f < a3))))
+      if (((a2 < 0) || (0x7f < a2)) || ((copy_a3 < 0 || (0x3f < copy_a3))))
       goto LAB_1020_77ea;
 LAB_1020_77cc:
       v5 = 1;
     }
     else {
-      if ((((-1 < a2) && (a2 < 0x40)) && (-1 < a3)) && (a3 < 0x40))
+      if ((((-1 < a2) && (a2 < 0x40)) && (-1 < copy_a3)) && (copy_a3 < 0x40))
       goto LAB_1020_77cc;
 LAB_1020_77ea:
       v5 = 0;
@@ -173,7 +174,7 @@ LAB_1020_77ea:
         v2 = a2 + -0x7f;
         v5 = a2 == 0x7f;
 LAB_1020_782c:
-        if (((!v5 && v6 == v2 < 0) || (a3 < 0)) || (0x3f < a3))
+        if (((!v5 && v6 == v2 < 0) || (copy_a3 < 0)) || (0x3f < copy_a3))
         goto LAB_1020_780a;
         v5 = 1;
       }
@@ -189,14 +190,14 @@ LAB_1020_780a:
       }
       if ((v5) && (-1 < a1)) {
         if (a1 < 2) {
-          v3 = ((unsigned char *)MapA)[a3 + a2 * 0x40];
+          v3 = ((unsigned char *)MapA)[copy_a3 + a2 * 0x40];
         }
         else if (a1 == 2) {
-          v3 = ((unsigned char *)MapB)[a3 + a2 * 0x40];
+          v3 = ((unsigned char *)MapB)[copy_a3 + a2 * 0x40];
         }
         else {
           if (a1 != 3) goto LAB_1020_786f;
-          v3 = ((unsigned char *)MapR)[a3 + a2 * 0x40];
+          v3 = ((unsigned char *)MapR)[copy_a3 + a2 * 0x40];
         }
         la = (unsigned)v3;
       }
@@ -211,7 +212,7 @@ LAB_1020_786f:
         v2 = 1;
       }
       if ((v2 == 0) || (2 < ((unsigned char)la & 3))) {
-        v2 = IsClearTile(a1,a2,a3);
+        v2 = IsClearTile(a1,a2,copy_a3);
         if ((v2 == 0) && (la != 0x38)) goto LAB_1020_78c6;
         la = 0x10;
       }

@@ -1,7 +1,7 @@
 // 1:2930 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "MAINWNDPROC" is 6118 bytes, declared 4953
+// OPEN: DIFFERENT size differs: the object's function "MAINWNDPROC" is 6130 bytes, declared 4953
 // OPEN: first draft by reddington-x86gate adopt16, edited by hand so that it compiles. Names and types are guesses, and the meaning is not checked.
-// DISTANCE order=2104 size=1165 slots=373 regs_local=5 regs_eval=2 bytes=3685 (patch 0005)
+// DISTANCE order=1520 size=1177 slots=289 regs_local=5 regs_eval=2 bytes=3686 (patch 0005)
 #include "winapi.h"
 struct point {
     int x, y;
@@ -99,6 +99,7 @@ extern int __far win_WinAddr();
 int __far __pascal MAINWNDPROC(long a1,char *a2,unsigned a3,char *a4)
 
 {
+    long copy_a1 = a1;
   long lRet1;
   int *v1;
   int v2;
@@ -319,12 +320,12 @@ code_r0x10002dd4:
             v4 = (int)((unsigned long)*(long *)(v10 + 0x16) >> 0x10);
             v9 = (int)*(long *)(v10 + 0x16);
             v1 = (int *)(v9 + 0xc);
-            *v1 = *v1 + (v16 - v10[2]) + (int)a1;
+            *v1 = *v1 + (v16 - v10[2]) + (int)copy_a1;
             v5 = v10[1];
             v1 = (int *)(v9 + 0xe);
-            *v1 = *v1 + (v5 - v10[3]) + ((int *)&a1)[1] + 0x12;
-            v10[2] = v16 + (int)a1;
-            v10[3] = ((int *)&a1)[1] + 0x12 + v5;
+            *v1 = *v1 + (v5 - v10[3]) + ((int *)&copy_a1)[1] + 0x12;
+            v10[2] = v16 + (int)copy_a1;
+            v10[3] = ((int *)&copy_a1)[1] + 0x12 + v5;
             ((int *)&l6)[1] = v6;
             win_Recalc(0);
             win_UnlockWin(0);
@@ -353,17 +354,17 @@ code_r0x10002dd4:
             }
             v11 = 0;
             if (rootWnd != 0) {
-              v16 = ((int *)&a1)[1] - ((int *)&l6)[1];
+              v16 = ((int *)&copy_a1)[1] - ((int *)&l6)[1];
               v11 = (char *)")(%#x)\n";
-              SetWindowPos(0,6,v16,(int)a1,0,0,0);
-              screenWidth = (int)a1;
+              SetWindowPos(0,6,v16,(int)copy_a1,0,0,0);
+              screenWidth = (int)copy_a1;
               screenHeight = v16;
             }
             in_stack_0000fdfa = a2;
             in_stack_0000fdfc = a3;
             if (ribbonBarWnd != 0) {
               v4 = *(int *)&ribbonBarWnd;
-              SetWindowPos(v11,6,((int *)&l6)[1],(int)a1,0,0,0);
+              SetWindowPos(v11,6,((int *)&l6)[1],(int)copy_a1,0,0,0);
               INVALIDATERECT((char *)")(%#x)\n",1,0,0,
                              *(int *)&ribbonBarWnd);
               UpdateWindow((char *)")(%#x)\n",
@@ -385,13 +386,13 @@ code_r0x10002dd4:
                   v12 = (char *)")(%#x)\n";
                   v16 = GETSYSTEMMETRICS((char *)"myBeginSound:  WaveHeader(%lu)(%#x)\n" +
                                             0x1d,0x20,0,0,0,*(int *)&win_hwnd);
-                  v16 = v16 * 2 + (int)a1;
+                  v16 = v16 * 2 + (int)copy_a1;
                   v4 = 0x21;
                   v11 = (char *)")(%#x)\n";
                   v6 = GETSYSTEMMETRICS((char *)"myBeginSound:  WaveHeader(%lu)(%#x)\n" +
                                            0x1d,0x21,v16);
                   SETWINDOWPOS((char *)")(%#x)\n",6,
-                               v6 * 2 + ((int *)&a1)[1],v11,v4,v16,v12);
+                               v6 * 2 + ((int *)&copy_a1)[1],v11,v4,v16,v12);
                 }
               }
             }
@@ -423,7 +424,7 @@ code_r0x10002dd4:
           in_stack_0000fdfa = a2;
           in_stack_0000fdfc = a3;
           if ((v16 != -1) && (rootWnd != 0)) {
-            v16 = PaintStuff(a4,a3,a2,(int)a1,((int *)&a1)[1],0,0,v11);
+            v16 = PaintStuff(a4,a3,a2,(int)copy_a1,((int *)&copy_a1)[1],0,0,v11);
             return v16;
           }
           goto LAB_1000_3c77;
@@ -506,15 +507,15 @@ code_r0x10002dd4:
       if (0x86 < a3) goto switchD_1000_29e9_caseD_101;
       if (v3 == '$') {
         if ((char *)win_hwnd == a4) {
-          AdjustWndMinMax((int)a1,((int *)&a1)[1],
+          AdjustWndMinMax((int)copy_a1,((int *)&copy_a1)[1],
                           (char *)".\n");
           return 0;
         }
         in_stack_0000fdfa = a2;
         in_stack_0000fdfc = a3;
         if ((char *)mainRootWnd == a4) {
-          *(int *)((int)a1 + 0xe) = 100;
-          *(int *)((int)a1 + 0xc) = 100;
+          *(int *)((int)copy_a1 + 0xe) = 100;
+          *(int *)((int)copy_a1 + 0xc) = 100;
           return 0;
         }
         goto LAB_1000_3c77;
@@ -535,7 +536,7 @@ code_r0x10002dd4:
         if ((((char *)rootWnd != a4) && ((char *)ribbonBarWnd != a4)) &&
            (((char *)mainRootWnd != a4 &&
             ((*(char **)((char *)"") != a4 &&
-             (((int *)&a1)[1] == 0x201)))))) {
+             (((int *)&copy_a1)[1] == 0x201)))))) {
           v4 = MyGetTopWindow(*(int *)&rootWnd);
           v13 = GetProp(0x1030,0x452);
           v8 = (int)((unsigned long)v13 >> 0x10);
@@ -556,7 +557,7 @@ code_r0x10002dd4:
       v16 = win_IsWinInFront(0);
       if (v16 == 0) goto LAB_1000_30a6;
 LAB_1000_30cc:
-      if (((int)a1 != 1) || (CurGameType != 3)) goto LAB_1000_3134;
+      if (((int)copy_a1 != 1) || (CurGameType != 3)) goto LAB_1000_3134;
       switch(*(int __far *)&CurExpTool) {
       case 0:
         v4 = *(int *)&magCursor;
@@ -612,10 +613,10 @@ LAB_1000_3134:
     if (a4 == (char *)rootWnd) {
       return 0;
     }
-    lc = (int)a1;
-    l10 = (int)a1;
-    la = ((int *)&a1)[1];
-    le = ((int *)&a1)[1];
+    lc = (int)copy_a1;
+    l10 = (int)copy_a1;
+    la = ((int *)&copy_a1)[1];
+    le = ((int *)&copy_a1)[1];
     ClientToScreen(0,&l10);
     v6 = WindowFromPoint((char *)")(%#x)\n",l10);
     v16 = 0x458;
@@ -704,7 +705,7 @@ LAB_1000_3aea:
       in_stack_0000fdfa = a2;
       in_stack_0000fdfc = a3;
       if (rootWnd != 0) {
-        DoMouse(a4,a3,a2,(int)a1,((int *)&a1)[1]);
+        DoMouse(a4,a3,a2,(int)copy_a1,((int *)&copy_a1)[1]);
       }
       goto LAB_1000_3c77;
     }
@@ -717,7 +718,7 @@ switchD_1000_29e9_caseD_101:
       in_stack_0000fdfa = a2;
       in_stack_0000fdfc = a3;
       if (*(unsigned *)&wSoundBlasterMsg == a3) {
-        SoundBlasterMessage(a2,(int)a1,((int *)&a1)[1]);
+        SoundBlasterMessage(a2,(int)copy_a1,((int *)&copy_a1)[1]);
         return 0;
       }
     }
@@ -725,7 +726,7 @@ switchD_1000_29e9_caseD_101:
       if (a3 != 0x30f) {
         if (a3 != 0x311) {
           if (a3 == 0x3bd) {
-            MciMessage(a2,(int)a1,((int *)&a1)[1]);
+            MciMessage(a2,(int)copy_a1,((int *)&copy_a1)[1]);
             return 0;
           }
           goto switchD_1000_29e9_caseD_101;
@@ -789,7 +790,7 @@ switchD_1000_29e9_caseD_101:
     in_stack_0000fdfa = a2;
     in_stack_0000fdfc = a3;
     if (rootWnd != 0) {
-      DoKeyDown(a4,a2,(int)a1,((int *)&a1)[1]);
+      DoKeyDown(a4,a2,(int)copy_a1,((int *)&copy_a1)[1]);
     }
     goto LAB_1000_3c77;
   default:
@@ -842,7 +843,7 @@ LAB_1000_3734:
       KillTimer(0,0);
       v11 = a4;
       l6 = DEFWINDOWPROC((char *)")(%#x)\n",
-                              (int)a1,((int *)&a1)[1],a2,a3);
+                              (int)copy_a1,((int *)&copy_a1)[1],a2,a3);
       if (*(int *)&g_1048_0042 != 0 || lpTimerFunc != 0) {
         a3 = *(unsigned *)&rootWnd;
         SETTIMER((char *)")(%#x)\n",
@@ -892,20 +893,20 @@ LAB_1000_3734:
     in_stack_0000fdfa = a2;
     in_stack_0000fdfc = a3;
     if ((char *)win_hwnd == a4) {
-      DoEditScroll(a4,a3,a2,(int)a1,((int *)&a1)[1]);
+      DoEditScroll(a4,a3,a2,(int)copy_a1,((int *)&copy_a1)[1]);
       if ((a2 != (char *)0x0) && (a2 != (char *)0x1)) {
         return 0;
       }
       v7 = GETASYNCKEYSTATE((char *)"lu %#lx\n",1);
       while ((v7 & 0x8000) != 0) {
-        v16 = (int)a1;
-        DoEditScroll(a4,a3,a2,(int)a1,((int *)&a1)[1]);
+        v16 = (int)copy_a1;
+        DoEditScroll(a4,a3,a2,(int)copy_a1,((int *)&copy_a1)[1]);
         v7 = GETASYNCKEYSTATE(v16,1,(char *)"lu %#lx\n");
       }
       return 0;
     }
 LAB_1000_3c77:
-    v16 = DEFWINDOWPROC(0,(int)a1,((int *)&a1)[1],in_stack_0000fdfa,in_stack_0000fdfc);
+    v16 = DEFWINDOWPROC(0,(int)copy_a1,((int *)&copy_a1)[1],in_stack_0000fdfa,in_stack_0000fdfc);
     return v16;
   }
   v12 = (char *)0x1000;

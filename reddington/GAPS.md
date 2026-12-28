@@ -374,3 +374,8 @@ project does not allow inline assembly, so they stay OPEN with the assembly atte
 The tree scan allows `__based` only in a source the function list marks, and refuses the whole run otherwise. A kept
 attempt is not in the list, so one based extern in it stopped every regression. `--based-source FILE` names such a
 source. A listed source still needs `based_externs`.
+
+## Search could not move a parameter into a local (patch 0054)
+
+Two functions matched only once the count they are given was copied to a local first. The rewrite `copy-parameter`
+makes that change in search.

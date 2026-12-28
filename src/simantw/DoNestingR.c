@@ -1,7 +1,7 @@
 // 6:690a OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT size differs: the object's function "_DoNestingR" is 538 bytes, declared 557
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=60 size=19 slots=20 regs_local=0 regs_eval=0 bytes=386 (patch 0005)
+// DISTANCE order=60 size=19 slots=20 regs_local=0 regs_eval=0 bytes=380 (patch 0005)
 extern int __far EatCountR;
 extern int __far FoodR;
 extern int HealthR;
@@ -26,6 +26,7 @@ extern int __far TryMoveDirR(int x, int y, int dir);
 
 void DoNestingR(int param_1, int param_2, unsigned char param_3, int param_4)
 {
+    int copy_param_4 = param_4;
     char *pcVar1;
     unsigned char uVar3;
     unsigned int bVar2;
@@ -35,7 +36,7 @@ void DoNestingR(int param_1, int param_2, unsigned char param_3, int param_4)
     unsigned local_4;
 
     local_4 = param_3 & 7;
-    if (param_4 == 1) {
+    if (copy_param_4 == 1) {
         uVar6 = DAT_1048_c386;
         iVar5 = SRand4();
         if ((iVar5 == 0) && (iVar5 = param_1 * 0x40 + param_2, (unsigned char)((unsigned char *)MapR)[iVar5] < 0x10)) {
@@ -51,7 +52,7 @@ void DoNestingR(int param_1, int param_2, unsigned char param_3, int param_4)
             goto LAB_1028_6b0e;
         }
     } else {
-        if (param_4 != 2) {
+        if (copy_param_4 != 2) {
             *(unsigned char __far *)((char __far *)&RlistM + Tindex) = uVar3;
             goto LAB_1028_6b0e;
         }

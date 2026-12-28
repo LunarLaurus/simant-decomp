@@ -1,7 +1,7 @@
 // 7:dd0c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "__win_SetProxItem" is 196 bytes, declared 197
+// OPEN: DIFFERENT size differs: the object's function "__win_SetProxItem" is 194 bytes, declared 197
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=38 size=1 slots=4 regs_local=6 regs_eval=0 bytes=127 (patch 0005)
+// DISTANCE order=35 size=3 slots=2 regs_local=7 regs_eval=0 bytes=128 (patch 0005)
 #include "winapi.h"
 #include "window.h"
 extern int lastProxObj;
@@ -17,13 +17,14 @@ extern void __far win_UnlockWin();
 void __far _win_SetProxItem(unsigned a1)
 
 {
+    unsigned copy_a1 = a1;
   unsigned v1;
   int v2;
   int v3;
   int v4;
   
   clip_Push();
-  MSClipStart(((int *)win_hwnd)[(int)a1 >> 8]);
+  MSClipStart(((int *)win_hwnd)[(int)copy_a1 >> 8]);
   v1 = lastProxObj;
   if ((lastProxObj != 0xffff) && ((char)lastProxObj != '\0')) {
     win_LockWin(lastProxObj);
@@ -34,17 +35,17 @@ void __far _win_SetProxItem(unsigned a1)
     GRectInv(*(int *)(v2 + v3),*(int *)(v2 + v3 + 2));
     win_UnlockWin(v1);
   }
-  if ((a1 != 0xffff) && ((a1 & 0xff) != 0)) {
-    win_LockWin(a1);
+  if ((copy_a1 != 0xffff) && ((copy_a1 & 0xff) != 0)) {
+    win_LockWin(copy_a1);
     v4 = (int)
-            ((unsigned long)*(long *)((unsigned char *)win_handles + ((int)a1 >> 8) * 4) >> 0x10);
-    v2 = (int)*(long *)((unsigned char *)win_handles + ((int)a1 >> 8) * 4) + 0x2c;
-    v3 = (a1 & 0xff) * 4;
+            ((unsigned long)*(long *)((unsigned char *)win_handles + ((int)copy_a1 >> 8) * 4) >> 0x10);
+    v2 = (int)*(long *)((unsigned char *)win_handles + ((int)copy_a1 >> 8) * 4) + 0x2c;
+    v3 = (copy_a1 & 0xff) * 4;
     GRectInv(*(int *)(v2 + v3),*(int *)(v2 + v3 + 2));
-    win_UnlockWin(a1);
+    win_UnlockWin(copy_a1);
   }
   MSClipEnd();
-  lastProxObj = a1;
+  lastProxObj = copy_a1;
   clip_Pop();
   return;
 }

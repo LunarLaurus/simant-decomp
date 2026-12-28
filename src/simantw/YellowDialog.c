@@ -1,7 +1,7 @@
 // 1:8262 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_YellowDialog" is 564 bytes, declared 523
+// OPEN: DIFFERENT size differs: the object's function "_YellowDialog" is 566 bytes, declared 523
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=114 size=41 slots=10 regs_local=4 regs_eval=1 bytes=352 (patch 0005)
+// DISTANCE order=108 size=43 slots=14 regs_local=3 regs_eval=1 bytes=356 (patch 0005)
 extern int __far WindPromptStrs;
 extern int __far YellowEatPnt;
 extern int displayType;
@@ -34,6 +34,7 @@ extern void __far win_UnlockWin();
 void __far YellowDialog(int *a1,int a2)
 
 {
+    int copy_a2 = a2;
   int v1;
   int v2;
   int v3;
@@ -59,8 +60,8 @@ LAB_1000_8321:
       v3 = (int)((unsigned long)*(long __far *)&WindPromptStrs >> 0x10);
       v2 = (int)*(long __far *)&WindPromptStrs;
       win_PrintfAtObj((char *)"- yard",
-                      *(int *)(a2 * 4 + v2 + 0x5c),
-                      *(int *)(a2 * 4 + v2 + 0x5e));
+                      *(int *)(copy_a2 * 4 + v2 + 0x5c),
+                      *(int *)(copy_a2 * 4 + v2 + 0x5e));
       font_SetFont(0);
       MSClipEnd();
     }
@@ -75,8 +76,8 @@ code_r0x10008375:
       v3 = (int)((unsigned long)*(long __far *)&WindPromptStrs >> 0x10);
       v2 = (int)*(long __far *)&WindPromptStrs;
       win_PrintfAtObj((char *)"- yard",
-                      *(int *)(a2 * 4 + v2 + 0x5c),
-                      *(int *)(a2 * 4 + v2 + 0x5e));
+                      *(int *)(copy_a2 * 4 + v2 + 0x5c),
+                      *(int *)(copy_a2 * 4 + v2 + 0x5e));
       font_SetFont(0);
       MSClipEnd();
       goto LAB_1000_8321;

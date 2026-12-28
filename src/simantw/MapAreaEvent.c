@@ -1,7 +1,7 @@
 // 3:e100 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_MapAreaEvent" is 512 bytes, declared 514
+// OPEN: DIFFERENT size differs: the object's function "_MapAreaEvent" is 516 bytes, declared 514
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=136 size=2 slots=34 regs_local=10 regs_eval=2 bytes=385 (patch 0005)
+// DISTANCE order=134 size=2 slots=31 regs_local=10 regs_eval=3 bytes=358 (patch 0005)
 extern int MapPlane;
 extern int __far MapPnt;
 extern int __far OptionStates;
@@ -28,6 +28,7 @@ extern void __far processEdit();
 void __far MapAreaEvent(int a1,int a2)
 
 {
+    int copy_a2 = a2;
   int v1;
   int v2;
   int v3;
@@ -38,7 +39,7 @@ void __far MapAreaEvent(int a1,int a2)
   int l8;
   unsigned int l4;
   
-  v4 = PointInRect(a1 + 8,a2,0x8110,(char *)"ip track.\n");
+  v4 = PointInRect(a1 + 8,copy_a2,0x8110,(char *)"ip track.\n");
   if (v4 != 0) {
     la = -0x8000;
     v5 = GETASYNCKEYSTATE((char *)"Tempo: %lu %#lx\n",0x10);
@@ -71,9 +72,9 @@ void __far MapAreaEvent(int a1,int a2)
           OpenEditWindow();
           return;
         }
-        GetMousePos(a1 + 8,a2);
+        GetMousePos(a1 + 8,copy_a2);
         v6 = g_1048_bca8;
-        SCREENTOCLIENT((char *)"Tempo: %lu %#lx\n",a1 + 8,a2);
+        SCREENTOCLIENT((char *)"Tempo: %lu %#lx\n",a1 + 8,copy_a2);
         v4 = myButton(v6);
       } while (v4 != 0);
       if (OptionStates == 0) {
@@ -90,7 +91,7 @@ void __far MapAreaEvent(int a1,int a2)
         *(int *)(a1 + 8) = (l4 - MapPnt) * tileWidth + editTileRect;
         *(int *)(a1 + 10) =
              ((v4 - v1) / v2 - *(int *)0x7d30) * tileHeight + *(int *)0x9b0a;
-        processEdit(a1,a2);
+        processEdit(a1,copy_a2);
         return;
       }
     }

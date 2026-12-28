@@ -1,7 +1,7 @@
 // 6:44a8 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoNestingB" is 778 bytes, declared 797
+// OPEN: DIFFERENT size differs: the object's function "_DoNestingB" is 780 bytes, declared 797
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=199 size=19 slots=57 regs_local=10 regs_eval=2 bytes=532 (patch 0005)
+// DISTANCE order=198 size=17 slots=52 regs_local=10 regs_eval=2 bytes=556 (patch 0005)
 extern unsigned char __based(__segname("SEG8")) BlistM[];
 extern unsigned char __based(__segname("SEG8")) BlistS[];
 extern unsigned char __based(__segname("SEG8")) BlistT[];
@@ -28,6 +28,7 @@ extern int __far TryMoveDirB(int x, int y, int dir);
 void __far DoNestingB(int a1,int a2,unsigned char a3,int a4)
 
 {
+    int copy_a4 = a4;
   unsigned char v1;
   unsigned char v2;
   unsigned char v3;
@@ -42,7 +43,7 @@ void __far DoNestingB(int a1,int a2,unsigned char a3,int a4)
   v7 = a1 * 0x40 + a2;
   v1 = ((unsigned char *)LifeB)[v7];
   v6 = *(unsigned char __far *)((char __far *)&BlistS + Tindex) >> 3;
-  if (a4 == 1) {
+  if (copy_a4 == 1) {
     if (v6 == 0) {
       l4 = GetEnterDirB(a1,a2,l4);
       if ((int)l4 < 0) {
@@ -63,7 +64,7 @@ void __far DoNestingB(int a1,int a2,unsigned char a3,int a4)
     v7 = GetExitDirB(a1,a2,l4);
   }
   else {
-    if (a4 != 2) {
+    if (copy_a4 != 2) {
       v4 = SRand1(100);
       if (((HealthB < v4) && (v1 = ((unsigned char *)MapB)[v7], 0xf < v1)) &&
          (v1 < 0x14)) {
@@ -86,7 +87,7 @@ void __far DoNestingB(int a1,int a2,unsigned char a3,int a4)
       }
       v7 = SRand8();
       if (v7 == 0) {
-        v3 = GetNewModeB(a4);
+        v3 = GetNewModeB(copy_a4);
         *(unsigned char __far *)((char __far *)&BlistM + Tindex) = v3;
       }
       goto LAB_1028_479c;

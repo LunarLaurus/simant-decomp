@@ -1,7 +1,7 @@
 // 7:a668 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_Unpack" is 382 bytes, declared 306
+// OPEN: DIFFERENT size differs: the object's function "_Unpack" is 372 bytes, declared 306
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=178 size=76 slots=31 regs_local=11 regs_eval=4 bytes=240 (patch 0005)
+// DISTANCE order=176 size=66 slots=27 regs_local=9 regs_eval=6 bytes=233 (patch 0005)
 extern int pack_threshold;
 static int g_1048_b7be;
 static int g_1048_b7d4;
@@ -16,6 +16,7 @@ static int g_1048_b7c4;
 int __far Unpack(unsigned char *a1,int a2)
 
 {
+    int copy_a2 = a2;
   int *v1;
   unsigned char *v2;
   unsigned char v3;
@@ -82,8 +83,8 @@ LAB_1030_a6dd:
         v8 = *(int *)&g_1048_b7c6;
         g_1048_b7ca = g_1048_b7ca + 1 & 0xfff;
         l4 = l4 + 1;
-        a2 = a2 + -1;
-        if (a2 == 0) {
+        copy_a2 = copy_a2 + -1;
+        if (copy_a2 == 0) {
           g_1048_b7d4 = 0;
           goto LAB_1030_a779;
         }
@@ -118,8 +119,8 @@ LAB_1030_a710:
     *(unsigned char *)(g_1048_b7ca + 4) = v3;
     g_1048_b7ca = g_1048_b7ca + 1 & 0xfff;
     l4 = l4 + 1;
-    a2 = a2 + -1;
-    if (a2 == 0) {
+    copy_a2 = copy_a2 + -1;
+    if (copy_a2 == 0) {
       g_1048_b7d4 = 5;
 LAB_1030_a779:
       g_1048_b7c4 = v5;

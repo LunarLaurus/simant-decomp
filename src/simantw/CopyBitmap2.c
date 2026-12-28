@@ -1,11 +1,12 @@
 // 2:2a40 OPEN flags=/AM /G2 /Oswg /Gs
 // OPEN: DIFFERENT size differs: the object's function "_CopyBitmap2" is 464 bytes, declared 370
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=176 size=94 slots=72 regs_local=5 regs_eval=13 bytes=334 (patch 0005)
+// DISTANCE order=176 size=94 slots=68 regs_local=5 regs_eval=13 bytes=334 (patch 0005)
 extern int __far _aFlmul();
 
 void __far CopyBitmap2(unsigned a1, int a2, unsigned a3, int a4, int a5, int a6, unsigned a7, int a8, int a9, unsigned a10)
 {
+    int copy_a2 = a2;
     int *v1;
     int *v2;
     int v3;
@@ -50,7 +51,7 @@ void __far CopyBitmap2(unsigned a1, int a2, unsigned a3, int a4, int a5, int a6,
         v12 = _aFlmul(a10 + l12, ((int)a10 >> 0xf) + l10 + (unsigned)CARRY2(a10, l12), v3, v3 >> 0xf);
         v1 = (int *)(v12 + (((long)(l14 >> 0xf) << 16) | (unsigned)(l14 >> 1)) + (((long)(a9 >> 0xf) << 16) | (unsigned)(a9 >> 1)) + (unsigned long)a1);
         v6 = (int *)v1;
-        v10 = (int)((unsigned long)v1 >> 0x10) * 0x10 + a2;
+        v10 = (int)((unsigned long)v1 >> 0x10) * 0x10 + copy_a2;
         v12 = _aFlmul(l12, l10, v4, v4 >> 0xf);
         v7 = (int *)(int *)(v12 + (unsigned long)a3);
         v11 = (int)((v12 + (unsigned long)a3) >> 0x10) * 0x10 + a4;

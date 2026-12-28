@@ -1,0 +1,85 @@
+From 59b8956e93d7eefc84ed00fae166bac16f3dd772 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 14:13:44 +0000
+Subject: [PATCH] search: give a parameter's value to a local and work on that
+
+C 7.0 gives a local its own stack slot or register where a parameter keeps the caller's, so which of the two the
+source used decides the registers of the whole function.
+---
+ docs/GENERATORS.md                |  1 +
+ internal/permute/rewrites.go      | 24 ++++++++++++++++++++++++
+ internal/permute/rewrites_test.go |  1 +
+ internal/permute/table.go         |  1 +
+ 4 files changed, 27 insertions(+)
+
+diff --git a/docs/GENERATORS.md b/docs/GENERATORS.md
+index a177a45..5f3dbe2 100644
+--- a/docs/GENERATORS.md
++++ b/docs/GENERATORS.md
+@@ -124,6 +124,7 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
+ | `move-case` | a case of a `switch` goes to another place in it |
+ | `fill-loop` | `memset(p, 0, n * 4)` as a loop |
+ | `move-global` | a global is declared at another place among the globals |
++| `copy-parameter` | the body works on a local that is given the parameter's value first |
+ | `step-inside` | `v = x; x += 1; f(v);` -> `f(x++);` |
+ | `assign-inside` | `v = e; if (v == 0)` <-> `if ((v = e) == 0)` |
+ | `fold-tail` | a tail that an arm repeats goes |
+diff --git a/internal/permute/rewrites.go b/internal/permute/rewrites.go
+index 1b79b8e..350f438 100644
+--- a/internal/permute/rewrites.go
++++ b/internal/permute/rewrites.go
+@@ -1892,3 +1892,27 @@ func moveGlobal(c *change) bool {
+ 	}
+ 	return true
+ }
++
++// copyParameter: the body works on a local that starts with the parameter's value. The compiler gives the local its own
++// slot or register, where a parameter keeps the caller's.
++func copyParameter(c *change) bool {
++	var ps []csrc.Var
++	for _, v := range c.f.Func.Params {
++		if plain(v.Type) && c.mentions(v.Name) > 0 {
++			ps = append(ps, v)
++		}
++	}
++	if len(ps) == 0 {
++		return false
++	}
++	v, name := ps[c.r.Intn(len(ps))], c.fresh()
++	c.rename(v.Name, name)
++	c.declare(v.Type, name)
++	decls := 0
++	for decls < len(c.f.Func.Body) && c.f.Func.Body[decls].Kind == csrc.Decl {
++		decls++
++	}
++	set := &csrc.Stmt{Kind: csrc.Simple, E: csrc.Bin("=", csrc.N(name), csrc.N(v.Name))}
++	c.f.Func.Body = slices.Insert(c.f.Func.Body, decls, set)
++	return true
++}
+diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
+index 136da48..06d41df 100644
+--- a/internal/permute/rewrites_test.go
++++ b/internal/permute/rewrites_test.go
+@@ -86,6 +86,7 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+ 		"step-walk":         {"if (!p->f4) { return 1; } for (;;) { if (!p->f8) { return 1; } p = (S1 *)((int)p + 4); } // words", "while (p->f4) { p = (S1 *)((int)p + 4); } return 1; // words"},
+ 		"move-case":         {"switch (a) { case 1: return 5; case 2: case 4: p->f4 = 1; break; default: return 7; } return 0;", "switch (a) { case 2: case 4: p->f4 = 1; break; default: return 7; case 1: return 5; } return 0;"},
+ 		"fill-loop":         {"if (a) { memset((void *)p, 0, a * 4); } return 0;", "int v1; int *v0; v0 = (int *)p; for (v1 = 0; v1 < a; v1++) { v0[v1] = 0; } return 0;"},
++		"copy-parameter":    {"p->f4 = a; return a;", "int v0; v0 = a; p->f4 = v0; return v0;"},
+ 		"move-global":       {"return g_00410000 + g_00410004;", "return g_00410000 + g_00410004; // globals"},
+ 		"empty-branch":      {"if (a) { } else { p->f4 = 1; } return 0;", "if (!a) { p->f4 = 1; } return 0;"},
+ 	}
+diff --git a/internal/permute/table.go b/internal/permute/table.go
+index 0d948d1..d5e0906 100644
+--- a/internal/permute/table.go
++++ b/internal/permute/table.go
+@@ -94,6 +94,7 @@ var table = []rewrite{
+ 	{name: "move-case", tree: moveCase, weight: 2},
+ 	{name: "fill-loop", tree: fillLoop, weight: 1},
+ 	{name: "move-global", tree: moveGlobal, weight: 3},
++	{name: "copy-parameter", tree: copyParameter, weight: 1},
+ }
+ 
+ var totalWeight = func() int {
+-- 
+2.43.0
+

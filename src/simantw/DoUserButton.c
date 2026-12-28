@@ -1,7 +1,7 @@
 // 1:04c4 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoUserButton" is 932 bytes, declared 994
+// OPEN: DIFFERENT size differs: the object's function "_DoUserButton" is 928 bytes, declared 994
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=268 size=62 slots=63 regs_local=15 regs_eval=8 bytes=627 (patch 0005)
+// DISTANCE order=267 size=66 slots=63 regs_local=19 regs_eval=9 bytes=675 (patch 0005)
 #include "winapi.h"
 extern int __far GamePaused;
 extern int __far GameSpeed;
@@ -44,6 +44,7 @@ extern void __far win_Open();
 
 void __far DoUserButton(int a1, int a2)
 {
+    int copy_a2 = a2;
     char v4;
     unsigned v2;
     int v3;
@@ -74,9 +75,9 @@ void __far DoUserButton(int a1, int a2)
         win_GetObjRect(a1, l16);
         win_Open(0x2400, l16[0], 0);
         MySetCapture(g_1048_bcee);
-        a2 = a2 * 2;
-        l2a = (int __far *)(((long)l8 << 16) | (unsigned)(int *)(a2 + l4));
-        _win_SetProxItem(*(int *)(a2 + l4) + 0x2402);
+        copy_a2 = copy_a2 * 2;
+        l2a = (int __far *)(((long)l8 << 16) | (unsigned)(int *)(copy_a2 + l4));
+        _win_SetProxItem(*(int *)(copy_a2 + l4) + 0x2402);
         ButtonHeldInit();
         SetPause(1);
         do {
@@ -100,8 +101,8 @@ void __far DoUserButton(int a1, int a2)
         *l2a = v3;
         v2 = GetAsyncKeyState((char *)")(%#x)\n", 0x10);
         if ((v2 & 0x8000) == 0) {
-            *(int *)(a2 + 0x22) = v3;
-            *(int *)(a2 + 0x12) = v3;
+            *(int *)(copy_a2 + 0x22) = v3;
+            *(int *)(copy_a2 + 0x12) = v3;
             SetUserButton(a1, *l2a);
             if (v4 == '\"') {
                 l4 = *l2a;
@@ -116,7 +117,7 @@ void __far DoUserButton(int a1, int a2)
         SetUserButton(a1, l4);
         return;
     }
-    switch (*(int *)(a2 * 2 + l4)) {
+    switch (*(int *)(copy_a2 * 2 + l4)) {
     case 0:
         OpenModeWindow();
         break;

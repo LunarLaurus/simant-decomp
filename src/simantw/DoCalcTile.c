@@ -1,7 +1,7 @@
 // 4:4a6b OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoCalcTile" is 432 bytes, declared 501
+// OPEN: DIFFERENT size differs: the object's function "_DoCalcTile" is 426 bytes, declared 501
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=237 size=69 slots=8 regs_local=16 regs_eval=3 bytes=343 (patch 0005)
+// DISTANCE order=233 size=75 slots=6 regs_local=17 regs_eval=3 bytes=337 (patch 0005)
 extern int ELayerMode;
 extern unsigned char LifeA[][64];
 extern unsigned char LifeB[][64];
@@ -25,6 +25,7 @@ extern int lifeTile;
 int __far DoCalcTile(unsigned a1,unsigned a2)
 
 {
+    unsigned copy_a1 = a1;
   unsigned char v1;
   int in_AX;
   int v2;
@@ -34,7 +35,7 @@ int __far DoCalcTile(unsigned a1,unsigned a2)
   lifeTile = 0;
   if ((MapPlane != 0) && (MapPlane != 1)) {
     if (MapPlane == 2) {
-      v2 = (a1 & 0x3f) * 0x40 + a2;
+      v2 = (copy_a1 & 0x3f) * 0x40 + a2;
       ((char *)grndTile)[0] = ((unsigned char *)MapB)[v2] + -0x70;
       v3 = (unsigned)(unsigned char)((unsigned char *)LifeB)[v2];
       if (v3 == 0) {
@@ -62,7 +63,7 @@ int __far DoCalcTile(unsigned a1,unsigned a2)
       ((char *)grndTile)[0] = 0;
       return in_AX;
     }
-    v2 = (a1 & 0x3f) * 0x40 + a2;
+    v2 = (copy_a1 & 0x3f) * 0x40 + a2;
     ((char *)grndTile)[0] = ((unsigned char *)MapR)[v2] + -0x70;
     v3 = (unsigned)(unsigned char)((unsigned char *)LifeR)[v2];
     if (v3 == 0) {
@@ -85,12 +86,12 @@ int __far DoCalcTile(unsigned a1,unsigned a2)
     lifeTile = v2 + MeEgg;
     return in_AX;
   }
-  a1 = a1 & 0x7f;
+  copy_a1 = copy_a1 & 0x7f;
   if (ELayerMode == 0) {
     v4 = (int)((unsigned long)PherMapAPtr >> 0x10);
     v2 = (int)PherMapAPtr;
 LAB_1018_4ad0:
-    v1 = *(unsigned char *)(v2 + (a1 >> 1) * 0x20 + (a2 >> 1));
+    v1 = *(unsigned char *)(v2 + (copy_a1 >> 1) * 0x20 + (a2 >> 1));
     if (0x10 < v1) {
       ((char *)grndTile)[0] = (v1 >> 4) - 0x10;
       goto LAB_1018_4b0a;
@@ -118,9 +119,9 @@ LAB_1018_4ad0:
       goto LAB_1018_4ad0;
     }
   }
-  ((char *)grndTile)[0] = ((unsigned char *)MapA)[a1 * 0x40 + a2];
+  ((char *)grndTile)[0] = ((unsigned char *)MapA)[copy_a1 * 0x40 + a2];
 LAB_1018_4b0a:
-  v3 = (unsigned)(unsigned char)((unsigned char *)LifeA)[a1 * 0x40 + a2];
+  v3 = (unsigned)(unsigned char)((unsigned char *)LifeA)[copy_a1 * 0x40 + a2];
   if (v3 != 0) {
     if (v3 == 0xff) {
       v2 = MeBase + 0x380 + MeType;

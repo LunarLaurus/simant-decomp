@@ -1,7 +1,7 @@
 // 7:ade0 OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_font_MakeImage" is 528 bytes, declared 595
+// OPEN: DIFFERENT size differs: the object's function "_font_MakeImage" is 534 bytes, declared 595
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=251 size=67 slots=54 regs_local=10 regs_eval=11 bytes=492 (patch 0005)
+// DISTANCE order=247 size=61 slots=56 regs_local=12 regs_eval=11 bytes=497 (patch 0005)
 extern int buffer_max_height;
 extern int buffer_max_width;
 extern int dest_bitmap_width;
@@ -13,6 +13,7 @@ extern void __far DrawChar();
 
 int __far font_MakeImage(char *a1, int a2, int a3, int a4)
 {
+    int copy_a2 = a2;
     char *v1;
     char v2;
     unsigned char v3;
@@ -64,13 +65,13 @@ int __far font_MakeImage(char *a1, int a2, int a3, int a4)
             v15 = 0;
         } while (a1[v11] != '\0');
     }
-    dest_bitmap_width = (l6 + a2 + 7) >> 3;
+    dest_bitmap_width = (l6 + copy_a2 + 7) >> 3;
     *(int *)0x7d1e = *(int *)(a3 + 0xe);
     v11 = buffer_max_width;
     v4 = *(int *)(a3 + 0xc);
     la = 0;
     v2 = *a1;
-    for (; (v2 != '\0') && (a2 < (v11 * 8 - v4)); a2 = a2 + l10) {
+    for (; (v2 != '\0') && (copy_a2 < (v11 * 8 - v4)); copy_a2 = copy_a2 + l10) {
         v3 = a1[la];
         if (*(int *)((unsigned)v3 * 2 + *(int *)(a3 + 0x22)) == -1) {
             v3 = *(unsigned char *)(a3 + 0x28);
@@ -88,12 +89,12 @@ int __far font_MakeImage(char *a1, int a2, int a3, int a4)
         } else {
             l4 = (unsigned)*(unsigned char *)((int)*(long *)(a3 + 0x22) + v7 + 1) + *(int *)(a3 + 8);
         }
-        DrawChar(*(int *)(a3 + 0x1a) + source_bitmap_width, *(int *)(a3 + 0x1c), *(int *)0x7d20, *(int *)0x7d22, -(v5 - v10[1]), *(int *)(a3 + 0xe) + -1, v5, l4 + a2);
+        DrawChar(*(int *)(a3 + 0x1a) + source_bitmap_width, *(int *)(a3 + 0x1c), *(int *)0x7d20, *(int *)0x7d22, -(v5 - v10[1]), *(int *)(a3 + 0xe) + -1, v5, l4 + copy_a2);
         la = la + 1;
         v2 = a1[la];
     }
     v13 = *(int *)&g_1048_c696;
-    out_buffer = a2;
+    out_buffer = copy_a2;
     *(int *)0x7d1e = *(int *)0x7d1e + -1;
     return 0x7d1c;
 }

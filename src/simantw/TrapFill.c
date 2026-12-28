@@ -1,7 +1,7 @@
 // 2:528c OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: DIFFERENT size differs: the object's function "_TrapFill" is 566 bytes, declared 495
+// OPEN: DIFFERENT size differs: the object's function "_TrapFill" is 584 bytes, declared 495
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=174 size=71 slots=50 regs_local=12 regs_eval=7 bytes=376 (patch 0005)
+// DISTANCE order=170 size=89 slots=51 regs_local=8 regs_eval=7 bytes=374 (patch 0005)
 #include "winapi.h"
 extern int clipDC;
 extern int displayType;
@@ -14,6 +14,7 @@ extern int __far _aFldiv();
 
 void __far TrapFill(int *a1, unsigned a2, unsigned a3)
 {
+    unsigned copy_a3 = a3;
     int v1;
     int v2;
     int v3;
@@ -32,9 +33,9 @@ void __far TrapFill(int *a1, unsigned a2, unsigned a3)
     unsigned l10;
     unsigned lc;
 
-    if ((a2 != 0xffff) && (a3 != 0xffff)) {
+    if ((a2 != 0xffff) && (copy_a3 != 0xffff)) {
         if ((displayType & 1) == 0) {
-            if (a3 == a2) {
+            if (copy_a3 == a2) {
                 v5 = CREATEPEN(0, a2 & 0xf, 0x100, 1);
                 v6 = CreateSolidBrush((char *)")(%#x)\n", a2 & 0xf);
             } else {
@@ -69,13 +70,13 @@ void __far TrapFill(int *a1, unsigned a2, unsigned a3)
     lc = 0;
     l10 = 0;
     if ((displayType & 1) != 0) {
-        a2 = a3;
+        a2 = copy_a3;
     }
-    GSetAttrib(a2, a3, a2);
+    GSetAttrib(a2, copy_a3, a2);
     for (; v4 < v1; v4 = v4 + 1) {
         if (a2 == 0xffff) {
             GInvBox(v2, v4, v3, v4 + 1);
-        } else if (a3 == a2) {
+        } else if (copy_a3 == a2) {
             GBoxFill(v2, v4, v3, v4 + 1, a2);
         } else {
             GPatBox(v2, v4, v3, v4 + 1, 0x20);

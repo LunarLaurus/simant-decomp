@@ -1,9 +1,9 @@
 // 2:1ab2 OPEN flags=/AM /G2 /Ox /Gs
 // Fills the box between two corners with a brush for the pattern. Parameter and helper names are guesses.
 // the program keeps pattern in DI and takes the minimum with top from memory
-// OPEN: DIFFERENT size differs: the object's function "_GPatBox" is 188 bytes, declared 205
+// OPEN: DIFFERENT size differs: the object's function "_GPatBox" is 194 bytes, declared 205
 // OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=34 size=17 slots=4 regs_local=6 regs_eval=6 bytes=146 (patch 0005)
+// DISTANCE order=34 size=11 slots=3 regs_local=4 regs_eval=5 bytes=148 (patch 0005)
 #include "winapi.h"
 #define min(a, b) (((a) < (b)) ? (a) : (b))
 #define max(a, b) (((a) > (b)) ? (a) : (b))
@@ -32,6 +32,7 @@ static __inline HANDLE Brush(int color)
 
 void GPatBox(int left, int top, int right, int bottom, int color)
 {
+    int copy_color = color;
     int v1;
     HANDLE v0;
     RECT r;
@@ -40,6 +41,6 @@ void GPatBox(int left, int top, int right, int bottom, int color)
     r.left = min(right, v1);
     r.right = max(right, v1) + 1;
     r.bottom = max(bottom, top) + 1;
-    FillRect(clipDC, &r, v0 = Brush(color));
+    FillRect(clipDC, &r, v0 = Brush(copy_color));
     DeleteObject(v0);
 }

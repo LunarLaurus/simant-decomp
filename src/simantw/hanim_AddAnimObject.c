@@ -1,7 +1,7 @@
 // 2:6410 OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_hanim_AddAnimObject" is 618 bytes, declared 650
+// OPEN: DIFFERENT size differs: the object's function "_hanim_AddAnimObject" is 620 bytes, declared 650
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=225 size=32 slots=48 regs_local=25 regs_eval=14 bytes=569 (patch 0005)
+// DISTANCE order=225 size=30 slots=50 regs_local=25 regs_eval=15 bytes=571 (patch 0005)
 #include "winapi.h"
 extern int displayType;
 extern POINT __far lastAddedPtr;
@@ -17,6 +17,7 @@ unsigned __far
 hanim_AddAnimObject(int param_1,unsigned param_2,int param_3,int param_4,int param_5)
 
 {
+    int copy_param_4 = param_4;
   long lRet1;
   long lRet2;
   unsigned char *puVar1;
@@ -77,7 +78,7 @@ LAB_1008_64b6:
   } while (local_a != 0 || puVar6 != (unsigned char *)0x0);
   local_14 = local_6;
   iStack_12 = (int)(lRet2 >> 16);
-  if (param_4 < 30000) {
+  if (copy_param_4 < 30000) {
     gr_BitMapSize(&local_1e);
   }
   else {
@@ -141,7 +142,7 @@ LAB_1008_64b6:
             4;
   }
   *(int *)(puVar6 + 0x1e) = iVar5;
-  *(int *)(puVar6 + 0x26) = param_4;
+  *(int *)(puVar6 + 0x26) = copy_param_4;
   uVar7 = mem_Alloc(*(int *)(puVar6 + 0x1e) * 3,0,1,0xa0c);
   *(int *)(puVar6 + 0x22) = uVar7;
   mem_Unlock(iVar4);

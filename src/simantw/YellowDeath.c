@@ -1,7 +1,7 @@
 // 1:7746 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_YellowDeath" is 1880 bytes, declared 1904
+// OPEN: DIFFERENT size differs: the object's function "_YellowDeath" is 1890 bytes, declared 1904
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=436 size=24 slots=29 regs_local=24 regs_eval=2 bytes=1291 (patch 0005)
+// DISTANCE order=436 size=14 slots=29 regs_local=24 regs_eval=2 bytes=1349 (patch 0005)
 extern unsigned char __based(__segname("SEG8")) AlistT[];
 extern unsigned char __based(__segname("SEG8")) AlistX[];
 extern unsigned char __based(__segname("SEG8")) AlistY[];
@@ -81,6 +81,7 @@ extern void __far win_SetObjSelectedState(int id, int selected);
 void __far YellowDeath(int a1)
 
 {
+    int copy_a1 = a1;
   unsigned *v1;
   unsigned v2;
   unsigned char v3;
@@ -113,12 +114,12 @@ void __far YellowDeath(int a1)
   }
   GotoMyAnt();
   DoEditAndMapUpdateDraw();
-  if ((6 < a1) && (a1 < 10)) {
-    AnimYellowInsane(MePlane,MeLocX,*(long *)&MeLocY,MeDir,MeType,a1);
+  if ((6 < copy_a1) && (copy_a1 < 10)) {
+    AnimYellowInsane(MePlane,MeLocX,*(long *)&MeLocY,MeDir,MeType,copy_a1);
   }
   SetSimCursor(0);
   v7 = g_1048_bf4c;
-  switch(a1) {
+  switch(copy_a1) {
   case 0:
     v4 = SRand1(5,0x7e);
     myBeginSong(v4 + 0x4e27);
@@ -142,7 +143,7 @@ LAB_1000_78b5:
     *(int *)0x76a2 = *(int *)0x76a2 + (unsigned)(0xfffe < v2);
     v4 = SRand1(5,0x7e);
     myBeginSong(v4 + 0x4e27);
-    AnimYellowFight(MePlane,MeLocX,*(long *)&MeLocY,MeDir,MeType,a1);
+    AnimYellowFight(MePlane,MeLocX,*(long *)&MeLocY,MeDir,MeType,copy_a1);
     goto switchD_1000_7849_default;
   case 3:
     myBeginSound(1,0,0x7e);
@@ -228,7 +229,7 @@ LAB_1000_7ab9:
   *v1 = *v1 + 1;
   *(int *)0x99e2 = *(int *)0x99e2 + (unsigned)(0xfffe < v2);
 switchD_1000_7849_default:
-  if ((0 < a1) && (a1 < 3)) {
+  if ((0 < copy_a1) && (copy_a1 < 3)) {
     YellowDialog(0x238c,0);
   }
   UpdateEverything();

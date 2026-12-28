@@ -1,7 +1,7 @@
 // 3:8e56 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_UpdateListBox" is 614 bytes, declared 461
+// OPEN: DIFFERENT size differs: the object's function "_UpdateListBox" is 622 bytes, declared 461
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=213 size=153 slots=52 regs_local=12 regs_eval=8 bytes=384 (patch 0005)
+// DISTANCE order=212 size=161 slots=58 regs_local=13 regs_eval=8 bytes=391 (patch 0005)
 #include "winapi.h"
 static int g_1048_c010;
 static int __far g_1038_94a0;
@@ -11,6 +11,7 @@ extern int __far strstr();
 void __far UpdateListBox(int a1,int *a2)
 
 {
+    int copy_a1 = a1;
   char *v1;
   char *v2;
   int v3;
@@ -87,7 +88,7 @@ void __far UpdateListBox(int a1,int *a2)
       *v2 = *v1;
     }
   }
-  v10 = a1;
+  v10 = copy_a1;
   DLGDIRLIST((char *)")(%#x)\n",a2,0x193,0x194,
              l104);
   v9 = (char *)"";
@@ -115,13 +116,13 @@ void __far UpdateListBox(int a1,int *a2)
       }
     } while (l104[0] == '[');
   }
-  v10 = a1;
+  v10 = copy_a1;
   SENDDLGITEMMESSAGE((char *)")(%#x)\n",0,0,1,0xb,0x194);
   v4 = GETDLGITEM((char *)")(%#x)\n",0x194);
   INVALIDATERECT((char *)")(%#x)\n",1,0,0,v4);
   v7 = extraout_DX_00;
   v3 = strstr(0x94a0,(char *)"le to skip track.\n",0x16cc,
-                 (char *)".\n",a1,v10);
+                 (char *)".\n",copy_a1,v10);
   if (v7 != 0 || v3 != 0) {
     ((char *)&g_1038_94a0)[0] = 0;
   }
