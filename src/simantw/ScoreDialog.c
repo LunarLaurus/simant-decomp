@@ -1,7 +1,4 @@
-// 1:5caa OPEN flags=/AM /G2 /Ox /Gs size=244
-// OPEN: DIFFERENT byte 1 (1:5cab): differs: 12, the program has 20
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=2 size=0 slots=8 regs_local=0 regs_eval=0 bytes=5 (patch 0005)
+// 1:5caa MATCH flags=/AM /G2 /Ox /Gs size=244
 #include "winapi.h"
 extern long __far OverallScore;
 extern char __far *__far*__far WindPromptStrs;
@@ -26,7 +23,7 @@ extern void __far DialogDone(void);
 int ScoreDialog(void)
 {
     int i;
-    volatile int v0;
+    volatile int event[8];  /* 16 bytes, cleared at +12; what it holds is a guess */
     int scores[8];
 
     OverallScore = CalcScore(scores), (win_LockWin(0x1800), i = 0);
@@ -40,7 +37,7 @@ int ScoreDialog(void)
     win_FlushEvents();
     win_Open(0x1800);
     MySetCapture(win_hwnd[0x18]);
-    v0 = 0;
+    event[6] = 0;
     font_SetFont(0);
     DialogClearWaitInit();
     while (win_IsWinOpen(0x1800)) {
