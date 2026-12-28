@@ -1,0 +1,204 @@
+From ceed384fef7afbb2a80a28d75201a85ed8f9cada Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 08:06:19 +0000
+Subject: [PATCH] Add MASM 5.10 for 16-bit functions written by hand (profile
+ masm-5.10)
+
+---
+ README.md                                     |  1 +
+ docs/X86.md                                   |  1 +
+ internal/adapters/x86/family/masm16/masm16.go | 43 +++++++++++++++++++
+ .../adapters/x86/family/masm16/masm16_test.go | 42 ++++++++++++++++++
+ internal/adapters/x86/family/profile.go       |  5 +++
+ internal/adapters/x86/family/profile_test.go  |  2 +-
+ internal/adapters/x86/gate/families.go        |  2 +
+ .../x86/lift/dialect_profiles_test.go         |  1 +
+ 8 files changed, 96 insertions(+), 1 deletion(-)
+ create mode 100644 internal/adapters/x86/family/masm16/masm16.go
+ create mode 100644 internal/adapters/x86/family/masm16/masm16_test.go
+
+diff --git a/README.md b/README.md
+index b4eb9e3..fb6342a 100644
+--- a/README.md
++++ b/README.md
+@@ -152,6 +152,7 @@ is not supported, even where some code for it exists.
+ | Win32 PE executable (x86) | Borland C++ 4.02 and 4.52 (`bcc32`; profiles `borland-4.02`, `borland-4.52`) | OMF | one function at its address (`func-bytes` gate) | Working. Native on Windows, or through Wine on Linux. |
+ | Win32 PE executable (x86) | Microsoft Visual C++ 5.0 SP3, 6.0 (the release build and the 8447, 8799 and 8966 back ends; SP5 with Processor Pack 5) and .NET 2003 (`cl.exe`; profiles `msvc-5.0-sp3`, `msvc-6.0-8168`, `msvc-6.0-8447`, `msvc-6.0-8799`, `msvc-6.0-8966`, `msvc-6.0-sp5pp`, `msvc-7.1`), or Anachron-R's recompiled 5.0 and 6.0 | COFF | one function | In use on three projects (see [Used on](#used-on)). Not complete: references into the object's own sections are masked for COFF, and COMDAT sections and exception-handling tables are not compared yet (see [x86 projects](docs/X86.md#msvc-what-is-still-to-do)). |
+ | Win16 NE executable (x86, 16-bit) | Microsoft C/C++ 7.0, run as Anachron-R's recompiled `msc7-r` (profile `msc-7.0`) | OMF | one function at its `segment:offset` | In use on one program (SimAnt's `SIMANTW.EXE`). Every reference is resolved, not masked (see [16-bit Windows programs](docs/X86.md#16-bit-windows-programs)). |
++| Win16 NE executable (x86, 16-bit), functions written by hand | Microsoft Macro Assembler 5.10, run as Anachron-R's recompiled `ms-masm-5.10-r` (profile `masm-5.10`) | OMF | one function at its `segment:offset` | For SimAnt's `SIMANTW.EXE`. |
+ | Win32 (x86) | Microsoft 386 C Compiler 6.00 of December 1991, recompiled (profile `msc-6.0-386`) | OMF | one function | A profile only: no project uses it yet. |
+ | Win32 (x86), functions written by hand | Microsoft Macro Assembler 5 of Windows NT, recompiled (profile `masm-5.nt`) | OMF | one function, or routines that jump to each other's entry | A profile only: no project uses it yet. |
+ 
+diff --git a/docs/X86.md b/docs/X86.md
+index 7c63bca..1e1385f 100644
+--- a/docs/X86.md
++++ b/docs/X86.md
+@@ -37,6 +37,7 @@ the generators and the agent kit) does not depend on the family either.
+ | Microsoft 16-bit | `family/msc16` | OMF | Microsoft C/C++ 7.0, run as Anachron-R's `msc7-r` | In use on one 16-bit program (see [16-bit Windows programs](#16-bit-windows-programs)). |
+ | Microsoft 386 | `family/msc386` | OMF | Microsoft 386 C Compiler 6.00 (December 1991), recompiled | A profile only. |
+ | masm386 | `family/masm386` | OMF | Microsoft Macro Assembler 5 of Windows NT, recompiled | Runnable. For functions written by hand. |
++| masm16 | `family/masm16` | OMF | Microsoft Macro Assembler 5.10 (16-bit), recompiled | Runnable. For 16-bit functions written by hand. |
+ 
+ Adding a family (Watcom, another Borland generation) means a new package with a command line, a switch allow list, an object
+ reader and its name rules, and one entry in `families.go`. The checks listed below then decide how much of a match the gate
+diff --git a/internal/adapters/x86/family/masm16/masm16.go b/internal/adapters/x86/family/masm16/masm16.go
+new file mode 100644
+index 0000000..a535230
+--- /dev/null
++++ b/internal/adapters/x86/family/masm16/masm16.go
+@@ -0,0 +1,43 @@
++// Package masm16 is Microsoft's 16-bit macro assembler, MASM 5.10, run as Anachron-R's native recompilation of the
++// original. It exists for the functions of a 16-bit program that were written by hand in assembly, which no C compiler
++// can be made to reproduce. Its sources follow the rules of the 32-bit assembler's: instructions only.
++package masm16
++
++import (
++	"fmt"
++	"strings"
++
++	"reddington/internal/adapters/x86/family/masm386"
++	"reddington/internal/adapters/x86/family/msc16"
++)
++
++// Family is the 16-bit assembler family. The zero value is ready to use. Objects and the environment of the recompiled
++// program are as the 16-bit C compiler's.
++type Family struct{ msc16.Family }
++
++// Name returns "masm16".
++func (Family) Name() string { return "masm16" }
++
++// caseSwitch keeps the case of public and external names, which the assembler otherwise folds to capitals.
++const caseSwitch = "/Mx"
++
++// Args builds "/Mx source,object;". The assembler reads "/" as the start of a switch, so paths go with backslashes.
++func (Family) Args(_, obj, src, _ string, _, _ []string) []string {
++	back := func(p string) string { return strings.ReplaceAll(p, "/", `\`) }
++	return []string{caseSwitch, back(src) + "," + back(obj) + ";"}
++}
++
++// CheckSwitches refuses every switch but /Mx, which Args passes in any case.
++func (Family) CheckSwitches(flags []string) error {
++	for _, f := range flags {
++		if f != caseSwitch {
++			return fmt.Errorf("switch %q is not allowed: the assembler takes only %s", f, caseSwitch)
++		}
++	}
++	return nil
++}
++
++// CheckSource refuses what the 32-bit assembler's sources may not hold.
++func (Family) CheckSource(path string, src []byte) error {
++	return masm386.Family{}.CheckSource(path, src)
++}
+diff --git a/internal/adapters/x86/family/masm16/masm16_test.go b/internal/adapters/x86/family/masm16/masm16_test.go
+new file mode 100644
+index 0000000..1264e80
+--- /dev/null
++++ b/internal/adapters/x86/family/masm16/masm16_test.go
+@@ -0,0 +1,42 @@
++package masm16
++
++import (
++	"reflect"
++	"testing"
++)
++
++// MASM takes "/" as the start of a switch, so paths go with backslashes; /Mx keeps the case of public names.
++func TestTheCommandLineNamesTheSourceAndTheObjectWithBackslashes(t *testing.T) {
++	var f Family
++	got := f.Args("c", ".x86gate-1/out.obj", "src/asm/SRand2.asm", "/", []string{"/Mx"}, []string{"include"})
++	want := []string{"/Mx", `src\asm\SRand2.asm,.x86gate-1\out.obj;`}
++	if !reflect.DeepEqual(got, want) {
++		t.Errorf("args %q, want %q", got, want)
++	}
++}
++
++// A source states instructions only, as the 32-bit assembler's sources do.
++func TestASourceThatWritesBytesIsRefused(t *testing.T) {
++	var f Family
++	if err := f.CheckSource("a.asm", []byte(".CODE\nEXTRN _seed:WORD\n\tmov ax,_seed\n\tret\nEND\n")); err != nil {
++		t.Errorf("instructions refused: %v", err)
++	}
++	for _, bad := range []string{"\tdb 90h\n", "\torg 100h\n", "\tinclude x.inc\n"} {
++		if err := f.CheckSource("a.asm", []byte(bad)); err == nil {
++			t.Errorf("%q allowed", bad)
++		}
++	}
++	if err := f.CheckSource("a.c", []byte("\tret\n")); err == nil {
++		t.Error("a C source was taken")
++	}
++}
++
++func TestOnlyTheNameCaseSwitchIsAllowed(t *testing.T) {
++	var f Family
++	if err := f.CheckSwitches([]string{"/Mx"}); err != nil || f.Name() != "masm16" {
++		t.Errorf("/Mx refused: %v (%s)", err, f.Name())
++	}
++	if f.CheckSwitches([]string{"/DX=1"}) == nil {
++		t.Error("a definition was taken")
++	}
++}
+diff --git a/internal/adapters/x86/family/profile.go b/internal/adapters/x86/family/profile.go
+index 95e4e22..e679775 100644
+--- a/internal/adapters/x86/family/profile.go
++++ b/internal/adapters/x86/family/profile.go
+@@ -201,6 +201,11 @@ var Profiles = []Profile{
+ 		Runnable: true, Required: []string{"toolset"},
+ 		Note:     "for functions written by hand in assembly: sources are .asm files that state instructions only",
+ 		Programs: []Program{{Path: "BIN/masm386-r.exe", Recompiled: true}, {Path: "BIN/masm386-r", Recompiled: true}}},
++	{ID: "masm-5.10", Family: "masm16", Dialect: DialectGeneric, ObjFormat: "omf", Target: "ne",
++		Product:  "Microsoft Macro Assembler 5.10 (1988), run as ms-masm-5.10-r, Anachron-R's native recompilation",
++		Runnable: true, Required: []string{"toolset"},
++		Note:     "16-bit functions written by hand in assembly: sources are .asm files that state instructions only",
++		Programs: []Program{{Path: "ms-masm-5.10-r.exe", Recompiled: true}, {Path: "ms-masm-5.10-r", Recompiled: true}}},
+ 	{ID: "msc-7.0", Family: "msc16", Dialect: DialectMSC, ObjFormat: "omf", Target: "ne",
+ 		Runnable: true, VariedSets: true, Required: []string{"toolset"},
+ 		Product: "Microsoft C/C++ 7.0 (retail, 1992), run as msc7-r, Anachron-R's native recompilation",
+diff --git a/internal/adapters/x86/family/profile_test.go b/internal/adapters/x86/family/profile_test.go
+index fe3aea4..53a484b 100644
+--- a/internal/adapters/x86/family/profile_test.go
++++ b/internal/adapters/x86/family/profile_test.go
+@@ -20,7 +20,7 @@ func TestTheProfileTableIsConsistent(t *testing.T) {
+ 			t.Errorf("%s: an id is lower case with hyphens", p.ID)
+ 		}
+ 		if p.Runnable {
+-			if p.Family != "borland" && p.Family != "msvc" && p.Family != "msc16" && p.Family != "msc386" && p.Family != "masm386" {
++			if p.Family != "borland" && p.Family != "msvc" && p.Family != "msc16" && p.Family != "msc386" && p.Family != "masm386" && p.Family != "masm16" {
+ 				t.Errorf("%s is runnable but family %s has no package", p.ID, p.Family)
+ 			}
+ 			if p.ObjFormat != "omf" && p.ObjFormat != "coff" {
+diff --git a/internal/adapters/x86/gate/families.go b/internal/adapters/x86/gate/families.go
+index 24b21dd..1e36bea 100644
+--- a/internal/adapters/x86/gate/families.go
++++ b/internal/adapters/x86/gate/families.go
+@@ -3,6 +3,7 @@ package gate
+ import (
+ 	"reddington/internal/adapters/x86/family"
+ 	"reddington/internal/adapters/x86/family/borland"
++	"reddington/internal/adapters/x86/family/masm16"
+ 	"reddington/internal/adapters/x86/family/masm386"
+ 	"reddington/internal/adapters/x86/family/msc16"
+ 	"reddington/internal/adapters/x86/family/msc386"
+@@ -44,6 +45,7 @@ var families = map[string]compilerFamily{
+ 	"masm386": masm386.Family{},
+ 	"msvc":    msvc.Family{},
+ 	"msc16":   msc16.Family{},
++	"masm16":  masm16.Family{},
+ 	"msc386":  msc386.Family{},
+ }
+ 
+diff --git a/internal/adapters/x86/lift/dialect_profiles_test.go b/internal/adapters/x86/lift/dialect_profiles_test.go
+index ee6cbad..767fe29 100644
+--- a/internal/adapters/x86/lift/dialect_profiles_test.go
++++ b/internal/adapters/x86/lift/dialect_profiles_test.go
+@@ -52,6 +52,7 @@ var pinned = []struct {
+ 	{"msc386", mscShape, []string{"msc-6.0-386"}},
+ 	{"msc16", mscShape, []string{"msc-7.0"}},
+ 	{"masm386", genericShape, []string{"masm-5.nt"}},
++	{"masm16", genericShape, []string{"masm-5.10"}},
+ 	{"watcom", genericShape, []string{"watcom-9.5", "watcom-10.0", "watcom-10.0a", "watcom-10.5", "watcom-10.6",
+ 		"watcom-11.0", "watcom-11.0c", "open-watcom", "watcom-6.5", "watcom-8.5"}},
+ 	{"dmc", genericShape, []string{"digital-mars", "symantec-cpp", "zortech-cpp"}},
+-- 
+2.43.0
+

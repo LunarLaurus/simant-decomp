@@ -1,0 +1,81 @@
+# Functions written by hand in the program, assembled with masm-5.10. Gate them apart from the C list.
+
+[[function]]
+name = "BlockMove"
+symbol = "_BlockMove"
+source = "src/simantw/asm/BlockMove.asm"
+address = "7:783e"
+size = 33
+flags = "/Mx"
+
+[[function]]
+name = "SRand1"
+symbol = "_SRand1"
+source = "src/simantw/asm/SRand1.asm"
+address = "5:158a"
+size = 35
+flags = "/Mx"
+
+[[function]]
+name = "SRand128"
+symbol = "_SRand128"
+source = "src/simantw/asm/SRand128.asm"
+address = "5:166e"
+size = 31
+flags = "/Mx"
+
+[[function]]
+name = "SRand16"
+symbol = "_SRand16"
+source = "src/simantw/asm/SRand16.asm"
+address = "5:160e"
+size = 31
+flags = "/Mx"
+
+[[function]]
+name = "SRand2"
+symbol = "_SRand2"
+source = "src/simantw/asm/SRand2.asm"
+address = "5:15ae"
+size = 31
+flags = "/Mx"
+
+[[function]]
+name = "SRand256"
+symbol = "_SRand256"
+source = "src/simantw/asm/SRand256.asm"
+address = "5:168e"
+size = 31
+flags = "/Mx"
+
+[[function]]
+name = "SRand32"
+symbol = "_SRand32"
+source = "src/simantw/asm/SRand32.asm"
+address = "5:162e"
+size = 31
+flags = "/Mx"
+
+[[function]]
+name = "SRand4"
+symbol = "_SRand4"
+source = "src/simantw/asm/SRand4.asm"
+address = "5:15ce"
+size = 31
+flags = "/Mx"
+
+[[function]]
+name = "SRand64"
+symbol = "_SRand64"
+source = "src/simantw/asm/SRand64.asm"
+address = "5:164e"
+size = 31
+flags = "/Mx"
+
+[[function]]
+name = "SRand8"
+symbol = "_SRand8"
+source = "src/simantw/asm/SRand8.asm"
+address = "5:15ee"
+size = 31
+flags = "/Mx"

@@ -164,8 +164,8 @@ generator in `tools/`: entries were added by hand in its format.
   - `win_SortRect` needs `/Oa` (or `/Ow`) beside `/Ox`: found by a switch sweep.
   - `win_RectVOutline` and `win_RectHOutline` reach the exe's bytes only when the stack byte of edge flags is changed
     through a pointer to it (a guess at the original form).
-- Some functions were written in assembly: `SRand1` to `SRand256` and `BlockMove` are `SAME` with a
-  patched gate and wait in `reddington/pending/`; `UnpackSetBuf`, `invert`, `FlipWord`, `FlipLong`, `MemRChr`,
+- Some functions were written in assembly: `SRand1` to `SRand256` and `BlockMove` are `SAME` as
+  assembler sources in `src/simantw/asm/`; `UnpackSetBuf`, `invert`, `FlipWord`, `FlipLong`, `MemRChr`,
   `ClearBuffer` and `DoInt3` look like MASM files (see `reddington/GAPS.md`).
 - Open, first difference. Switch sweeps of 2026-12-25: `win_RectFillOutline` with `/Ow /Oe /Oz /Op /Oi /Os /Ot /Oa`,
   `IsNotBarrier` with `/Oa /Ow /Oe /Og /Oo /Ot`, `UnpackFileClose` with `/Oa /Ow /Oe /Og /Oo /Oz /Os /Ot` moved
@@ -260,5 +260,7 @@ read 16-bit programs; on the current list it finds nothing left to copy.
   v0.98.0. New for 16-bit programs: `adopt16` drafts from Ghidra's C (and learns declarations from matched sources),
   `basedon` drafts from the closest matched source, `search --draft-dir` crosses them.
   44 unfinished sources also hold strictly nearer attempts found by the search.
-- 2026-12-28, later: 654 with the patched gate, 599 with the released one, on a series of 35 patches.
+- 2026-12-28, later: 654 with the patched gate, 599 with the released one, on a series of 36 patches.
 - 2026-12-28: `XFlipLong` was held as assembly. Plain C reads `SAME` under the released gate, so it is now counted.
+- 2026-12-28: hand-written functions now gate with MASM 5.10 (patch 0036, profile `masm-5.10`): 10 `SAME` (`SRand1` to
+  `SRand256`, `BlockMove`), listed apart in `.reddington/functions_simantw_asm.toml` and counted apart from C matches.

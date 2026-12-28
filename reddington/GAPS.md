@@ -32,10 +32,7 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Patch: `reddington/patches/0002-inline-asm-for-listed-sources.patch` (applies after 0001). A list entry with
   `inline_asm = true` lets that source alone hold an assembly block; `_emit`, `.byte`, `naked` and `__based` stay refused.
 - The maintainer's rule: assembly where the program's function was assembly, never to force a match.
-- Waiting on it: the sources in `reddington/pending/` (`SRand1` to `SRand256`, `BlockMove`). The patched
-  gate prints `SAME` for each, for example `SAME 35 bytes at 5:158a (resolved 0, masked 0); 2 references to the module's
-  own uninitialised data` for `SRand1`. They are not counted. To take one in: rename it to `src/simantw/<Name>.c` and add
-  its list entry with `inline_asm = true`.
+- `SRand1` to `SRand256` and `BlockMove` waited on this; they are now assembler sources (patch 0036, below).
 
 ## 1:01b6: a switch with a jump table is refused
 
@@ -229,7 +226,7 @@ the listed function, so the decompiler's draft, the learned one and the nearest 
 
 ## The series on Reddington 0.98.0
 
-From 2026-12-28 the patches in `reddington/patches/` are one series, numbered 0001 to 0035, on upstream v0.98.0
+From 2026-12-28 the patches in `reddington/patches/` are one series, numbered 0001 to 0036, on upstream v0.98.0
 (`git am --3way reddington/patches/*.patch`). Numbers in the sections above keep their meaning. Upstream has its own
 `adopt` and `search --drafts` now, so ours are `adopt16` and `search --draft-dir`. 0026 adds `basedon` for a 16-bit
 program and lets its `search` write `search.csv`. 0030 makes the search try writing out a case that falls into the
@@ -276,3 +273,12 @@ every statement was as likely as any other.
   says which instructions differ, and `search` passes both on. Its tests fail without the fix.
 - Measured on matched sources with two neighbouring statements swapped: one function went from 465 spellings to 25,
   another from 249 to 105, and one that the unguided search solved in 50 was not solved in 42. A small sample.
+
+## No assembler for 16-bit functions written by hand
+
+`masm-5.nt` is a 32-bit assembler, so a hand-written function of `SIMANTW.EXE` could not be gated.
+
+- Patch 0036: profile `masm-5.10` (family `masm16`). Sources are `.asm` files under the 32-bit assembler's rules
+  (instructions only). Its tests fail without it.
+- The assembler is MASM 5.10 from Microsoft's MIT-licensed MS-DOS repository, built native with Anachron-R and kept
+  outside this repository. See `anachron-r/`.
