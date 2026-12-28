@@ -1,185 +1,185 @@
 // 1:5aca OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_win_DrawScoreWindow" is 646 bytes, declared 480
-// OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=282 size=166 slots=35 regs_local=6 regs_eval=7 bytes=388 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_win_DrawScoreWindow" is 630 bytes, declared 480
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=262 size=150 slots=35 regs_local=6 regs_eval=8 bytes=389 (patch 0005)
 extern int __far CurGameType;
-extern char __far * __far * __far MiscStrs;
-extern long __far OverallScore;
-extern char __far * __far * __far ScenarioNameStrs;
-static int g_1048_beee;
+extern int __far MiscStrs;
+extern int __far OverallScore;
+extern int __far ScenarioNameStrs;
+static int DAT_1048_beee;
 extern long __far CalcScore();
-extern void __far font_SetFont(int which);
-extern void __far __cdecl win_PrintfAtObj(int obj, char __far *format, ...);
+extern void __far font_SetFont();
+extern void __far win_PrintfAtObj();
 
-void __far win_DrawScoreWindow(int a1)
+void __far win_DrawScoreWindow(unsigned char param_1)
 
 {
   long lRet1;
   int stack0xfffe;
-  char *v1;
-  char *v2;
-  int v3;
-  unsigned v4;
-  int v5;
-  unsigned v6;
-  int *v7;
-  int v8;
-  char *v9;
-  char *v10;
-  int v11;
-  int __far *l66;
-  char l62 [80];
-  unsigned char l12 [8];
-  int la [4];
+  char *pcVar1;
+  char *pcVar2;
+  int uVar3;
+  unsigned uVar4;
+  int iVar5;
+  unsigned uVar6;
+  int *puVar7;
+  int iVar8;
+  char *pcVar9;
+  char *pcVar10;
+  int uVar11;
+  int __far *local_66;
+  char local_62 [80];
+  unsigned char local_12 [8];
+  int local_a [4];
   
-  if ((a1 & 2) != 0) {
-    lRet1 = CalcScore(l12);
-    v3 = (int)lRet1;
-    v11 = g_1048_beee;
-    *(int __far *)&OverallScore = v3;
+  if ((param_1 & 2) != 0) {
+    lRet1 = CalcScore(local_12);
+    uVar3 = (int)lRet1;
+    uVar11 = DAT_1048_beee;
+    *(int __far *)&OverallScore = uVar3;
     *(int *)0x789a = (int)(lRet1 >> 16);
     font_SetFont(4);
-    l66 = (int __far *)&CurGameType;
+    local_66 = (int __far *)&CurGameType;
     if (CurGameType == 2) {
-      v8 = 4;
-      v7 = la;
+      iVar8 = 4;
+      puVar7 = local_a;
       do {
-        win_PrintfAtObj((char *)" to save the current ant hill?" + v8,0x956,
-                        (char *)".\n",*v7);
-        v8 = v8 + 1;
-        v7 = v7 + 1;
-      } while (v7 < &stack0xfffe);
+        win_PrintfAtObj((char *)" to save the current ant hill?" + iVar8,0x956,
+                        (char *)".\n",*puVar7);
+        iVar8 = iVar8 + 1;
+        puVar7 = puVar7 + 1;
+      } while (puVar7 < &stack0xfffe);
     }
     else {
-      v8 = 4;
+      iVar8 = 4;
       do {
-        v11 = (int)((unsigned long)*(long __far *)&MiscStrs >> 0x10);
-        v5 = (int)*(long __far *)&MiscStrs;
-        win_PrintfAtObj((char *)" to save the current ant hill?" + v8,
-                        *(int *)(v5 + 0x40),*(int *)(v5 + 0x42));
-        v8 = v8 + 1;
-      } while (v8 < 8);
+        uVar11 = (int)((unsigned long)*(long __far *)&MiscStrs >> 0x10);
+        iVar5 = (int)*(long __far *)&MiscStrs;
+        win_PrintfAtObj((char *)" to save the current ant hill?" + iVar8,
+                        *(int *)(iVar5 + 0x40),*(int *)(iVar5 + 0x42));
+        iVar8 = iVar8 + 1;
+      } while (iVar8 < 8);
     }
     font_SetFont(4);
-    if (*l66 == 3) {
-      v11 = (int)((unsigned long)*(long __far *)&MiscStrs >> 0x10);
-      v8 = (int)*(long __far *)&MiscStrs;
+    if (*local_66 == 3) {
+      uVar11 = (int)((unsigned long)*(long __far *)&MiscStrs >> 0x10);
+      iVar8 = (int)*(long __far *)&MiscStrs;
       win_PrintfAtObj((char *)" the current ant hill?",
-                      *(int *)(v8 + 0x44),*(int *)(v8 + 0x46));
-      v11 = (int)((unsigned long)*(long __far *)&MiscStrs >> 0x10);
-      v8 = (int)*(long __far *)&MiscStrs;
+                      *(int *)(iVar8 + 0x44),*(int *)(iVar8 + 0x46));
+      uVar11 = (int)((unsigned long)*(long __far *)&MiscStrs >> 0x10);
+      iVar8 = (int)*(long __far *)&MiscStrs;
       win_PrintfAtObj((char *)"the current ant hill?",
-                      *(int *)(v8 + 0x48),*(int *)(v8 + 0x4a));
+                      *(int *)(iVar8 + 0x48),*(int *)(iVar8 + 0x4a));
       return;
     }
-    l62[0] = '\0';
-    v3 = (int)((unsigned long)*(long __far *)&MiscStrs >> 0x10);
-    v8 = (int)*(long __far *)&MiscStrs;
-    v9 = (char *)*(int *)(v8 + 0x34);
-    v11 = *(int *)(v8 + 0x36);
-    v10 = l62;
-    v4 = 0xffff;
+    local_62[0] = '\0';
+    uVar3 = (int)((unsigned long)*(long __far *)&MiscStrs >> 0x10);
+    iVar8 = (int)*(long __far *)&MiscStrs;
+    pcVar9 = (char *)*(int *)(iVar8 + 0x34);
+    uVar11 = *(int *)(iVar8 + 0x36);
+    pcVar10 = local_62;
+    uVar4 = 0xffff;
     do {
-      if (v4 == 0) break;
-      v4 = v4 - 1;
-      v1 = v9;
-      v9 = v9 + 1;
-    } while (*v1 != '\0');
-    v4 = ~v4;
-    v9 = v9 + -v4;
-    v5 = -1;
+      if (uVar4 == 0) break;
+      uVar4 = uVar4 - 1;
+      pcVar1 = pcVar9;
+      pcVar9 = pcVar9 + 1;
+    } while (*pcVar1 != '\0');
+    uVar4 = ~uVar4;
+    pcVar9 = pcVar9 + -uVar4;
+    iVar5 = -1;
     do {
-      if (v5 == 0) break;
-      v5 = v5 + -1;
-      v1 = v10;
-      v10 = v10 + 1;
-    } while (*v1 != '\0');
-    v10 = v10 + -1;
-    for (v6 = v4 >> 1; v6 != 0; v6 = v6 - 1) {
-      v2 = v10;
-      v10 = v10 + 2;
-      v1 = v9;
-      v9 = v9 + 2;
-      *(int *)v2 = *(int *)v1;
+      if (iVar5 == 0) break;
+      iVar5 = iVar5 + -1;
+      pcVar1 = pcVar10;
+      pcVar10 = pcVar10 + 1;
+    } while (*pcVar1 != '\0');
+    pcVar10 = pcVar10 + -1;
+    for (uVar6 = uVar4 >> 1; uVar6 != 0; uVar6 = uVar6 - 1) {
+      pcVar2 = pcVar10;
+      pcVar10 = pcVar10 + 2;
+      pcVar1 = pcVar9;
+      pcVar9 = pcVar9 + 2;
+      *(int *)pcVar2 = *(int *)pcVar1;
     }
-    for (v4 = (unsigned)((v4 & 1) != 0); v4 != 0; v4 = v4 - 1) {
-      v2 = v10;
-      v10 = v10 + 1;
-      v1 = v9;
-      v9 = v9 + 1;
-      *v2 = *v1;
+    for (uVar4 = (unsigned)((uVar4 & 1) != 0); uVar4 != 0; uVar4 = uVar4 - 1) {
+      pcVar2 = pcVar10;
+      pcVar10 = pcVar10 + 1;
+      pcVar1 = pcVar9;
+      pcVar9 = pcVar9 + 1;
+      *pcVar2 = *pcVar1;
     }
-    v11 = (int)((unsigned long)*(long __far *)&ScenarioNameStrs >> 0x10);
-    v5 = (int)*(long __far *)&ScenarioNameStrs;
-    v9 = (char *)*(int *)(*l66 * 4 + v5);
-    v11 = *(int *)(*l66 * 4 + v5 + 2);
-    v10 = l62;
-    v4 = 0xffff;
+    uVar11 = (int)((unsigned long)*(long __far *)&ScenarioNameStrs >> 0x10);
+    iVar5 = (int)*(long __far *)&ScenarioNameStrs;
+    pcVar9 = (char *)*(int *)(*local_66 * 4 + iVar5);
+    uVar11 = *(int *)(*local_66 * 4 + iVar5 + 2);
+    pcVar10 = local_62;
+    uVar4 = 0xffff;
     do {
-      if (v4 == 0) break;
-      v4 = v4 - 1;
-      v1 = v9;
-      v9 = v9 + 1;
-    } while (*v1 != '\0');
-    v4 = ~v4;
-    v9 = v9 + -v4;
-    v5 = -1;
+      if (uVar4 == 0) break;
+      uVar4 = uVar4 - 1;
+      pcVar1 = pcVar9;
+      pcVar9 = pcVar9 + 1;
+    } while (*pcVar1 != '\0');
+    uVar4 = ~uVar4;
+    pcVar9 = pcVar9 + -uVar4;
+    iVar5 = -1;
     do {
-      if (v5 == 0) break;
-      v5 = v5 + -1;
-      v1 = v10;
-      v10 = v10 + 1;
-    } while (*v1 != '\0');
-    v10 = v10 + -1;
-    for (v6 = v4 >> 1; v6 != 0; v6 = v6 - 1) {
-      v2 = v10;
-      v10 = v10 + 2;
-      v1 = v9;
-      v9 = v9 + 2;
-      *(int *)v2 = *(int *)v1;
+      if (iVar5 == 0) break;
+      iVar5 = iVar5 + -1;
+      pcVar1 = pcVar10;
+      pcVar10 = pcVar10 + 1;
+    } while (*pcVar1 != '\0');
+    pcVar10 = pcVar10 + -1;
+    for (uVar6 = uVar4 >> 1; uVar6 != 0; uVar6 = uVar6 - 1) {
+      pcVar2 = pcVar10;
+      pcVar10 = pcVar10 + 2;
+      pcVar1 = pcVar9;
+      pcVar9 = pcVar9 + 2;
+      *(int *)pcVar2 = *(int *)pcVar1;
     }
-    for (v4 = (unsigned)((v4 & 1) != 0); v4 != 0; v4 = v4 - 1) {
-      v2 = v10;
-      v10 = v10 + 1;
-      v1 = v9;
-      v9 = v9 + 1;
-      *v2 = *v1;
+    for (uVar4 = (unsigned)((uVar4 & 1) != 0); uVar4 != 0; uVar4 = uVar4 - 1) {
+      pcVar2 = pcVar10;
+      pcVar10 = pcVar10 + 1;
+      pcVar1 = pcVar9;
+      pcVar9 = pcVar9 + 1;
+      *pcVar2 = *pcVar1;
     }
-    v9 = (char *)*(int *)(v8 + 0x38);
-    v11 = *(int *)(v8 + 0x3a);
-    v10 = l62;
-    v4 = 0xffff;
+    pcVar9 = (char *)*(int *)(iVar8 + 0x38);
+    uVar11 = *(int *)(iVar8 + 0x3a);
+    pcVar10 = local_62;
+    uVar4 = 0xffff;
     do {
-      if (v4 == 0) break;
-      v4 = v4 - 1;
-      v1 = v9;
-      v9 = v9 + 1;
-    } while (*v1 != '\0');
-    v4 = ~v4;
-    v9 = v9 + -v4;
-    v8 = -1;
+      if (uVar4 == 0) break;
+      uVar4 = uVar4 - 1;
+      pcVar1 = pcVar9;
+      pcVar9 = pcVar9 + 1;
+    } while (*pcVar1 != '\0');
+    uVar4 = ~uVar4;
+    pcVar9 = pcVar9 + -uVar4;
+    iVar8 = -1;
     do {
-      if (v8 == 0) break;
-      v8 = v8 + -1;
-      v1 = v10;
-      v10 = v10 + 1;
-    } while (*v1 != '\0');
-    v10 = v10 + -1;
-    for (v6 = v4 >> 1; v6 != 0; v6 = v6 - 1) {
-      v2 = v10;
-      v10 = v10 + 2;
-      v1 = v9;
-      v9 = v9 + 2;
-      *(int *)v2 = *(int *)v1;
+      if (iVar8 == 0) break;
+      iVar8 = iVar8 + -1;
+      pcVar1 = pcVar10;
+      pcVar10 = pcVar10 + 1;
+    } while (*pcVar1 != '\0');
+    pcVar10 = pcVar10 + -1;
+    for (uVar6 = uVar4 >> 1; uVar6 != 0; uVar6 = uVar6 - 1) {
+      pcVar2 = pcVar10;
+      pcVar10 = pcVar10 + 2;
+      pcVar1 = pcVar9;
+      pcVar9 = pcVar9 + 2;
+      *(int *)pcVar2 = *(int *)pcVar1;
     }
-    for (v4 = (unsigned)((v4 & 1) != 0); v4 != 0; v4 = v4 - 1) {
-      v2 = v10;
-      v10 = v10 + 1;
-      v1 = v9;
-      v9 = v9 + 1;
-      *v2 = *v1;
+    for (uVar4 = (unsigned)((uVar4 & 1) != 0); uVar4 != 0; uVar4 = uVar4 - 1) {
+      pcVar2 = pcVar10;
+      pcVar10 = pcVar10 + 1;
+      pcVar1 = pcVar9;
+      pcVar9 = pcVar9 + 1;
+      *pcVar2 = *pcVar1;
     }
-    win_PrintfAtObj((char *)" the current ant hill?",l62);
+    win_PrintfAtObj((char *)" the current ant hill?",local_62);
     win_PrintfAtObj((char *)"the current ant hill?",0x95b,
                     (char *)".\n",*(int __far *)&OverallScore,
                     *(int *)0x789a);

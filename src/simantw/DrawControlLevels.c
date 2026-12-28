@@ -1,14 +1,13 @@
 // 1:c7c4 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DrawControlLevels" is 586 bytes, declared 538
-// OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=182 size=48 slots=52 regs_local=8 regs_eval=14 bytes=431 (patch 0005)
-struct rect { int left, top, right, bottom; };
+// OPEN: DIFFERENT size differs: the object's function "_DrawControlLevels" is 582 bytes, declared 538
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=182 size=44 slots=52 regs_local=8 regs_eval=14 bytes=434 (patch 0005)
 extern int CastePopB;
 extern int __far ModePopB;
 extern unsigned char casteColors[];
 extern unsigned char modeColors[];
-static int __far g_1040_9e72;
-static int __far g_1040_9e74;
+static int __far DAT_1040_9e72;
+static int __far DAT_1040_9e74;
 extern int __far ConvColor();
 extern void __far GRectFill();
 extern void __far GRectOutline();
@@ -16,115 +15,115 @@ extern void __far GSetAttrib();
 extern int __far _aFldiv();
 extern int __far _aFlmul();
 extern int __far _aFuldiv();
-extern void __far font_SetFont(int which);
-extern void __far win_ClearObjToEOL(unsigned a1);
-extern void __far win_GetObjRect(int obj, struct rect __far *r);
-extern void __far __cdecl win_PrintfAtObj(int obj, char __far *format, ...);
+extern void __far font_SetFont();
+extern void __far win_ClearObjToEOL();
+extern void __far win_GetObjRect();
+extern void __far win_PrintfAtObj();
 
-void __far DrawControlLevels(int a1, int a2, int a3)
+void __far DrawControlLevels(char *param_1,int param_2,int param_3)
 
 {
-  int v1;
-  unsigned *v2;
-  int v3;
-  long v4;
-  long v5;
-  int v6;
-  int v7;
-  int l2e;
-  int l2c;
-  int l2a;
-  int l28;
-  int l26;
-  int l24;
-  int l22;
-  int l20;
-  unsigned *l1e;
-  char *l1c;
-  int l1a;
-  unsigned char *l18;
+  int iVar1;
+  unsigned *puVar2;
+  int iVar3;
+  long uVar4;
+  long lVar5;
+  int uVar6;
+  int uVar7;
+  int local_2e;
+  int local_2c;
+  int local_2a;
+  int local_28;
+  int local_26;
+  int local_24;
+  int local_22;
+  int local_20;
+  unsigned *local_1e;
+  char *local_1c;
+  int local_1a;
+  unsigned char *local_18;
   char *pcStack_16;
-  int l14;
-  int l12;
-  int l10;
-  int le;
-  int lc;
-  int la;
-  unsigned *l8;
-  char *l6;
-  int l4;
+  int local_14;
+  int local_12;
+  int local_10;
+  int local_e;
+  int local_c;
+  int local_a;
+  unsigned *local_8;
+  char *local_6;
+  int local_4;
   
   font_SetFont(4);
-  win_GetObjRect(0xc,&l26);
-  l1a = (l22 - l26) / 5;
-  l12 = l20 - l24;
-  if (a1 == (char *)"s)(%#x)\n") {
-    v2 = (unsigned *)0x9c74;
-    l18 = (unsigned char *)modeColors;
-    l10 = g_1040_9e72 + g_1040_9e74 + ModePopB;
-    le = ((int)g_1040_9e72 >> 0xf) + ((int)g_1040_9e74 >> 0xf) +
-              (unsigned)((unsigned)(g_1040_9e72) + (unsigned)(g_1040_9e74) < (unsigned)(g_1040_9e72)) + ((int)ModePopB >> 0xf) +
-              (unsigned)((unsigned)(g_1040_9e72 + g_1040_9e74) + (unsigned)(ModePopB) < (unsigned)(g_1040_9e72 + g_1040_9e74));
+  win_GetObjRect(0xc,&local_26);
+  local_1a = (local_22 - local_26) / 5;
+  local_12 = local_20 - local_24;
+  if (param_1 == (char *)"s)(%#x)\n") {
+    puVar2 = (unsigned *)0x9c74;
+    local_18 = (unsigned char *)modeColors;
+    local_10 = DAT_1040_9e72 + DAT_1040_9e74 + ModePopB;
+    local_e = ((int)DAT_1040_9e72 >> 0xf) + ((int)DAT_1040_9e74 >> 0xf) +
+              (unsigned)((unsigned)(DAT_1040_9e72) + (unsigned)(DAT_1040_9e74) < (unsigned)(DAT_1040_9e72)) + ((int)ModePopB >> 0xf) +
+              (unsigned)((unsigned)(DAT_1040_9e72 + DAT_1040_9e74) + (unsigned)(ModePopB) < (unsigned)(DAT_1040_9e72 + DAT_1040_9e74));
   }
   else {
-    v2 = (unsigned *)0x9b64;
-    l18 = (unsigned char *)casteColors;
-    le = CastePopB >> 0xf;
-    l10 = CastePopB;
+    puVar2 = (unsigned *)0x9b64;
+    local_18 = (unsigned char *)casteColors;
+    local_e = CastePopB >> 0xf;
+    local_10 = CastePopB;
   }
-  *(long *)&l18 = (unsigned char __far *)((long)((char *)".\n") << 16 | (unsigned)(l18));
-  l1c = (char *)"ip track.\n";
-  la = 0;
-  lc = 0;
-  l14 = l1a << 1;
-  l6 = (char *)"ip track.\n";
-  v3 = 0;
-  l1e = v2;
-  l8 = v2;
+  *(long *)&local_18 = (unsigned char __far *)((long)((char *)".\n") << 16 | (unsigned)(local_18));
+  local_1c = (char *)"ip track.\n";
+  local_a = 0;
+  local_c = 0;
+  local_14 = local_1a << 1;
+  local_6 = (char *)"ip track.\n";
+  iVar3 = 0;
+  local_1e = puVar2;
+  local_8 = puVar2;
   do {
-    l4 = ((unsigned)a1 & 0xff00) + v3 + 9;
-    if (a3 == 0) {
-      v7 = 0;
-      v6 = 0xffff;
-      v5 = _aFlmul(*v2,0,l10,le);
-      v4 = _aFuldiv(v5 + 0x3fff,v6,v7);
-      v6 = 0x15d2;
+    local_4 = ((unsigned)param_1 & 0xff00) + iVar3 + 9;
+    if (param_3 == 0) {
+      uVar7 = 0;
+      uVar6 = 0xffff;
+      lVar5 = _aFlmul(*puVar2,0,local_10,local_e);
+      uVar4 = _aFuldiv(lVar5 + 0x3fff,uVar6,uVar7);
+      uVar6 = 0x15d2;
     }
     else {
-      v4 = _aFldiv((unsigned long)*v2 * 100 + 0x3fff,0xffff,0);
-      v6 = 0x15cb;
+      uVar4 = _aFldiv((unsigned long)*puVar2 * 100 + 0x3fff,0xffff,0);
+      uVar6 = 0x15cb;
     }
-    win_PrintfAtObj(l4,v6,(char *)".\n",v4);
-    win_ClearObjToEOL(l4);
-    l2e = l26 + lc;
-    l2a = l2e + l1a + -1;
-    v1 = l20 + -1;
-    v7 = 0xffff;
-    v6 = 1;
-    l28 = v1;
-    v4 = _aFlmul(*v2,0,l12,l12 >> 0xf);
-    l2c = _aFldiv(v4,v6,v7);
-    l2c = l2c + v1;
-    if (l2c + 1 < v1) {
-      GRectFill(&l2e);
-      v6 = ConvColor(0xf,0);
-      v6 = ConvColor(0xf,v6);
-      GSetAttrib(v6);
-      l2a = l2a + 1;
-      l28 = l28 + 1;
-      GRectOutline(&l2e);
+    win_PrintfAtObj(local_4,uVar6,(char *)".\n",uVar4);
+    win_ClearObjToEOL(local_4);
+    local_2e = local_26 + local_c;
+    local_2a = local_2e + local_1a + -1;
+    iVar1 = local_20 + -1;
+    uVar7 = 0xffff;
+    uVar6 = 1;
+    local_28 = iVar1;
+    uVar4 = _aFlmul(*puVar2,0,local_12,local_12 >> 0xf);
+    local_2c = _aFldiv(uVar4,uVar6,uVar7);
+    local_2c = local_2c + iVar1;
+    if (local_2c + 1 < iVar1) {
+      GRectFill(&local_2e);
+      uVar6 = ConvColor(0xf,0);
+      uVar6 = ConvColor(0xf,uVar6);
+      GSetAttrib(uVar6);
+      local_2a = local_2a + 1;
+      local_28 = local_28 + 1;
+      GRectOutline(&local_2e);
     }
     else {
-      l2c = l20;
+      local_2c = local_20;
     }
-    l28 = l2c + -1;
-    l2c = l24 + -1;
+    local_28 = local_2c + -1;
+    local_2c = local_24 + -1;
     ConvColor(0);
-    GRectFill(&l2e);
-    lc = lc + l14;
-    v2 = v2 + 1;
-    v3 = v3 + 1;
-  } while (v3 < 3);
+    GRectFill(&local_2e);
+    local_c = local_c + local_14;
+    puVar2 = puVar2 + 1;
+    iVar3 = iVar3 + 1;
+  } while (iVar3 < 3);
   font_SetFont(0);
   return;
 }

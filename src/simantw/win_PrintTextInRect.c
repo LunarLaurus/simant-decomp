@@ -1,136 +1,130 @@
 // 7:bed2 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_win_PrintTextInRect" is 484 bytes, declared 438
-// OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=230 size=46 slots=44 regs_local=11 regs_eval=3 bytes=390 (patch 0005)
-extern int __far font_CharWidth(int ch);
-extern int __far font_FontHeight(void);
-extern void __far font_PrintStr(int x, int y, char __far *s);
+// OPEN: DIFFERENT size differs: the object's function "_win_PrintTextInRect" is 442 bytes, declared 438
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=217 size=4 slots=63 regs_local=9 regs_eval=6 bytes=406 (patch 0005)
+extern int __far font_CharWidth();
+extern int __far font_FontHeight();
+extern void __far font_PrintStr();
 extern void __far strncpy();
 
-void __far win_PrintTextInRect(char *a1, int *a2, int a3)
-{
-    char *v1;
-    char v2;
-    int v3;
-    char *v4;
-    int v5;
-    int v6;
-    unsigned char lb2;
-    unsigned char auStack_b1[149];
-    int l1c;
-    int l1a;
-    int l18;
-    int l16;
-    int l14;
-    int l12;
-    int l10;
-    int le;
-    char __far *lc;
-    int l8;
-    int l6;
-    unsigned l4;
+void __far win_PrintTextInRect(char *param_1,int *param_2,int param_3)
 
-    v6 = ((int *)a2)[2];
-    v5 = *a2;
-    l16 = ((int *)a2)[1];
-    l18 = font_FontHeight();
-    l1a = (((int *)a2)[3] - ((int *)a2)[1]) / l18;
-    l10 = 0;
-    v4 = (char *)a1;
-    l14 = v6 - v5;
-    if (*a1 != '\0') {
-        while (l10 < (l1a + a3)) {
-            lc = (char __far *)CONCAT22(((int *)&a1)[1], v4);
-            l6 = 0;
-            le = 0;
-            l8 = 0;
-            l4 = 0;
-            l12 = 0;
-            if (l14 < 1) {
-                v6 = 0;
-            } else {
-                a1 = (char __far *)CONCAT22(((int *)&a1)[1], v4);
-                v6 = 0;
-                v5 = 0;
-                do {
-                    v1 = lc;
-                    if (l12 != 0) {
-                        break;
+{
+  char *pcVar1;
+  char cVar2;
+  int iVar3;
+  char *pcVar4;
+  int iVar5;
+  int iVar6;
+  unsigned char local_b2;
+  unsigned char auStack_b1 [149];
+  int local_1c;
+  int local_1a;
+  int local_18;
+  int local_16;
+  int local_14;
+  int local_12;
+  int local_10;
+  int local_e;
+  char __far *local_c;
+  int local_8;
+  int local_6;
+  unsigned local_4;
+  
+  iVar6 = ((int *)param_2)[2];
+  iVar5 = *param_2;
+  local_16 = ((int *)param_2)[1];
+  local_18 = font_FontHeight();
+  local_1a = (((int *)param_2)[3] - ((int *)param_2)[1]) / local_18;
+  local_10 = 0;
+  pcVar4 = (char *)param_1;
+  local_14 = iVar6 - iVar5;
+  if (*param_1 != '\0') {
+    while (local_10 < local_1a + param_3) {
+      local_c = (char __far *)((long)(((int *)&param_1)[1]) << 16 | (unsigned)(pcVar4));
+      local_6 = 0;
+      local_e = 0;
+      local_8 = 0;
+      local_4 = 0;
+      local_12 = 0;
+      if (local_14 < 1) {
+        iVar6 = 0;
+      }
+      else {
+        param_1 = (char __far *)((long)(((int *)&param_1)[1]) << 16 | (unsigned)(pcVar4));
+        iVar6 = 0;
+        iVar5 = 0;
+        do {
+          pcVar1 = local_c;
+          if (local_12 != 0) break;
+          local_c = local_c + 1;
+          local_4 = (unsigned)*pcVar1;
+          iVar3 = font_CharWidth(local_4);
+          iVar5 = iVar5 + iVar3;
+          if (iVar5 < local_14) {
+            if (local_4 == 0x7d) goto LAB_1030_c078;
+            if (local_4 < 0x7e) {
+              cVar2 = (char)local_4;
+              if (cVar2 != '(') {
+                if ('(' < cVar2) {
+                  if (cVar2 != '?') {
+                    if ('?' < cVar2) {
+                      if (cVar2 != '[') {
+                        if (cVar2 == ']') goto LAB_1030_c078;
+                        if (cVar2 != '{') goto LAB_1030_c069;
+                      }
+                      goto LAB_1030_c063;
                     }
-                    lc = (char __far *)CONCAT22(((int *)&lc)[1], (char *)lc + 1);
-                    l4 = (unsigned)*v1;
-                    v3 = font_CharWidth(l4);
-                    v5 = v5 + v3;
-                    if (v5 < l14) {
-                        if (l4 == 0x7d) {
-                            goto LAB_1030_c078;
-                        }
-                        if (l4 < 0x7e) {
-                            v2 = (char)l4;
-                            if (v2 != '(') {
-                                if ('(' < v2) {
-                                    if (v2 != '?') {
-                                        if ('?' < v2) {
-                                            if (v2 != '[') {
-                                                if (v2 == ']') {
-                                                    goto LAB_1030_c078;
-                                                }
-                                                if (v2 != '{') {
-                                                    goto LAB_1030_c069;
-                                                }
-                                            }
-                                            goto LAB_1030_c063;
-                                        }
-                                        if ((v2 != ')') && (((char)(v2 + -0x29) < '\x03') || ('\x02' < (char)(v2 + -0x2c)))) {
-                                            goto LAB_1030_c069;
-                                        }
-                                    }
+                    if ((cVar2 != ')') &&
+                       (((char)(cVar2 + -0x29) < '\x03' || ('\x02' < (char)(cVar2 + -0x2c)))))
+                    goto LAB_1030_c069;
+                  }
 LAB_1030_c078:
-                                    le = v6;
-                                    goto LAB_1030_c069;
-                                }
-                                if ((v2 == '\0') || ((v2 == '\n') || (v2 == '\r'))) {
-                                    l12 = 1;
-                                } else if (v2 != ' ') {
-                                    if (v2 != '!') {
-                                        goto LAB_1030_c069;
-                                    }
-                                    goto LAB_1030_c078;
-                                }
-                            }
+                  local_e = iVar6;
+                  goto LAB_1030_c069;
+                }
+                if ((cVar2 == '\0') || ((cVar2 == '\n' || (cVar2 == '\r')))) {
+                  local_12 = 1;
+                }
+                else if (cVar2 != ' ') {
+                  if (cVar2 != '!') goto LAB_1030_c069;
+                  goto LAB_1030_c078;
+                }
+              }
 LAB_1030_c063:
-                            le = v6 + -1;
-                        }
-                    }
+              local_e = iVar6 + -1;
+            }
+          }
 LAB_1030_c069:
-                    v6 = v6 + 1;
-                } while (v5 < l14);
-            }
-            if (le == 0) {
-                le = v6 + -1;
-            }
-            v6 = le;
-            if (a3 <= l10) {
-                l1c = le + 1;
-                strncpy(&lb2);
-                auStack_b1[v6] = 0;
-                font_PrintStr(*a2, l16, &lb2);
-            }
-            v4 = v4 + l1c;
-            v2 = *v4;
-            while (v2 == ' ') {
-                v4 = v4 + 1;
-                v2 = *v4;
-            }
-            if ((*v4 == '\n') || (*v4 == '\r')) {
-                v4 = v4 + 1;
-            }
-            l16 = l16 + l18;
-            l10 = l10 + 1;
-            if (*v4 == '\0') {
-                return;
-            }
-        }
+          iVar6 = iVar6 + 1;
+        } while (iVar5 < local_14);
+      }
+      if (local_e == 0) {
+        local_e = iVar6 + -1;
+      }
+      iVar6 = local_e;
+      if (param_3 <= local_10) {
+        local_1c = local_e + 1;
+        strncpy(&local_b2);
+        auStack_b1[iVar6] = 0;
+        font_PrintStr(*param_2,local_16,&local_b2);
+      }
+      pcVar4 = pcVar4 + local_1c;
+      cVar2 = *pcVar4;
+      while (cVar2 == ' ') {
+        pcVar4 = pcVar4 + 1;
+        cVar2 = *pcVar4;
+      }
+      if ((*pcVar4 == '\n') || (*pcVar4 == '\r')) {
+        pcVar4 = pcVar4 + 1;
+      }
+      local_16 = local_16 + local_18;
+      local_10 = local_10 + 1;
+      if (*pcVar4 == '\0') {
+        return;
+      }
     }
-    return;
+  }
+  return;
 }
+
