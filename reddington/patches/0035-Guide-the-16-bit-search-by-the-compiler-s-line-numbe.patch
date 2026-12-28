@@ -1,0 +1,405 @@
+From 8b74aa17181ee6aae164cc4357264165b0e57e4c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 07:31:32 +0000
+Subject: [PATCH] Guide the 16-bit search by the compiler's line numbers
+
+---
+ cmd/reddington-x86gate/lineat_test.go         | 18 ++++++
+ cmd/reddington-x86gate/search16.go            | 33 ++++++++--
+ internal/adapters/x86/family/msc16/msc16.go   |  2 +-
+ .../adapters/x86/family/msc16/msc16_test.go   |  2 +-
+ internal/adapters/x86/gate/gate16.go          |  9 ++-
+ internal/adapters/x86/gate/types.go           |  5 ++
+ internal/adapters/x86/gate/wrong16.go         | 62 +++++++++++++++++++
+ internal/adapters/x86/gate/wrong16_test.go    | 27 ++++++++
+ internal/adapters/x86/omf/omf.go              | 28 +++++++++
+ internal/adapters/x86/omf/omf_test.go         | 20 ++++++
+ 10 files changed, 198 insertions(+), 8 deletions(-)
+ create mode 100644 cmd/reddington-x86gate/lineat_test.go
+ create mode 100644 internal/adapters/x86/gate/wrong16.go
+ create mode 100644 internal/adapters/x86/gate/wrong16_test.go
+
+diff --git a/cmd/reddington-x86gate/lineat_test.go b/cmd/reddington-x86gate/lineat_test.go
+new file mode 100644
+index 0000000..7847a34
+--- /dev/null
++++ b/cmd/reddington-x86gate/lineat_test.go
+@@ -0,0 +1,18 @@
++package main
++
++import (
++	"testing"
++
++	"reddington/internal/adapters/x86/object"
++)
++
++// The compiler counts the header the search writes above the source; the search's lines do not.
++func TestLineAtLeavesTheHeaderOut(t *testing.T) {
++	at := lineAt([]object.Line{{Offset: 0, Line: 3}, {Offset: 6, Line: 5}})
++	if at(0) != 2 || at(5) != 2 || at(6) != 4 || at(40) != 4 {
++		t.Errorf("lines %d %d %d %d", at(0), at(5), at(6), at(40))
++	}
++	if lineAt(nil) != nil {
++		t.Error("no line numbers, no guide")
++	}
++}
+diff --git a/cmd/reddington-x86gate/search16.go b/cmd/reddington-x86gate/search16.go
+index 424837b..76b957e 100644
+--- a/cmd/reddington-x86gate/search16.go
++++ b/cmd/reddington-x86gate/search16.go
+@@ -15,6 +15,7 @@ import (
+ 	"sync"
+ 
+ 	"reddington/internal/adapters/x86/gate"
++	"reddington/internal/adapters/x86/object"
+ 	"reddington/internal/csrc"
+ 	"reddington/internal/permute"
+ )
+@@ -33,8 +34,28 @@ func (n near16) Distance() float64 {
+ 	return float64(100*d.Order+20*d.Size+8*d.Slots+4*d.RegsLocal+2*d.RegsEval) + float64(d.Bytes)/10
+ }
+ 
+-// Wrong is not known: a 16-bit verdict does not say where the differences are.
+-func (n near16) Wrong() map[int]float64 { return nil }
++// Wrong says where the differences are.
++func (n near16) Wrong() map[int]float64 { return n.v.Wrong }
++
++// numbered asks the compiler for line numbers as well: they change no code, and say which statement an instruction is of.
++func numbered(flags string) string { return flags + " /Zd" }
++
++// lineAt answers which line of the source the code at an offset comes from, the header above the source left out.
++func lineAt(lines []object.Line) func(int) int {
++	if len(lines) == 0 {
++		return nil
++	}
++	return func(off int) int {
++		line := 0
++		for _, l := range lines {
++			if int(l.Offset) > off {
++				break
++			}
++			line = l.Line - 1
++		}
++		return line
++	}
++}
+ 
+ // search16 is search for a 16-bit program. Each spelling is one run of the compiler and of the whole gate.
+ func search16(cfg gate.Config, work []*drafts, extra map[string][]byte, runner gate.Runner, out string, o permute.Options, depth int,
+@@ -181,6 +202,8 @@ func compile16(cfg gate.Config, fn gate.Function, runner gate.Runner) permute.Co
+ 	return func(texts []string) ([]permute.Compiled, error) {
+ 		verdicts := make([]*gate.Verdict, len(texts))
+ 		faults := make([]error, len(texts))
++		under := fn
++		under.Flags = numbered(fn.Flags)
+ 		var wg sync.WaitGroup
+ 		next := make(chan int)
+ 		for n := 0; n < runtime.NumCPU(); n++ {
+@@ -188,12 +211,12 @@ func compile16(cfg gate.Config, fn gate.Function, runner gate.Runner) permute.Co
+ 			go func(file string) {
+ 				defer wg.Done()
+ 				for i := range next {
+-					if err := os.WriteFile(file, []byte(header16(fn, "OPEN")+texts[i]), 0o600); err != nil {
++					if err := os.WriteFile(file, []byte(header16(under, "OPEN")+texts[i]), 0o600); err != nil {
+ 						faults[i] = err
+ 						continue
+ 					}
+ 					one := cfg
+-					one.Function = fn
++					one.Function = under
+ 					one.Function.Source = file
+ 					v, err := gate.Check(context.Background(), one, runner)
+ 					var compile *gate.CompileError
+@@ -220,7 +243,7 @@ func compile16(cfg gate.Config, fn gate.Function, runner gate.Runner) permute.Co
+ 			if v == nil || (!v.Same && v.Distance == nil) {
+ 				continue
+ 			}
+-			done = append(done, permute.Compiled{Index: i, Code: near16{*v}, Equal: func() bool { return v.Same }})
++			done = append(done, permute.Compiled{Index: i, Code: near16{*v}, Line: lineAt(v.Lines), Equal: func() bool { return v.Same }})
+ 		}
+ 		return done, nil
+ 	}
+diff --git a/internal/adapters/x86/family/msc16/msc16.go b/internal/adapters/x86/family/msc16/msc16.go
+index 5ba888a..e072495 100644
+--- a/internal/adapters/x86/family/msc16/msc16.go
++++ b/internal/adapters/x86/family/msc16/msc16.go
+@@ -51,5 +51,5 @@ func (Family) AddressFromName(name string) (uint32, bool) { return family.Addres
+ // prologue, optimisation, packing, floating point, char sign and warnings.
+ var switches = regexp.MustCompile(`^[/-](` + strings.Join([]string{
+ 	`A[SMCLH]`, `G[0-3]`, `G[scrdxwW]`, `GA`, `GD`, `GE[a-z]*`, `Gt[0-9]*`,
+-	`O[dxsta12iwlegcnpzbv0-9]+`, `Zp[124]?`, `Z[ae]`, `FP[ica](87)?`, `W[0-4X]`, `w`, `J`, `f-?`,
++	`O[dxsta12iwlegcnpzbv0-9]+`, `Zp[124]?`, `Z[aed]`, `FP[ica](87)?`, `W[0-4X]`, `w`, `J`, `f-?`,
+ }, `|`) + `)$`)
+diff --git a/internal/adapters/x86/family/msc16/msc16_test.go b/internal/adapters/x86/family/msc16/msc16_test.go
+index 4e90f7f..e910cca 100644
+--- a/internal/adapters/x86/family/msc16/msc16_test.go
++++ b/internal/adapters/x86/family/msc16/msc16_test.go
+@@ -19,7 +19,7 @@ func TestTheCommandLineUsesRelativePathsAndTheToolsetIsNamedInTheCompilerDirecto
+ 
+ func TestOnlyCodeGenerationSwitchesAreAllowed(t *testing.T) {
+ 	var f Family
+-	for _, ok := range [][]string{{"/AM", "/G2", "/Ox", "/Gs"}, {"/AL", "/Oxaw"}, {"/AS", "/Od"}, {"/Gw", "/GA", "/GEa"},
++	for _, ok := range [][]string{{"/AM", "/G2", "/Ox", "/Gs"}, {"/AL", "/Oxaw"}, {"/AS", "/Od"}, {"/Zd"}, {"/Gw", "/GA", "/GEa"},
+ 		{"/Zp1", "/FPi"}, {"/FPc87", "/W3", "/J"}, {"/G0", "/Gc", "/Gr", "/Gt64"}, {"-AM", "-Ox"}} {
+ 		if err := f.CheckSwitches(ok); err != nil {
+ 			t.Errorf("%q refused: %v", ok, err)
+diff --git a/internal/adapters/x86/gate/gate16.go b/internal/adapters/x86/gate/gate16.go
+index 658e441..fbf4ac5 100644
+--- a/internal/adapters/x86/gate/gate16.go
++++ b/internal/adapters/x86/gate/gate16.go
+@@ -104,6 +104,8 @@ func check16(ctx context.Context, cfg Config, run Runner) (Verdict, error) {
+ 	if !v.Same {
+ 		d := c.distance(f, target, cfg.Function.Size)
+ 		v.Distance = &d
++		v.Wrong = Wrong16(f.Bytes, f.Mask, target, c.relocated(target))
++		v.Lines = f.Lines
+ 	}
+ 	return v, nil
+ }
+@@ -649,6 +651,11 @@ func (c *compare16) distance(f object.Function, target []byte, size int) Distanc
+ 			covered[at], covered[at+1] = false, false
+ 		}
+ 	}
++	return Measure16(code, covered, target, c.relocated(target))
++}
++
++// relocated marks the bytes of the target that the loader writes.
++func (c *compare16) relocated(target []byte) []bool {
+ 	relocated := make([]bool, len(target))
+ 	for i := range target {
+ 		if _, ok := c.img.Segments[c.seg-1].Relocs[uint16(c.off+i)]; ok { //nolint:gosec // G115: inside a 64 KiB segment
+@@ -657,7 +664,7 @@ func (c *compare16) distance(f object.Function, target []byte, size int) Distanc
+ 			}
+ 		}
+ 	}
+-	return Measure16(code, covered, target, relocated)
++	return relocated
+ }
+ 
+ // Segmented reports whether the target is a 16-bit program, whose functions have segment:offset addresses.
+diff --git a/internal/adapters/x86/gate/types.go b/internal/adapters/x86/gate/types.go
+index a560f3f..71e21f2 100644
+--- a/internal/adapters/x86/gate/types.go
++++ b/internal/adapters/x86/gate/types.go
+@@ -4,6 +4,7 @@ import (
+ 	"fmt"
+ 	"strings"
+ 
++	"reddington/internal/adapters/x86/object"
+ 	"reddington/internal/adapters/x86/omf"
+ )
+ 
+@@ -104,6 +105,10 @@ type Verdict struct {
+ 	// Distance says how far a non-matching function is from the target. It is nil for a match and when the function was not
+ 	// found, so there was nothing to measure.
+ 	Distance *Distance
++	// Wrong and Lines guide a search on a 16-bit program: a weight at the offset of each instruction that differs, and
++	// where the code of each source line begins, when the compiler was asked for line numbers. Both are nil for a match.
++	Wrong map[int]float64
++	Lines []object.Line
+ 	// Inline lists the inline functions the compiler wrote for the file (Borland communals) that a SAME verdict compared
+ 	// with the target and found equal, in the order they were checked. Empty for any other verdict.
+ 	Inline []InlineProof
+diff --git a/internal/adapters/x86/gate/wrong16.go b/internal/adapters/x86/gate/wrong16.go
+new file mode 100644
+index 0000000..f146c60
+--- /dev/null
++++ b/internal/adapters/x86/gate/wrong16.go
+@@ -0,0 +1,62 @@
++package gate
++
++import "golang.org/x/arch/x86/x86asm"
++
++// Wrong16 says where 16-bit code has what the target has not: a weight at the offset of each instruction that is not in
++// the common order of the two, less for one that differs in its registers only, and some at the instruction before which
++// the target has one more. A search tries its rewrites on the statements whose lines these offsets come from.
++func Wrong16(cand []byte, candCovered []bool, target []byte, targetCovered []bool) map[int]float64 {
++	a := decode(cand, candCovered, nil, 16)
++	b := decode(target, targetCovered, nil, 16)
++	at := make([]int, 0, len(a))
++	for pos := 0; len(at) < len(a); {
++		in, err := x86asm.Decode(cand[pos:], 16)
++		if err != nil || in.Len < 1 {
++			break
++		}
++		at = append(at, pos)
++		pos += in.Len
++	}
++	out := map[int]float64{}
++	n, m := len(at), len(b)
++	if n == 0 || n*m > maxAlignCells {
++		return out
++	}
++	// table[i][j] is the LCS length of a[i:] and b[j:].
++	table := make([][]int, n+1)
++	for i := range table {
++		table[i] = make([]int, m+1)
++	}
++	for i := n - 1; i >= 0; i-- {
++		for j := m - 1; j >= 0; j-- {
++			if a[i].token == b[j].token {
++				table[i][j] = table[i+1][j+1] + 1
++			} else {
++				table[i][j] = max(table[i+1][j], table[i][j+1])
++			}
++		}
++	}
++	i, j := 0, 0
++	for i < n && j < m {
++		switch {
++		case a[i].token == b[j].token:
++			if local, eval := registerRow(a[i].regs, b[j].regs); local+eval > 0 {
++				out[at[i]]++
++			}
++			i, j = i+1, j+1
++		case table[i+1][j] >= table[i][j+1]:
++			out[at[i]] += 4
++			i++
++		default:
++			out[at[i]] += 2
++			j++
++		}
++	}
++	for ; i < n; i++ {
++		out[at[i]] += 4
++	}
++	if j < m {
++		out[at[n-1]] += 2
++	}
++	return out
++}
+diff --git a/internal/adapters/x86/gate/wrong16_test.go b/internal/adapters/x86/gate/wrong16_test.go
+new file mode 100644
+index 0000000..078b0de
+--- /dev/null
++++ b/internal/adapters/x86/gate/wrong16_test.go
+@@ -0,0 +1,27 @@
++package gate
++
++import "testing"
++
++// The instruction that is not the target's carries the weight; one that differs only in its register carries less; and
++// where the target has more, the instruction after the hole is marked.
++func TestWrong16PointsAtTheInstructionsThatDiffer(t *testing.T) {
++	// push bp; mov bp,sp; mov ax,[bp+6]; inc ax; pop bp; retf
++	target := []byte{0x55, 0x8b, 0xec, 0x8b, 0x46, 0x06, 0x40, 0x5d, 0xcb}
++	// dec ax in place of inc ax
++	other := []byte{0x55, 0x8b, 0xec, 0x8b, 0x46, 0x06, 0x48, 0x5d, 0xcb}
++	got := Wrong16(other, make([]bool, len(other)), target, make([]bool, len(target)))
++	if got[6] < 4 || got[0] != 0 || got[3] != 0 {
++		t.Errorf("a wrong instruction: %v", got)
++	}
++	// mov cx,[bp+6] in place of mov ax,[bp+6]
++	regs := []byte{0x55, 0x8b, 0xec, 0x8b, 0x4e, 0x06, 0x40, 0x5d, 0xcb}
++	got = Wrong16(regs, make([]bool, len(regs)), target, make([]bool, len(target)))
++	if got[3] <= 0 || got[3] >= 4 || got[6] != 0 {
++		t.Errorf("a wrong register: %v", got)
++	}
++	short := []byte{0x55, 0x8b, 0xec, 0x8b, 0x46, 0x06, 0x5d, 0xcb}
++	got = Wrong16(short, make([]bool, len(short)), target, make([]bool, len(target)))
++	if got[6] <= 0 || got[3] != 0 {
++		t.Errorf("a missing instruction: %v", got)
++	}
++}
+diff --git a/internal/adapters/x86/omf/omf.go b/internal/adapters/x86/omf/omf.go
+index 7e53253..cd4ba21 100644
+--- a/internal/adapters/x86/omf/omf.go
++++ b/internal/adapters/x86/omf/omf.go
+@@ -10,10 +10,12 @@
+ package omf
+ 
+ import (
++	"cmp"
+ 	"errors"
+ 	"fmt"
+ 	"math"
+ 	"math/bits"
++	"slices"
+ 
+ 	"reddington/internal/adapters/x86/object"
+ )
+@@ -31,6 +33,7 @@ const (
+ 	recSEGDEF  = 0x98
+ 	recGRPDEF  = 0x9A
+ 	recLEDATA  = 0xA0
++	recLINNUM  = 0x94
+ 	recLIDATA  = 0xA2
+ 	recCOMDEF  = 0xB0
+ 	recLEXTDEF = 0xB4
+@@ -252,6 +255,8 @@ func (p *parser) record(typ byte, b []byte) error {
+ 		p.pubdef(r, big, typ&^1 == recLPUBDEF&^1)
+ 	case recLEDATA &^ 1:
+ 		p.ledata(r, big)
++	case recLINNUM &^ 1:
++		p.linnum(r, big)
+ 	case recLIDATA &^ 1:
+ 		p.lidata(r, big)
+ 	case recFIXUPP &^ 1:
+@@ -279,6 +284,29 @@ func (p *parser) record(typ byte, b []byte) error {
+ 	return nil
+ }
+ 
++// linnum reads the line numbers of /Zd: a base group, the code segment, then pairs of a line and an offset in it. They
++// only say where code came from, so a record for no known segment is dropped.
++func (p *parser) linnum(r *rec, big bool) {
++	r.index()
++	i, err := p.segment(r.index())
++	if err != nil {
++		return
++	}
++	width := 2
++	if big {
++		width = 4
++	}
++	s := p.obj.Segments[i]
++	for r.more() {
++		line := int(r.uN(2))
++		off := r.uN(width)
++		if r.err == nil && line > 0 {
++			s.Lines = append(s.Lines, object.Line{Offset: off, Line: line})
++		}
++	}
++	slices.SortStableFunc(s.Lines, func(a, b object.Line) int { return cmp.Compare(a.Offset, b.Offset) })
++}
++
+ func (p *parser) lname(i int) string {
+ 	if i < 1 || i >= len(p.lnames) {
+ 		return fmt.Sprintf("?lname%d", i)
+diff --git a/internal/adapters/x86/omf/omf_test.go b/internal/adapters/x86/omf/omf_test.go
+index 5e502e1..1223b73 100644
+--- a/internal/adapters/x86/omf/omf_test.go
++++ b/internal/adapters/x86/omf/omf_test.go
+@@ -3,6 +3,7 @@ package omf
+ import (
+ 	"bytes"
+ 	"errors"
++	"reflect"
+ 	"testing"
+ 
+ 	"reddington/internal/adapters/x86/object"
+@@ -416,3 +417,22 @@ func TestOnlyALibraryModuleCommentSkipsTheChecksum(t *testing.T) {
+ 		t.Fatalf("want ErrCorrupt for another comment class, got %v", err)
+ 	}
+ }
++
++// With /Zd the compiler says which source line each run of code begins at (LINNUM: group, segment, then line and offset).
++func TestLineNumbersAreRead(t *testing.T) {
++	raw := build16()
++	end := len(raw) - 5 // MODEND with its one byte
++	rec := x86fixture.OMFRecord(0x94, []byte{0, 1, 7, 0, 5, 0, 5, 0, 0, 0})
++	obj, err := Parse(append(append(append([]byte(nil), raw[:end]...), rec...), raw[end:]...))
++	if err != nil {
++		t.Fatal(err)
++	}
++	f, err := obj.Find("_f")
++	if err != nil {
++		t.Fatal(err)
++	}
++	want := []object.Line{{Offset: 0, Line: 5}, {Offset: 5, Line: 7}}
++	if !reflect.DeepEqual(f.Lines, want) {
++		t.Errorf("lines %+v, want %+v", f.Lines, want)
++	}
++}
+-- 
+2.43.0
+

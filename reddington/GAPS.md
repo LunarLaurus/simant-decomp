@@ -229,7 +229,7 @@ the listed function, so the decompiler's draft, the learned one and the nearest 
 
 ## The series on Reddington 0.98.0
 
-From 2026-12-28 the patches in `reddington/patches/` are one series, numbered 0001 to 0034, on upstream v0.98.0
+From 2026-12-28 the patches in `reddington/patches/` are one series, numbered 0001 to 0035, on upstream v0.98.0
 (`git am --3way reddington/patches/*.patch`). Numbers in the sections above keep their meaning. Upstream has its own
 `adopt` and `search --drafts` now, so ours are `adopt16` and `search --draft-dir`. 0026 adds `basedon` for a 16-bit
 program and lets its `search` write `search.csv`. 0030 makes the search try writing out a case that falls into the
@@ -266,3 +266,13 @@ assignment back.
 
 - Patch 0034: before the first search, every parameter that is only read as `p >> n` (or `p / n`, one `n`) is shifted
   in place. Its tests fail without the fix.
+
+## A 16-bit search did not know which statement was wrong
+
+The 32-bit search tries its rewrites where the code differs. On a 16-bit program the verdict carried no positions, so
+every statement was as likely as any other.
+
+- Patch 0035: the 16-bit reader takes the compiler's line numbers (`LINNUM`, `/Zd`, now an allowed switch), the verdict
+  says which instructions differ, and `search` passes both on. Its tests fail without the fix.
+- Measured on matched sources with two neighbouring statements swapped: one function went from 465 spellings to 25,
+  another from 249 to 105, and one that the unguided search solved in 50 was not solved in 42. A small sample.
