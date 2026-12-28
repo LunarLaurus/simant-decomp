@@ -1,0 +1,97 @@
+From 71f9d5b0194aff7daae0f799050e5a4ba18f2f5e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 12:39:41 +0000
+Subject: [PATCH] similar --runs: refuse a graft that would lose one of the
+ target's calls
+
+---
+ cmd/reddington-x86gate/graft16.go      | 38 +++++++++++++++++++++++++-
+ cmd/reddington-x86gate/graft16_test.go | 14 ++++++++++
+ 2 files changed, 51 insertions(+), 1 deletion(-)
+ create mode 100644 cmd/reddington-x86gate/graft16_test.go
+
+diff --git a/cmd/reddington-x86gate/graft16.go b/cmd/reddington-x86gate/graft16.go
+index 8161670..1b42471 100644
+--- a/cmd/reddington-x86gate/graft16.go
++++ b/cmd/reddington-x86gate/graft16.go
+@@ -5,6 +5,8 @@ import (
+ 	"io"
+ 	"os"
+ 	"path/filepath"
++	"regexp"
++	"slices"
+ 	"sort"
+ 	"strings"
+ 
+@@ -73,13 +75,47 @@ func (p program16) grafter(symbols, out string, stdout io.Writer) (
+ 			}
+ 			return w
+ 		})
+-		head := fmt.Sprintf("// %x:%04x OPEN flags=%s size=%d\n", t.Address>>16, t.Address&0xffff, t.Flags, t.Size)
+ 		name := p.names[t.Address] + ".c"
++		// A graft that no longer calls what the target calls can score nearer and still be wrong.
++		if lost := uncalled(body, p.called(refs(t))); len(lost) > 0 {
++			_, _ = fmt.Fprintf(stdout, "no graft for %s from %s: it would not call %s\n", name, p.names[donor], strings.Join(lost, ", "))
++			return nil
++		}
++		head := fmt.Sprintf("// %x:%04x OPEN flags=%s size=%d\n// OPEN: grafted from %s. Check its logic against the target.\n", t.Address>>16, t.Address&0xffff, t.Flags, t.Size, p.names[donor])
+ 		_, _ = fmt.Fprintf(stdout, "graft %s from %s: %d of %d bytes shared\n", name, p.names[donor], covered[donor], t.Size)
+ 		return os.WriteFile(filepath.Join(out, name), []byte(head+body), 0o644) //nolint:gosec // G306: a source
+ 	}, nil
+ }
+ 
++// called are the names of the public functions the references reach.
++func (p program16) called(refs []twins.Ref) []string {
++	var out []string
++	for _, r := range refs {
++		seg := int(r.Target >> 16)
++		if name := p.names[r.Target]; name != "" && r.Len >= 2 && seg >= 1 && seg <= len(p.img.Segments) && p.img.Segments[seg-1].Code {
++			out = append(out, name)
++		}
++	}
++	return out
++}
++
++var (
++	cComment = regexp.MustCompile(`(?s)/\*.*?\*/|//[^\n]*`)
++	cDecl    = regexp.MustCompile(`(?m)^extern [^\n]*$`)
++)
++
++// uncalled are the names that body neither calls nor otherwise mentions outside its declarations and comments.
++func uncalled(body string, names []string) []string {
++	words := identifier.FindAllString(cDecl.ReplaceAllString(cComment.ReplaceAllString(body, ""), ""), -1)
++	var out []string
++	for _, n := range names {
++		if !slices.Contains(words, n) && !slices.Contains(out, n) {
++			out = append(out, n)
++		}
++	}
++	return out
++}
++
+ // voted turns paired addresses into renames of the source's words: each name becomes the one it stands against most often.
+ func (p program16) voted(words map[string]bool, pairs [][2]uint32) map[string]string {
+ 	votes := map[string]map[string]int{}
+diff --git a/cmd/reddington-x86gate/graft16_test.go b/cmd/reddington-x86gate/graft16_test.go
+new file mode 100644
+index 0000000..8067be7
+--- /dev/null
++++ b/cmd/reddington-x86gate/graft16_test.go
+@@ -0,0 +1,14 @@
++package main
++
++import (
++	"reflect"
++	"testing"
++)
++
++func TestAGraftThatLosesACallIsNamed(t *testing.T) {
++	body := "extern int __far Kept();\nextern int __far Lost();\nvoid f(void) { Kept(1); /* Lost() */ }\n"
++	got := uncalled(body, []string{"Kept", "Lost", "Kept"})
++	if !reflect.DeepEqual(got, []string{"Lost"}) {
++		t.Errorf("uncalled %v", got)
++	}
++}
+-- 
+2.43.0
+
