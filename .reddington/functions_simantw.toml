@@ -5264,3 +5264,11 @@ source = "src/simantw/gr_FastMaskTileNoMask.c"
 address = "2:460a"
 size = 36
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "goStepNW"
+symbol = "_goStepNW"
+source = "src/simantw/goStepNW.c"
+address = "7:754e"
+size = 295
+flags = "/AM /G2 /Ox /Gs"
