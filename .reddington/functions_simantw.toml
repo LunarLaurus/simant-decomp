@@ -5470,3 +5470,19 @@ source = "src/simantw/GSetBigFont.c"
 address = "2:1664"
 size = 259
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DigTileR"
+symbol = "_DigTileR"
+source = "src/simantw/DigTileR.c"
+address = "5:21de"
+size = 245
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DigTileB"
+symbol = "_DigTileB"
+source = "src/simantw/DigTileB.c"
+address = "5:1fe4"
+size = 505
+flags = "/AM /G2 /Ox /Gs"
