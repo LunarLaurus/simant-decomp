@@ -1,5 +1,6 @@
 // 7:eb96 MATCH flags=/AM /G2 /Oxaz /Gs size=118
 #include "window.h"
+// STAND-IN: char[0x20], the members before the group are unknown
 struct object { char f00[0x20]; char group; char f21, f22, f23; unsigned flag0 : 1; unsigned selectable : 1; unsigned flags : 14; };
 extern void __far win_LockWin(int win);
 extern void __far win_UnlockWin(int win);
