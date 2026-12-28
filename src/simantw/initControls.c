@@ -1,7 +1,7 @@
 // 1:cc84 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_initControls" is 284 bytes, declared 291
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=25 size=7 slots=0 regs_local=1 regs_eval=1 bytes=174 (patch 0005)
+// DISTANCE order=25 size=7 slots=0 regs_local=1 regs_eval=1 bytes=172 (patch 0005)
 extern int __far CasteAuto;
 extern int __far IdealCaste;
 extern int __far ModeAuto;
@@ -24,18 +24,20 @@ extern void __far win_ModeControlChanged();
 
 void initControls(void)
 {
+    int v3;
+    short v4;
     int v2;
-    short v3;
     char local_a[8];
     char __far *v0;
-    short uVar1;
+    int uVar1;
     int v1;
 
     gr_BitMapSize(0x9bce, (char *)"ip track.\n", 0x578);
     win_GetObjRect((char *)"ginSound: Unable to prepare wave header.\n", local_a);
     *(int __far *)&ModeAuto = 1;
     *(int __far *)&CasteAuto = 1;
-    *(int __far *)&ShowPercentCaste = 1;
+    v3 = 1;
+    *(int __far *)&ShowPercentCaste = v3;
     *(int __far *)&ShowPercentMode = 1;
     *(int __far *)&modeButtonState = 0xffff;
     *(int __far *)&casteButtonState = 0xffff;
@@ -50,9 +52,9 @@ void initControls(void)
     win_ModeControlChanged();
     v1 = *(int *)&DAT_1048_c140;
     win_CasteControlChanged();
+    *(int *)0x8626 = 0;
     uVar1 = _aFuldiv((unsigned long)*(unsigned *)0x9b66 * 100 + 0x3fff, 0xffff, 0);
     *(int __far *)&IdealCaste = v2;
-    *(int *)0x8626 = 0;
     *(int *)0x8624 = _aFuldiv((unsigned long)*(unsigned *)0x9b68 * 100 + 0x3fff, 0xffff, 0);
-    v3 = _aFuldiv(0x3fff + (unsigned long)*(unsigned __far *)&casteLevels * 0x32, 0xffff, 0);
+    v4 = _aFuldiv(0x3fff + (unsigned long)*(unsigned __far *)&casteLevels * 0x32, 0xffff, 0);
 }

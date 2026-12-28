@@ -1,12 +1,12 @@
 // 3:c222 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ProcMapEvent" is 452 bytes, declared 434
-// OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=163 size=18 slots=10 regs_local=0 regs_eval=0 bytes=255 (patch 0005)
+// OPEN: DIFFERENT byte 423 (3:c3c9): _SetMapModeAnt is at 1:9e82, the program calls offset c95e
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=13 size=0 slots=3 regs_local=0 regs_eval=0 bytes=253 (patch 0005)
 #include "winapi.h"
 extern int __far LessonTemp;
 extern int __far SpidOn;
 extern int showTrails;
-static int g_1048_c1ea;
+static unsigned int g_1048_c1ea;
 extern void __far AddFood();
 extern void __far AddSomeAnts();
 extern int __far ClearMapScentButtons();
@@ -28,109 +28,97 @@ extern int __far SetMapPlane();
 extern void __far win_GetObjRect();
 extern int __far win_ToTop();
 
-void __far ProcMapEvent(int a1,int a2)
-
+void __far ProcMapEvent(int a1, int a2)
 {
-  unsigned v1;
-  int v2;
-  int __far *le;
-  int la [2];
-  int l6;
-  
-  switch(*(int *)(a1 + 0xc)) {
-  case 0x102:
-    MapAreaEvent(a1,a2);
-    break;
-  case 0x105:
-    MapToYard();
-    break;
-  case 0x106:
-    ClearMapScentButtons();
-    v2 = 1;
-    goto LAB_1010_c291;
-  case 0x107:
-    ClearMapScentButtons();
-    v2 = 2;
-LAB_1010_c291:
-    SetMapPlane(v2);
-    break;
-  case 0x108:
-    ClearMapScentButtons();
-    SetMapPlane(3);
-    goto LAB_1010_c2b2;
-  case 0x109:
-    SetMapModeAnt(4);
-LAB_1010_c2b2:
-    win_ToTop(0x100);
-    break;
-  case 0x10a:
-    v2 = 5;
-    goto LAB_1010_c2cc;
-  case 0x10b:
-    v2 = 8;
-    goto LAB_1010_c2cc;
-  case 0x10c:
-    v2 = 6;
-    goto LAB_1010_c2cc;
-  case 0x10d:
-    v2 = 7;
-LAB_1010_c2cc:
-    SetMapModeAnt(v2);
-    break;
-  case 0x10e:
-    if ((showTrails == 0) &&
-       (le = (int __far *)((long)(g_1048_c1ea) << 16 | (unsigned)((int *)0x9bd2)), SpidOn != 0))
-    {
-      *(int __far *)&SpidOn = 0;
-      DrawMap();
-      *le = 1;
-    }
-    showTrails = (unsigned)(showTrails == 0);
-    break;
-  case 0x10f:
-    OpenModeWindow();
-    break;
-  case 0x110:
-    v1 = GETASYNCKEYSTATE((char *)"lu %#lx\n",0x11);
-    if ((v1 & 0x8000) == 0) {
-      GotoMyAnt();
-    }
-    else {
-      v1 = GetAsyncKeyState((char *)")(%#x)\n",0x10);
-      if ((v1 & 0x8000) == 0) {
-        AddFood(0x96,1);
-      }
-      else {
-        win_GetObjRect(0x110,la);
-        AddSomeAnts(*(int *)(a1 + 8) < (l6 + la[0]) / 2);
-      }
-    }
-    break;
-  case 0x111:
-    OpenCasteWindow();
-    break;
-  case 0x112:
-    MysteryButton();
-    return;
-  case 0x113:
-    OpenHistoryWindow();
-    return;
-  case 0x114:
-    ScoreDialog();
-    return;
-  case 0x115:
-    OpenInfoWindow();
-    return;
-  case 0x116:
-    *(int __far *)&LessonTemp = 1;
-    DoWinHelp(0x103);
-    break;
-  case 0x117:
-    MapToolsMenu();
-    return;
-  case 0x118:
-    DrawCastePopUp();
-  }
-  return;
-}
+    int v2;
+    int __far *le;
+    int la[2];
+    int l6;
 
+    switch (*(int *)(0xc + a1)) {
+    case 0x102:
+        MapAreaEvent(a1, a2);
+        break;
+    case 0x105:
+        MapToYard();
+        break;
+    case 0x106:
+        v2 = 1;
+        ClearMapScentButtons();
+        goto LAB_1010_c291;
+    case 0x107:
+        ClearMapScentButtons();
+        v2 = 2;
+LAB_1010_c291:
+        SetMapPlane(v2);
+        break;
+    case 0x108:
+        ClearMapScentButtons();
+        SetMapPlane(3);
+        win_ToTop(0x100);
+        break;
+    case 0x109:
+        SetMapModeAnt(4);
+        win_ToTop(0x100);
+        break;
+    case 0x10a:
+        v2 = 5;
+        goto LAB_1010_c2cc;
+    case 0x10b:
+        v2 = 8;
+        goto LAB_1010_c2cc;
+    case 0x10c:
+        v2 = 6;
+        goto LAB_1010_c2cc;
+    case 0x10d:
+LAB_1010_c2cc:
+        SetMapModeAnt(7);
+        break;
+    case 0x10e:
+        if ((showTrails == 0) && (le = (int __far *)(((long)g_1048_c1ea << 16) | (unsigned)(int *)0x9bd2), SpidOn != 0)) {
+            *(int __far *)&SpidOn = 0;
+            DrawMap();
+            *le = 1;
+        }
+        showTrails = (unsigned)(showTrails == 0);
+        break;
+    case 0x10f:
+        OpenModeWindow();
+        break;
+    case 0x110:
+        if ((GETASYNCKEYSTATE((char *)"lu %#lx\n", 0x11) & 0x8000) == 0) {
+            GotoMyAnt();
+        } else if ((GetAsyncKeyState((char *)")(%#x)\n", 0x10) & 0x8000) == 0) {
+            AddFood(0x96, 1);
+        } else {
+            win_GetObjRect(0x110, la);
+            AddSomeAnts(*(int *)(a1 + 8) < ((l6 + la[0]) / 2));
+        }
+        break;
+    case 0x111:
+        OpenCasteWindow();
+        break;
+    case 0x112:
+        MysteryButton();
+        return;
+    case 0x114:
+        ScoreDialog();
+        return;
+    case 0x115:
+        OpenInfoWindow();
+        return;
+    case 0x116:
+        *(int __far *)&LessonTemp = 1;
+        DoWinHelp(0x103);
+        break;
+    case 0x117:
+        MapToolsMenu();
+        return;
+    case 0x113:
+        OpenHistoryWindow();
+        return;
+    case 0x118:
+        DrawCastePopUp();
+        break;
+    }
+}
