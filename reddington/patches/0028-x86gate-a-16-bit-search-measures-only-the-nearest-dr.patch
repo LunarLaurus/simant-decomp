@@ -1,0 +1,51 @@
+From 3ca40e94bf64e436351bbc28883713f2a6c1d4c7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:34:25 +0000
+Subject: [PATCH] x86gate: a 16-bit search measures only the nearest draft
+ under further switches
+
+---
+ cmd/reddington-x86gate/search16.go | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/cmd/reddington-x86gate/search16.go b/cmd/reddington-x86gate/search16.go
+index 9441c85..424837b 100644
+--- a/cmd/reddington-x86gate/search16.go
++++ b/cmd/reddington-x86gate/search16.go
+@@ -141,23 +141,29 @@ func rank16(cfg gate.Config, work []*drafts, runner gate.Runner, also []string)
+ 		for i, f := range r.files {
+ 			texts[i] = f.String()
+ 		}
+-		own := w.fn.Flags
+-		for _, set := range append([]string{own}, also...) {
++		// Every draft is measured under its own switches, and only the nearest under the further sets: a set that suits
++		// the function suits that draft, and each measure is a compile.
++		own, nearest := w.fn.Flags, texts
++		for i, set := range append([]string{own}, also...) {
+ 			under := w.fn
+ 			under.Flags = set
+-			done, err := compile16(cfg, under, runner)(texts)
++			done, err := compile16(cfg, under, runner)(nearest)
+ 			if err != nil {
+ 				return nil, err
+ 			}
++			best := -1
+ 			for _, d := range done {
+ 				far := d.Code.Distance()
+ 				if d.Code.Same() {
+ 					far = 0
+ 				}
+ 				if far < r.far {
+-					r.far, w.fn.Flags = far, set
++					r.far, w.fn.Flags, best = far, set, d.Index
+ 				}
+ 			}
++			if i == 0 && best >= 0 {
++				nearest = texts[best : best+1]
++			}
+ 		}
+ 		out = append(out, r)
+ 	}
+-- 
+2.43.0
+
