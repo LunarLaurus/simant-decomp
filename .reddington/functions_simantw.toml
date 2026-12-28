@@ -5280,3 +5280,11 @@ source = "src/simantw/goStepNE.c"
 address = "7:71b2"
 size = 300
 flags = "/AM /G2 /Ox /Ow /Gs"
+
+[[function]]
+name = "AlarmHere2"
+symbol = "_AlarmHere2"
+source = "src/simantw/AlarmHere2.c"
+address = "6:947e"
+size = 56
+flags = "/AM /G2 /Ox /Gs"
