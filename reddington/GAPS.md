@@ -229,9 +229,32 @@ the listed function, so the decompiler's draft, the learned one and the nearest 
 
 ## The series on Reddington 0.98.0
 
-From 2026-12-28 the patches in `reddington/patches/` are one series, numbered 0001 to 0032, on upstream v0.98.0
+From 2026-12-28 the patches in `reddington/patches/` are one series, numbered 0001 to 0033, on upstream v0.98.0
 (`git am --3way reddington/patches/*.patch`). Numbers in the sections above keep their meaning. Upstream has its own
 `adopt` and `search --drafts` now, so ours are `adopt16` and `search --draft-dir`. 0026 adds `basedon` for a 16-bit
 program and lets its `search` write `search.csv`. 0030 makes the search try writing out a case that falls into the
 next one, which is how DoSmells matched. 0031 makes it try keeping the smaller of two locals in the other one (SGSRand).
 0032 makes it try a `?:` inside a statement as an if and else (win_SetColorFromObj).
+
+## A draft ignored the signature its matched callers declare
+
+- Tool output: `adopt16 --learn` wrote a function with the decompiler's result and parameter types although matched
+  sources already declared it `extern`.
+- Patch 0033. Its test fails without the fix. It changes 61 of 576 drafts of this program.
+
+## Tools that do not run on a 16-bit program yet
+
+Each line is the tool's own, run on `SIMANTW.EXE` with a function table made from the `.SYM` file (2026-12-28).
+
+| tool | line |
+|---|---|
+| `draft` | `ERROR draft: not a PE32 i386 image: no PE signature (a DOS program?)` |
+| `similar` | `ERROR similar: not a PE32 i386 image: no PE signature (a DOS program?)` |
+| `port` | `ERROR port: target: not a PE32 i386 image: no PE signature (a DOS program?)` |
+| `typeinfo` | `ERROR typeinfo: not a PE32 i386 image: no PE signature (a DOS program?)` (a C program: no RTTI to read) |
+| `map` | `ERROR map: compiler family "msc16" has no code map rules` |
+| `census` | runs, but reports 507 of 1137 functions `undecoded`: it reads the 16-bit code as 32-bit |
+| `survey` | `ERROR survey: survey: the target is not a program in the folder: orig/SIMANTW.EXE` |
+| `nearmiss` | runs; its default `--close` keeps 1 near miss, `--close 100000` keeps 452 (16-bit distances are larger) |
+
+`adopt16`, `twins`, `basedon`, `search`, `regress`, `open` and `libmap` work. There is no patch for the rows above yet.

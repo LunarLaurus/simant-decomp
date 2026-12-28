@@ -1,0 +1,150 @@
+From 341625a8244f2e90d8ac213afb5edc4cd1c6d6fd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 06:23:25 +0000
+Subject: [PATCH] adopt16: give a draft the signature its matched callers
+ declare
+
+A matched source that calls a function not written yet says what it takes and
+gives. The draft of that function ignored it and kept the decompiler's types.
+---
+ internal/adapters/x86/ghidrac/ghidrac.go    | 11 ++++
+ internal/adapters/x86/ghidrac/learn.go      | 61 +++++++++++++++++++++
+ internal/adapters/x86/ghidrac/learn_test.go | 28 +++++++++-
+ 3 files changed, 99 insertions(+), 1 deletion(-)
+
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+index 8fa3a42..5b987d6 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac.go
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -395,6 +395,17 @@ func (p Program) Adopt(export, flags string) string {
+ 			calls = append(calls, "extern "+result+" __far "+n+"();")
+ 		}
+ 	}
++	if p.Known != nil {
++		if given, ok := p.Known.declare(body, self); ok {
++			line := p.Known.Lines[self]
++			body, headers = given, p.Known.need(line, headers)
++			for _, d := range p.Known.types(line) {
++				if !slices.Contains(shapes, d) {
++					shapes = append(shapes, d)
++				}
++			}
++		}
++	}
+ 	head := "// " + address + " OPEN flags=" + flags + "\n"
+ 	if len(headers) > 0 {
+ 		if _, windows := p.Declared["GETDC"]; windows && !slices.Contains(headers, `#include "windows.h"`) {
+diff --git a/internal/adapters/x86/ghidrac/learn.go b/internal/adapters/x86/ghidrac/learn.go
+index 9dc3dd5..90b7af4 100644
+--- a/internal/adapters/x86/ghidrac/learn.go
++++ b/internal/adapters/x86/ghidrac/learn.go
+@@ -112,3 +112,64 @@ func (k *Known) need(line string, headers []string) []string {
+ 	}
+ 	return headers
+ }
++
++// declare gives the draft's definition of a function the types that its callers declare for it. The draft's own parameter
++// names stay. A declaration that takes another number of parameters, or says void of a body that returns a value, is not
++// about this draft.
++func (k *Known) declare(head, self string) (string, bool) {
++	line, ok := k.Lines[self]
++	if !ok {
++		return head, false
++	}
++	result, list, ok := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(line, "extern "), ");"), self+"(")
++	if !ok || strings.ContainsAny(list, "()") || strings.Contains(list, "...") {
++		return head, false
++	}
++	result = strings.TrimSpace(result)
++	found := regexp.MustCompile(`(?m)^[^\n;(){}]*\b` + regexp.QuoteMeta(self) + `\(([^()\n]*)\)`).FindStringSubmatchIndex(head)
++	if found == nil {
++		return head, false
++	}
++	mine, theirs := split(head[found[2]:found[3]]), split(list)
++	if len(mine) != len(theirs) || strings.Fields(result)[0] == "void" && returnsValue.MatchString(head) {
++		return head, false
++	}
++	for i, t := range theirs {
++		names := word.FindAllString(mine[i], -1)
++		mine[i] = withName(t, names[len(names)-1])
++	}
++	params := strings.Join(mine, ", ")
++	if len(mine) == 0 {
++		params = "void"
++	}
++	return head[:found[0]] + result + " " + self + "(" + params + ")" + head[found[1]:], true
++}
++
++var (
++	returnsValue = regexp.MustCompile(`\breturn\b\s*[^;\s]`)
++	typeWords    = map[string]bool{"char": true, "int": true, "long": true, "short": true, "unsigned": true, "signed": true, "void": true}
++)
++
++// split is the parameters of a list, none for an empty one and for void.
++func split(list string) []string {
++	if list = strings.TrimSpace(list); list == "" || list == "void" {
++		return nil
++	}
++	return strings.Split(list, ",")
++}
++
++// withName is a declared parameter under another name. The declaration may leave the name out.
++func withName(declared, name string) string {
++	declared = strings.TrimSpace(declared)
++	at := word.FindAllStringIndex(declared, -1)
++	if last := at[len(at)-1]; len(at) > 1 && last[1] == len(declared) && !typeWords[declared[last[0]:]] {
++		before := strings.TrimSpace(declared[:last[0]])
++		if !strings.HasSuffix(before, "struct") && !strings.HasSuffix(before, "union") && before != "unsigned" {
++			declared = before
++		}
++	}
++	if strings.HasSuffix(declared, "*") {
++		return declared + name
++	}
++	return declared + " " + name
++}
+diff --git a/internal/adapters/x86/ghidrac/learn_test.go b/internal/adapters/x86/ghidrac/learn_test.go
+index 6738544..fd4d515 100644
+--- a/internal/adapters/x86/ghidrac/learn_test.go
++++ b/internal/adapters/x86/ghidrac/learn_test.go
+@@ -1,6 +1,9 @@
+ package ghidrac
+ 
+-import "testing"
++import (
++	"strings"
++	"testing"
++)
+ 
+ // Made-up sources in the shape a matched project writes them.
+ var matched = map[string]string{
+@@ -88,3 +91,26 @@ void __far Pick(void)
+ 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+ 	}
+ }
++
++// A matched caller says what a function takes and gives before the function itself is written.
++func TestAdoptGivesADraftTheSignatureItsCallersDeclare(t *testing.T) {
++	known := Learn(map[string]string{"Use.c": "struct box { int left, top; };\nextern void __far Pick(struct box __far *where, char);\n"})
++	p := Program{Known: &known}
++	got := p.Adopt("// 1:0010\n\nundefined2 __cdecl16far Pick(undefined4 param_1,int param_2)\n\n{\n  return;\n}\n", "/Ox")
++	want := "// 1:0010 OPEN flags=/Ox\nstruct box { int left, top; };\n\nvoid __far Pick(struct box __far *param_1, char param_2)\n\n{\n  return;\n}\n"
++	if got != want {
++		t.Errorf("got:\n%s\nwant:\n%s", got, want)
++	}
++}
++
++// The draft stands when the declaration does not fit what its body does.
++func TestAdoptKeepsItsOwnSignatureWhenTheDeclaredOneDoesNotFit(t *testing.T) {
++	for _, line := range []string{"extern void __far Pick(int a, int b);\n", "extern void __far Pick(int);\n"} {
++		known := Learn(map[string]string{"Use.c": line})
++		p := Program{Known: &known}
++		got := p.Adopt("// 1:0010\n\nint __cdecl16far Pick(int param_1)\n\n{\n  return param_1;\n}\n", "/Ox")
++		if !strings.Contains(got, "int __far Pick(int param_1)") {
++			t.Errorf("%q gave:\n%s", line, got)
++		}
++	}
++}
+-- 
+2.43.0
+
