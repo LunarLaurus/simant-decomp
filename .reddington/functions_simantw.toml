@@ -5430,3 +5430,27 @@ source = "src/simantw/ScoreDialog.c"
 address = "1:5caa"
 size = 244
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetGroupSelectableState"
+symbol = "_win_SetGroupSelectableState"
+source = "src/simantw/win_SetGroupSelectableState.c"
+address = "7:eb96"
+size = 118
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "win_MakeGroupSelectable"
+symbol = "_win_MakeGroupSelectable"
+source = "src/simantw/win_MakeGroupSelectable.c"
+address = "7:ec0c"
+size = 125
+flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "win_MakeGroupUnselectable"
+symbol = "_win_MakeGroupUnselectable"
+source = "src/simantw/win_MakeGroupUnselectable.c"
+address = "7:ec8a"
+size = 125
+flags = "/AM /G2 /Oxaz /Gs"
