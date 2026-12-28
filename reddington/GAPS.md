@@ -336,3 +336,10 @@ names `stack0x0004`.
 A learned `void` result that the body used, a variadic function called with too few arguments, an array the body
 assigned, `extern T a, b;` learned as one name and a two-line function head written twice all stopped drafts from
 compiling. Compile failures among the sourceless functions went from 46 to 29.
+
+## adopt16 leaves names the compiler does not know (patch 0046)
+
+`_local_16`, `_param_1`, `stack0xfffe`, `uint3` and a `void` function pointer whose result was used stopped drafts
+from compiling. Eleven functions still needed hand edits, which are marked in their `OPEN:` comments; where a
+statement is commented out the comment says how many. Still open in `adopt16`: casts to array types, switch targets
+written as `switchD_...::`, `join_` and `unique0x` variables, and string labels that hold `<`.
