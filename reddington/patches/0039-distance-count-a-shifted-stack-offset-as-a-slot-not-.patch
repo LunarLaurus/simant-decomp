@@ -1,0 +1,71 @@
+From 71d46a373ffa0656e9dd787b126f32de7e6ede1d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 08:26:00 +0000
+Subject: [PATCH] distance: count a shifted stack offset as a slot, not a wrong
+ instruction
+
+---
+ internal/adapters/x86/gate/distance.go      | 13 +++++++++++--
+ internal/adapters/x86/gate/distance_test.go | 11 +++++++++++
+ 2 files changed, 22 insertions(+), 2 deletions(-)
+
+diff --git a/internal/adapters/x86/gate/distance.go b/internal/adapters/x86/gate/distance.go
+index 8b3f9d2..af36e07 100644
+--- a/internal/adapters/x86/gate/distance.go
++++ b/internal/adapters/x86/gate/distance.go
+@@ -191,7 +191,8 @@ func isImageAddress(v int64, inImage func(uint32) bool) bool {
+ 	return inImage != nil && v >= 0 && v <= 0xffffffff && inImage(uint32(v))
+ }
+ 
+-// memToken masks a memory operand. A frame local ([ebp-N]) is masked, and counted as a slot instead; a parameter
++// memToken masks a memory operand. A frame local ([ebp-N]) or a stack offset ([esp+N]) is masked, and counted as a
++// slot instead; a parameter
+ // ([ebp+N]) keeps its offset; an address of the module, or one a fixup covers, becomes SYM.
+ func memToken(m x86asm.Mem, width int, span fixupSpan, inImage func(uint32) bool, mode int, d *decoded) string {
+ 	for _, r := range []x86asm.Reg{m.Base, m.Index} {
+@@ -207,6 +208,14 @@ func memToken(m x86asm.Mem, width int, span fixupSpan, inImage func(uint32) bool
+ 		}
+ 		return "[P" + strconv.FormatInt(m.Disp, 10) + "]" + w
+ 	}
++	// An ESP-relative offset moves with every local and push before it, so it is counted as a slot too.
++	if m.Base == x86asm.ESP {
++		d.slot = &slotKey{op: "esp", disp: m.Disp}
++		if m.Index != 0 {
++			return "[SI" + strconv.Itoa(int(m.Scale)) + "]" + w
++		}
++		return "[S]" + w
++	}
+ 	var b strings.Builder
+ 	if mode == 16 && m.Segment != 0 {
+ 		b.WriteString(strings.ToLower(m.Segment.String()) + ":")
+@@ -307,7 +316,7 @@ func slotDifference(a, b []decoded) int {
+ 			if x.slot == nil {
+ 				continue
+ 			}
+-			m[slotKey{op: strings.SplitN(x.token, " ", 2)[0], disp: x.slot.disp}]++
++			m[slotKey{op: x.slot.op + strings.SplitN(x.token, " ", 2)[0], disp: x.slot.disp}]++
+ 		}
+ 		return m
+ 	}
+diff --git a/internal/adapters/x86/gate/distance_test.go b/internal/adapters/x86/gate/distance_test.go
+index 3eaea6f..a7a3312 100644
+--- a/internal/adapters/x86/gate/distance_test.go
++++ b/internal/adapters/x86/gate/distance_test.go
+@@ -181,3 +181,14 @@ func TestAConstantOutsideTheImageIsNotMaskedAsAnAddress(t *testing.T) {
+ 		t.Fatalf("distance = %+v, want order 2 when no image is known, so nothing is guessed to be an address", d)
+ 	}
+ }
++
++// One local more moves every ESP-relative offset after it. That is a matter of slots, not of wrong instructions: else a
++// draft that is right but for one local ranks behind one with other code.
++func TestAShiftedStackOffsetIsASlotDifferenceNotAnOrderDifference(t *testing.T) {
++	cand := []byte{0x8b, 0x44, 0x24, 0x08, 0x89, 0x4c, 0x8c, 0x10, 0xc3}   // mov eax,[esp+8]; mov [esp+ecx*4+10],ecx
++	target := []byte{0x8b, 0x44, 0x24, 0x04, 0x89, 0x4c, 0x8c, 0x0c, 0xc3} // the same, four bytes lower
++	d := Measure(cand, nil, target, nil)
++	if d.Order != 0 || d.Slots != 4 {
++		t.Errorf("distance %s", d)
++	}
++}
+-- 
+2.43.0
+

@@ -1,0 +1,98 @@
+From 072cc782c5fc857d86c51a14f8e2078e91a508b8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 08:28:08 +0000
+Subject: [PATCH 40/41] draft: read a one-operand IMUL whose high half is
+ dropped as an int product
+
+---
+ internal/adapters/x86/draft/program.go   | 22 ++++++++++++++++++++++
+ internal/adapters/x86/draft/step.go      |  8 ++++++--
+ internal/adapters/x86/draft/this_test.go | 19 +++++++++++++++++++
+ 3 files changed, 47 insertions(+), 2 deletions(-)
+
+diff --git a/internal/adapters/x86/draft/program.go b/internal/adapters/x86/draft/program.go
+index 432f2fd..a3cf65b 100644
+--- a/internal/adapters/x86/draft/program.go
++++ b/internal/adapters/x86/draft/program.go
+@@ -619,3 +619,25 @@ var conditions = map[x86asm.Op]string{x86asm.JE: "==", x86asm.JNE: "!=", x86asm.
+ var setConditions = map[x86asm.Op]string{x86asm.SETE: "==", x86asm.SETNE: "!=", x86asm.SETL: "<", x86asm.SETGE: ">=",
+ 	x86asm.SETLE: "<=", x86asm.SETG: ">", x86asm.SETB: "<u", x86asm.SETAE: ">=u", x86asm.SETBE: "<=u", x86asm.SETA: ">u",
+ 	x86asm.SETS: "<0", x86asm.SETNS: ">=0"}
++
++// highDead reports whether the straight code after x overwrites edx, or returns, before anything reads it.
++func (p *Program) highDead(x *inst) bool {
++	for at, n := x.next, 0; n < 64; n++ {
++		y := p.inst(at)
++		if y == nil {
++			return false
++		}
++		if y.Op == x86asm.RET {
++			return true
++		}
++		reads, writes := touches(y)
++		if reads.has(edx) || y.Op == x86asm.CALL || y.rel {
++			return false
++		}
++		if writes.has(edx) {
++			return true
++		}
++		at = y.next
++	}
++	return false
++}
+diff --git a/internal/adapters/x86/draft/step.go b/internal/adapters/x86/draft/step.go
+index 12bb445..eb9afb5 100644
+--- a/internal/adapters/x86/draft/step.go
++++ b/internal/adapters/x86/draft/step.go
+@@ -451,7 +451,11 @@ func (l *lifter) arithmetic(x *inst) {
+ 		return
+ 	}
+ 	if x.Op == x86asm.IMUL && x.Args[1] == nil {
+-		refuse("a long multiplication")
++		if !l.p.highDead(x) {
++			refuse("a long multiplication")
++		}
++		l.divide(x) // the low half is the int product
++		return
+ 	}
+ 	if x.Op == x86asm.IMUL && x.Args[2] != nil {
+ 		v := bin("*", l.read1(x, 1, size), l.read1(x, 2, size))
+@@ -622,7 +626,7 @@ func (l *lifter) divide(x *inst) {
+ 	if x.Op == x86asm.IDIV {
+ 		u = ""
+ 	}
+-	if x.Op == x86asm.MUL {
++	if x.Op == x86asm.MUL || x.Op == x86asm.IMUL {
+ 		v := bin("*", a, b)
+ 		v.id = x.at
+ 		st.regs[eax], st.regs[edx] = cell{v: l.define(v, x)}, cell{}
+diff --git a/internal/adapters/x86/draft/this_test.go b/internal/adapters/x86/draft/this_test.go
+index bbb5d68..0d60959 100644
+--- a/internal/adapters/x86/draft/this_test.go
++++ b/internal/adapters/x86/draft/this_test.go
+@@ -58,3 +58,22 @@ func TestAMethodCalledOnTheAddressOfAParameterIsCastToTheClass(t *testing.T) {
+ 		t.Errorf("%s", body)
+ 	}
+ }
++
++// A one-operand IMUL whose high half nobody reads is an ordinary int product, not a long multiplication.
++func TestASignedProductWhoseHighHalfIsDroppedIsAnIntProduct(t *testing.T) {
++	// mov eax,[esp+4]; imul dword [esp+8]; ret
++	code := []byte{0x8b, 0x44, 0x24, 0x04, 0xf7, 0x6c, 0x24, 0x08, 0xc3}
++	_, body := drafted(t, program(false, map[uint32][]byte{0: code}))
++	if !strings.Contains(body, "return p1 * p2;") {
++		t.Errorf("%s", body)
++	}
++}
++
++// When the high half is read the product is long, which this does not read: the division by a constant does so.
++func TestAProductWhoseHighHalfIsReadIsStillRefused(t *testing.T) {
++	// mov eax,[esp+4]; imul dword [esp+8]; mov eax,edx; ret
++	code := []byte{0x8b, 0x44, 0x24, 0x04, 0xf7, 0x6c, 0x24, 0x08, 0x8b, 0xc2, 0xc3}
++	if _, err := program(false, map[uint32][]byte{0: code}).Draft(0x401000); err == nil {
++		t.Error("a long product was read as an int product")
++	}
++}
+-- 
+2.43.0
+

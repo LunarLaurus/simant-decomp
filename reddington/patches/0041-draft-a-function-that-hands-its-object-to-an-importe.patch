@@ -1,0 +1,71 @@
+From 7b31bf0085744778c506ee320173edfea2c96504 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 08:28:08 +0000
+Subject: [PATCH 41/41] draft: a function that hands its object to an imported
+ method is a method
+
+---
+ internal/adapters/x86/draft/member_test.go | 11 ++++++-----
+ internal/adapters/x86/draft/program.go     | 15 ++++++++++++++-
+ 2 files changed, 20 insertions(+), 6 deletions(-)
+
+diff --git a/internal/adapters/x86/draft/member_test.go b/internal/adapters/x86/draft/member_test.go
+index 64b4fea..ca1972e 100644
+--- a/internal/adapters/x86/draft/member_test.go
++++ b/internal/adapters/x86/draft/member_test.go
+@@ -63,13 +63,14 @@ func TestAnArgumentOfAnotherTypeIsCastToIt(t *testing.T) {
+ 	}
+ }
+ 
+-// The object must be something the function made: its own incoming ecx says nothing of the class.
+-func TestAMemberCalledOnTheIncomingECXIsRefused(t *testing.T) {
++// An incoming ecx handed straight to the member is the function's own object: it is a method, and the object is cast to
++// the member's class, the one thing known of it.
++func TestAMemberCalledOnTheIncomingECXMakesTheFunctionAMethod(t *testing.T) {
+ 	// push 3; call [0x41010c]; ret
+ 	code := []byte{0x6a, 0x03, 0xff, 0x15, 0x0c, 0x01, 0x41, 0x00, 0xc3}
+-	_, err := memberProgram("?Add@CThing@@QAEHH@Z", map[uint32][]byte{0: code}).Draft(0x401000)
+-	if err == nil || !strings.Contains(err.Error(), "imported class") {
+-		t.Fatalf("got %v", err)
++	got := whole(t, memberProgram("?Add@CThing@@QAEHH@Z", map[uint32][]byte{0: code}))
++	if !strings.Contains(got, "((class CThing *)this)->Add(3)") {
++		t.Errorf("%s", got)
+ 	}
+ }
+ 
+diff --git a/internal/adapters/x86/draft/program.go b/internal/adapters/x86/draft/program.go
+index a3cf65b..6a288dc 100644
+--- a/internal/adapters/x86/draft/program.go
++++ b/internal/adapters/x86/draft/program.go
+@@ -524,7 +524,7 @@ func (p *Program) takes(entry uint32, f *flow, r int) bool {
+ 				written = true
+ 				break
+ 			}
+-			if reads.has(r) {
++			if reads.has(r) || r == ecx && p.callsMember(x) {
+ 				return true
+ 			}
+ 			if writes.has(r) {
+@@ -620,6 +620,19 @@ var setConditions = map[x86asm.Op]string{x86asm.SETE: "==", x86asm.SETNE: "!=",
+ 	x86asm.SETLE: "<=", x86asm.SETG: ">", x86asm.SETB: "<u", x86asm.SETAE: ">=u", x86asm.SETBE: "<=u", x86asm.SETA: ">u",
+ 	x86asm.SETS: "<0", x86asm.SETNS: ">=0"}
+ 
++// callsMember reports whether x calls an imported class member that takes its object in ecx.
++func (p *Program) callsMember(x *inst) bool {
++	if x.Op != x86asm.CALL {
++		return false
++	}
++	m, ok := x.Args[0].(x86asm.Mem)
++	if !ok || m.Base != 0 || m.Index != 0 {
++		return false
++	}
++	_, member := parseMember(p.imports[uint32(m.Disp)]) //nolint:gosec // G115: an address
++	return member
++}
++
+ // highDead reports whether the straight code after x overwrites edx, or returns, before anything reads it.
+ func (p *Program) highDead(x *inst) bool {
+ 	for at, n := x.next, 0; n < 64; n++ {
+-- 
+2.43.0
+

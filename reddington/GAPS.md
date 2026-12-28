@@ -301,3 +301,12 @@ call that was not one.
 - MASM 5.10 writes `add ax,n` as `05`; the program has `83 c0 n` in the colour scroll and tile functions.
 - `Unpack` has byte displacements in a word-sized field that MASM 5.10 does not write from a plain number.
 - `ConvertBitmap` and `GPutPacked` keep masked fixups.
+
+## Reported from other projects (32-bit)
+
+- Patch 0039: an `[esp+N]` offset moved by one more local counted as wrong instructions. It is now a slot difference.
+- Patch 0040: `draft` refused a one-operand `imul` whose high half is not read. It is now an `int` product.
+- Patch 0041: `draft` did not see a function as a method when its only use of `ecx` was an imported method's call. This
+  reverses upstream's choice to refuse that case (its test is changed): the object is cast to the member's class.
+- Not done: the divide-by-2 cases refused with `ADC`. An `shr; adc` probe gives the same refusal, but the idiom the
+  report means is not known. The bytes of one case are needed.
