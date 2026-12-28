@@ -5304,3 +5304,11 @@ source = "src/simantw/win_GetVal.c"
 address = "7:e4e8"
 size = 138
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "WaitHundredths"
+symbol = "_WaitHundredths"
+source = "src/simantw/WaitHundredths.c"
+address = "2:49e4"
+size = 55
+flags = "/AM /G2 /Ox /Gs"
