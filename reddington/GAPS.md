@@ -185,3 +185,9 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 
 - Case: `GetSmellT` needed one `||` condition split into four tests. The search found it after 857 spellings.
 - Patch: `reddington/patches/0015-search-split-every-or.patch` (applies after 0014). Its test fails without the fix.
+
+## `twins` refused a 16-bit program
+
+- Tool line: `twins` needed `--table` and read the target as a PE.
+- Patch: `reddington/patches/0016-x86gate-twins-16bit.patch` (applies after 0015). Its test fails without the fix.
+- Check: with `DropFoodB` and `DigOutRNest` hidden from the list, it wrote both from their red or black partner.
