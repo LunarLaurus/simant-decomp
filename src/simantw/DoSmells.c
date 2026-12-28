@@ -1,4 +1,4 @@
-// 6:02fa OPEN flags=/AM /G2 /Ox /Gs
+// 6:02fa MATCH flags=/AM /G2 /Ox /Gs size=79
 // Spread one colony's upkeep over four quarters of the cycle.
 extern int __far Cycle;
 extern void __far CompactListA(void);
@@ -27,8 +27,8 @@ void __near DoSmells(void)
     case 1:
         CompactListB();
         FillHolesBN();
-        ColonySmellBT();
         ColonySmellBN();
+        ColonySmellBT();
         break;
     case 2:
         FullCount();
@@ -38,8 +38,8 @@ void __near DoSmells(void)
     case 3:
         CompactListR();
         FillHolesRN();
-        ColonySmellRT();
         ColonySmellRN();
+        ColonySmellRT();
         break;
     }
 }
