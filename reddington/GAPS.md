@@ -318,3 +318,15 @@ call that was not one.
 - `asm16` can also write a compiled C function out as assembly that reads `SAME` (the bitmap converters do). Such a
   source is not a match: they are C (`enter`, the compiler's signed division) and stay open.
 
+
+## adopt16 leaves the decompiler's processor names in a draft (patches 0043 and 0044)
+
+0043: `asm16` wrote a register `TEST` with its operands in the order that MASM encodes the other way.
+
+0044: most C drafts could not compile because they held `SBORROW2`, `CARRY2`, `CONCAT11`, nested `CONCAT22` or the
+high word of a `long` result read from `DX`. `adopt16` now writes these as C: the signed compare, the unsigned carry
+test, the joined value, the far pointer step and a `long` call result. Of 151 functions with no source, the drafts free
+of such names went from 31 to 77.
+
+Still open: register reads that no call sets, `SBORROW2` outside a compare, `CONCAT12`, and frames the decompiler
+names `stack0x0004`.
