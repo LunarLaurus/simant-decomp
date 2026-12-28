@@ -251,7 +251,7 @@ released one. Patch 0010 wraps a static's segment base at 64 KiB. `SetMapModeAnt
 with the patched gate and are not based, so they are not counted; they wait in `reddington/pending/`.
 
 2026-12-27, later: 641 SIMANTW functions read SAME with the patched gate, 586 of them under the released one. Patches
-0001 to 0015 apply to Reddington v0.95.0. Patch 0011 lets `search` read 16-bit programs, 0012 adds `open --drafted`
+All patches are one series on Reddington v0.98.0 (see `reddington/GAPS.md`). Patch 0011 lets `search` read 16-bit programs, 0012 adds `open --drafted`
 (one list of every source, so `regress` scores the whole project at once), 0014 and 0015 order and seed the search.
 
 2026-12-28: 643 SIMANTW functions read SAME with the patched gate, 588 under the released one. Patch 0016 lets `twins`
