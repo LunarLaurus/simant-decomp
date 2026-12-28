@@ -270,3 +270,5 @@ read 16-bit programs; on the current list it finds nothing left to copy.
   (23.6 percent). Lessons: far byte arrays in other segments are `__based`; some counts are copied to a local first;
   an inline helper's group argument is an int compared as a char; a "static of the module" refusal can name a public
   global the source should use.
+- 2026-12-28, later: 724 of 1,137 SIMANTW functions read SAME (680 C, 44 assembly), 76,556 of 316,647 bytes
+  (24.2 percent). Some digging functions repeat a body as a `static __inline` helper, as the program does.
