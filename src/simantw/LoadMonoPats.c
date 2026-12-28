@@ -1,7 +1,5 @@
-// 1:d504 OPEN flags=/AM /G2 /Oxaz /Gs size=278
-// OPEN: size differs: ours is 280 bytes, declared 278. The program keeps 24 in two locals before the first copy loop; tried
+// 1:d504 MATCH flags=/AM /G2 /Oxaz /Gs size=278
 // an inline helper and seven loop forms.
-// DISTANCE order=8 size=0 slots=0 regs_local=0 regs_eval=0 bytes=0 (patch 0005)
 /* Loads the two sets of one-bit fill patterns and inverts them into the module's buffers. */
 extern int __far db_LoadObject(int id, int type, int how);
 extern void __far * __far mem_Lock(int mem);
@@ -9,8 +7,8 @@ extern void __far mem_Unlock(int mem);
 extern void __far db_PurgeObject(int id, int type);
 extern void __far __cdecl Punt(char __far *message, ...);
 
-static char monoFill[24];
-static char monoPats[2048];
+extern char YardPats[];
+extern char DMPat[];
 
 void __far LoadMonoPats(void)
 {
@@ -24,7 +22,7 @@ void __far LoadMonoPats(void)
     if (!h || *(int __far *)p != 0x300)
         Punt("Cannot load monochrome patterns.");
     p += 2;
-    to = monoFill;
+    to = YardPats;
     n = 24;
     for (i = 0; i < n; i++)
         *to++ = ~*p++;
@@ -36,7 +34,7 @@ void __far LoadMonoPats(void)
     p = mem_Lock(h);
     n = (char)p[1] * 8;
     p += 2;
-    to = monoPats;
+    to = DMPat;
     for (i = 0; i < n; i++)
         *to++ = ~*p++;
     mem_Unlock(h);

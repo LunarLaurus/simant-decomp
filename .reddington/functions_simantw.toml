@@ -5454,3 +5454,11 @@ source = "src/simantw/win_MakeGroupUnselectable.c"
 address = "7:ec8a"
 size = 125
 flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "LoadMonoPats"
+symbol = "_LoadMonoPats"
+source = "src/simantw/LoadMonoPats.c"
+address = "1:d504"
+size = 278
+flags = "/AM /G2 /Oxaz /Gs"
