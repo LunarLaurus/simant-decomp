@@ -2,11 +2,11 @@
 // Puts an ant of list B into a mode. Parameter names are guesses.
 // OPEN: size differs: the object's function "_ForceModeB" is 162 bytes, declared 176
 // the program loads one segment for BlistT, BlistM and BlistS; plain externs load each
-// DISTANCE order=45 size=14 slots=2 regs_local=5 regs_eval=1 bytes=89 (patch 0005)
+// DISTANCE order=33 size=18 slots=1 regs_local=4 regs_eval=2 bytes=88 (patch 0005)
 extern int MePlane, MeLocX, MeLocY;
-extern unsigned char __far BlistT[];
-extern unsigned char __far BlistM[];
-extern unsigned char __far BlistS[];
+extern unsigned char __based(__segname("SEG8")) BlistT[];
+extern unsigned char __based(__segname("SEG8")) BlistM[];
+extern unsigned char __based(__segname("SEG8")) BlistS[];
 
 void __far ForceModeB(int ant, int how, int mode)
 {

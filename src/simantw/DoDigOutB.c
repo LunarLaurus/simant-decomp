@@ -1,15 +1,15 @@
 // 6:4eb0 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoDigOutB" is 692 bytes, declared 686
+// OPEN: DIFFERENT size differs: the object's function "_DoDigOutB" is 672 bytes, declared 686
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=135 size=6 slots=41 regs_local=24 regs_eval=0 bytes=524 (patch 0005)
-extern unsigned char __far BlistM[];
-extern unsigned char __far BlistS[];
-extern unsigned char __far BlistT[];
-extern unsigned char __far BlistX[];
-extern unsigned char __far BlistY[];
+// DISTANCE order=132 size=14 slots=41 regs_local=24 regs_eval=0 bytes=516 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) BlistM[];
+extern unsigned char __based(__segname("SEG8")) BlistS[];
+extern unsigned char __based(__segname("SEG8")) BlistT[];
+extern unsigned char __based(__segname("SEG8")) BlistX[];
+extern unsigned char __based(__segname("SEG8")) BlistY[];
 extern int BpopT;
 extern int __far EatCountB;
-extern unsigned char __far ExitMapB[][64];
+extern unsigned char __based(__segname("SEG8")) ExitMapB[][64];
 extern int __far FoodB;
 extern int HealthB;
 extern unsigned char LifeB[][64];

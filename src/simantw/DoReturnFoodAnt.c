@@ -1,11 +1,11 @@
 // 6:1cb4 OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoReturnFoodAnt" is 382 bytes, declared 398
+// OPEN: DIFFERENT size differs: the object's function "_DoReturnFoodAnt" is 372 bytes, declared 398
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=56 size=16 slots=16 regs_local=0 regs_eval=3 bytes=299 (patch 0005)
-extern unsigned char __far AlistS[];
-extern unsigned char __far AlistT[];
-extern unsigned char __far AlistX[];
-extern unsigned char __far AlistY[];
+// DISTANCE order=39 size=26 slots=14 regs_local=0 regs_eval=3 bytes=265 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) AlistS[];
+extern unsigned char __based(__segname("SEG8")) AlistT[];
+extern unsigned char __based(__segname("SEG8")) AlistX[];
+extern unsigned char __based(__segname("SEG8")) AlistY[];
 extern int __far Barrier;
 extern unsigned char LifeA[][64];
 extern unsigned char MapA[][64];

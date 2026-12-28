@@ -1,13 +1,13 @@
 // 6:0b76 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoRestAnt" is 170 bytes, declared 168
+// OPEN: DIFFERENT size differs: the object's function "_DoRestAnt" is 166 bytes, declared 168
 // OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=24 size=2 slots=0 regs_local=11 regs_eval=2 bytes=130 (patch 0005)
-extern unsigned char __far AlistX[];
-extern unsigned char __far AlistY[];
-extern unsigned char __far AlistM[];
+// DISTANCE order=23 size=2 slots=0 regs_local=11 regs_eval=2 bytes=126 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) AlistX[];
+extern unsigned char __based(__segname("SEG8")) AlistY[];
+extern unsigned char __based(__segname("SEG8")) AlistM[];
 extern char MapA[][64];
 extern int __far TERRAINset;
-extern int __far OptionStates[];
+extern int __based(__segname("SEG8")) OptionStates[];
 extern int __far IsValidA(int x, int y);
 extern int __far SRand4(void);
 extern void __near GoInNest(int x, int y, int ant);

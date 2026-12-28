@@ -1,11 +1,11 @@
 // 6:62a6 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_SimEggR" is 214 bytes, declared 223
+// OPEN: DIFFERENT size differs: the object's function "_SimEggR" is 210 bytes, declared 223
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=20 size=9 slots=5 regs_local=0 regs_eval=0 bytes=151 (patch 0005)
+// DISTANCE order=19 size=13 slots=5 regs_local=0 regs_eval=0 bytes=149 (patch 0005)
 extern int __far Cycle;
 extern unsigned char LifeR[][64];
-extern unsigned char __far RlistS[];
-extern unsigned char __far RlistT[];
+extern unsigned char __based(__segname("SEG8")) RlistS[];
+extern unsigned char __based(__segname("SEG8")) RlistT[];
 extern int RpopT;
 extern int __far StrategicModeR;
 extern int __far Tindex;

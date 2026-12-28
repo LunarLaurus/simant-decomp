@@ -1,0 +1,146 @@
+From 5f524ecb91807089d66a80b10ca2f3f172f26288 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 14:05:22 +0000
+Subject: [PATCH] gate: --based-source lets an unlisted source declare based
+ externs
+
+A project that keeps unmatched attempts next to its matches could not keep one that declares a based extern:
+the tree scan refused every function. The flag names such a source. A listed source still needs based_externs,
+which is what makes the gate check where its externs land.
+---
+ cmd/reddington-x86gate/basedsource_test.go | 42 ++++++++++++++++++++++
+ cmd/reddington-x86gate/main.go             | 12 ++++++-
+ docs/X86-GATE.md                           |  3 ++
+ docs/settings.md                           |  1 +
+ internal/settings/catalog_x86gate.go       |  3 ++
+ 5 files changed, 60 insertions(+), 1 deletion(-)
+ create mode 100644 cmd/reddington-x86gate/basedsource_test.go
+
+diff --git a/cmd/reddington-x86gate/basedsource_test.go b/cmd/reddington-x86gate/basedsource_test.go
+new file mode 100644
+index 0000000..f7092ff
+--- /dev/null
++++ b/cmd/reddington-x86gate/basedsource_test.go
+@@ -0,0 +1,42 @@
++package main
++
++import (
++	"flag"
++	"io"
++	"slices"
++	"strings"
++	"testing"
++
++	"reddington/internal/adapters/x86/gate"
++)
++
++func loadWith(t *testing.T, extra ...string) (gate.Config, error) {
++	t.Helper()
++	fs := flag.NewFlagSet("t", flag.ContinueOnError)
++	fs.SetOutput(io.Discard)
++	c := addCommon(fs)
++	args := append([]string{"--target", "WIDGET.EXE", "--compiler-dir", "cc", "--functions", ".reddington/functions.toml"}, extra...)
++	if err := parse(fs, args, c); err != nil {
++		t.Fatal(err)
++	}
++	cfg, _, err := c.load(io.Discard)
++	return cfg, err
++}
++
++func TestBasedSourceAllowsAnUnlistedSourceToHoldABasedExtern(t *testing.T) {
++	scratch(t, "int f() { return 0; }")
++	cfg, err := loadWith(t, "--based-source", "src/open.c", "--based-source", "src/other.c")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !slices.Equal(cfg.BasedSources, []string{"src/open.c", "src/other.c"}) {
++		t.Fatalf("BasedSources = %q", cfg.BasedSources)
++	}
++}
++
++func TestBasedSourceRefusesAListedSourceWithoutTheMark(t *testing.T) {
++	scratch(t, "int f() { return 0; }")
++	if _, err := loadWith(t, "--based-source", "./src/f.cpp"); err == nil || !strings.Contains(err.Error(), "based_externs") {
++		t.Fatalf("err = %v", err)
++	}
++}
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index 919ab37..a29d7cd 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -91,7 +91,7 @@ type common struct {
+ 	functionsSHA, symbolsSHA                                        *string
+ 	maxMasked                                                       *int
+ 	strictPaths, fromNames, fromHeader, movedBlocks                 *bool
+-	includeDirs, importLibs                                         *[]string
++	includeDirs, importLibs, basedSources                           *[]string
+ }
+ 
+ // addCommon declares the shared settings on fs. The caller adds its own and calls parse.
+@@ -101,6 +101,7 @@ func addCommon(fs *flag.FlagSet) *common {
+ 		set:             set,
+ 		includeDirs:     set.List(settings.X86IncludeDirs),
+ 		importLibs:      set.List(settings.X86ImportLibs),
++		basedSources:    set.List(settings.X86BasedSources),
+ 		target:          set.String(settings.X86Target),
+ 		functions:       set.String(settings.X86Functions),
+ 		compilerDir:     set.String(settings.X86CompilerDir),
+@@ -178,6 +179,15 @@ func (c *common) load(stderr io.Writer) (gate.Config, []gate.Function, error) {
+ 			cfg.BasedSources = append(cfg.BasedSources, fn.Source)
+ 		}
+ 	}
++	// A listed source is compared, and only the based_externs mark makes the gate check where its externs land.
++	for _, s := range *c.basedSources {
++		for _, fn := range list {
++			if filepath.Clean(fn.Source) == filepath.Clean(s) && !fn.BasedExterns {
++				return gate.Config{}, nil, fmt.Errorf("--based-source %s: %s is listed with that source, so it needs based_externs in the list", s, fn.Name)
++			}
++		}
++		cfg.BasedSources = append(cfg.BasedSources, s)
++	}
+ 	if cfg.Compiler != "" {
+ 		ev, err := gate.CheckEvidence(cfg.Target, cfg.Compiler, cfg.ObjFormat)
+ 		if err != nil {
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index e203c81..a020b34 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -161,6 +161,9 @@ it checks (a Borland exception table points to its type descriptors):
+ 
+ ## Include directories, whole-file modules and code behind a function
+ 
++- `--based-source FILE` (repeatable) lets a source that is not in the function list, such as a kept unmatched attempt,
++  declare based externs. The source is scanned and not compared. A listed source needs `based_externs = true` instead,
++  and the gate refuses the flag for it.
+ - `--include-dir DIR` (repeatable) adds a header directory to the compile, before the compiler's own. It must be a relative path
+   inside the tree, an existing directory, with no whitespace, wildcards, quotes, `;` or `:`.
+ - A source that holds several functions (one header line `// 0x0044081d MATCH ...` per function, in address order) is a
+diff --git a/docs/settings.md b/docs/settings.md
+index 427b0ea..04496f7 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -300,6 +300,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | scaffold.rights | --rights | REDDINGTON_SCAFFOLD_RIGHTS | empty | string | who holds the rights, for the disclaimer (default: the publisher) |
+ | scaffold.title | --title | flag only: a per-run argument | empty | string | the game's name |
+ | x86gate.also | --also | flag only: it depends on the program | empty | list | search: another switch set some of the program's files were built with; a function is searched under the one its drafts come nearest with; repeat for several |
++| x86gate.based_source | --based-source | flag only: a gate strictness: the environment must not loosen it | empty | list | a source outside the function list, such as an unmatched attempt, that may declare based externs; repeat for several |
+ | x86gate.callees | --callees | flag only: a per-run mode | empty | boolean | libmatch: also name the functions below the 8-byte floor that a named library function calls |
+ | x86gate.candidates | --candidates | flag only: a per-run output path | tables/candidates.csv | string | the table of candidates |
+ | x86gate.check | --check | flag only: a per-run mode | empty | boolean | write nothing; exit 1 when the files are not current |
+diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
+index 20585c8..1a79674 100644
+--- a/internal/settings/catalog_x86gate.go
++++ b/internal/settings/catalog_x86gate.go
+@@ -65,6 +65,9 @@ var (
+ 	// X86IncludeDirs are project include directories.
+ 	X86IncludeDirs = define(Spec{Key: "x86gate.include_dir", Command: "reddington-x86gate", Flag: "include-dir", Kind: KindList, FlagOnly: "it selects what the gate compiles against",
+ 		Help: "a project include directory, relative to the working tree and inside it; repeat for several"})
++	// X86BasedSources are sources outside the function list that may declare based externs.
++	X86BasedSources = define(Spec{Key: "x86gate.based_source", Command: "reddington-x86gate", Flag: "based-source", Kind: KindList, FlagOnly: "a gate strictness: the environment must not loosen it",
++		Help: "a source outside the function list, such as an unmatched attempt, that may declare based externs; repeat for several"})
+ 	// X86ImportLibs are import libraries.
+ 	X86ImportLibs = define(Spec{Key: "x86gate.import_lib", Command: "reddington-x86gate", Flag: "import-lib", Kind: KindList, FlagOnly: "it selects what the gate resolves against",
+ 		Help: "an import library (such as LIBW.LIB) that names a 16-bit program's calls into other modules; repeat for several"})
+-- 
+2.43.0
+

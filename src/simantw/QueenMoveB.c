@@ -1,13 +1,13 @@
 // 6:4154 OPEN flags=/AM /G2 /Ox /Gs size=246
-// OPEN: DIFFERENT byte 229 (6:4239): _LifeB is at 10:88e8, the program has offset 8188
+// OPEN: DIFFERENT size differs: the object's function "_QueenMoveB" is 224 bytes, declared 246
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=20 size=0 slots=1 regs_local=3 regs_eval=1 bytes=42 (patch 0005)
-extern unsigned char __far BlistX[];
-extern unsigned char __far BlistY[];
-extern unsigned char __far BlistT[];
+// DISTANCE order=15 size=22 slots=1 regs_local=0 regs_eval=0 bytes=104 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) BlistX[];
+extern unsigned char __based(__segname("SEG8")) BlistY[];
+extern unsigned char __based(__segname("SEG8")) BlistT[];
 extern unsigned char LifeB[][64];
-extern char __far Dx8[8];
-extern char __far Dy8[8];
+extern char __based(__segname("SEG8")) Dx8[8];
+extern char __based(__segname("SEG8")) Dy8[8];
 extern int __far TileMassXB;
 extern int __far TileMassYB;
 extern int __far GetBestDir(int colony, int x, int y, int tx, int ty);

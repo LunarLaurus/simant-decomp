@@ -1,12 +1,12 @@
 // 6:439e OPEN flags=/AM /G2 /Ox /Gs size=266
-// OPEN: DIFFERENT size differs: the object's function "_TryMoveDirB" is 284 bytes, declared 266
+// OPEN: DIFFERENT size differs: the object's function "_TryMoveDirB" is 264 bytes, declared 266
 // OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=12 size=18 slots=1 regs_local=3 regs_eval=0 bytes=159 (patch 0005)
-extern unsigned char __far BlistX[];
-extern unsigned char __far BlistY[];
-extern unsigned char __far BlistT[];
-extern char __far Dx8[8];
-extern char __far Dy8[8];
+// DISTANCE order=10 size=2 slots=1 regs_local=2 regs_eval=0 bytes=160 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) BlistX[];
+extern unsigned char __based(__segname("SEG8")) BlistY[];
+extern unsigned char __based(__segname("SEG8")) BlistT[];
+extern char __based(__segname("SEG8")) Dx8[8];
+extern char __based(__segname("SEG8")) Dy8[8];
 extern unsigned char MapB[][64];
 extern unsigned char LifeB[][64];
 extern int __far Tindex;

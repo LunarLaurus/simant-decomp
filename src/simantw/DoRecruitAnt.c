@@ -1,12 +1,12 @@
 // 6:22a8 OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoRecruitAnt" is 736 bytes, declared 722
+// OPEN: DIFFERENT size differs: the object's function "_DoRecruitAnt" is 728 bytes, declared 722
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=272 size=14 slots=73 regs_local=16 regs_eval=4 bytes=592 (patch 0005)
-extern unsigned char __far AlistM[];
-extern unsigned char __far AlistS[];
-extern unsigned char __far AlistT[];
-extern unsigned char __far AlistX[];
-extern unsigned char __far AlistY[];
+// DISTANCE order=253 size=6 slots=66 regs_local=16 regs_eval=4 bytes=580 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) AlistM[];
+extern unsigned char __based(__segname("SEG8")) AlistS[];
+extern unsigned char __based(__segname("SEG8")) AlistT[];
+extern unsigned char __based(__segname("SEG8")) AlistX[];
+extern unsigned char __based(__segname("SEG8")) AlistY[];
 extern int __far Barrier;
 extern unsigned char LifeA[][64];
 extern unsigned char MapA[][64];

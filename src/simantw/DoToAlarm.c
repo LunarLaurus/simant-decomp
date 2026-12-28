@@ -1,12 +1,12 @@
 // 6:1a0a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoToAlarm" is 628 bytes, declared 682
+// OPEN: DIFFERENT size differs: the object's function "_DoToAlarm" is 616 bytes, declared 682
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=190 size=54 slots=44 regs_local=19 regs_eval=3 bytes=504 (patch 0005)
-extern unsigned char __far AlistM[];
-extern unsigned char __far AlistS[];
-extern unsigned char __far AlistT[];
-extern unsigned char __far AlistX[];
-extern unsigned char __far AlistY[];
+// DISTANCE order=156 size=66 slots=38 regs_local=19 regs_eval=3 bytes=476 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) AlistM[];
+extern unsigned char __based(__segname("SEG8")) AlistS[];
+extern unsigned char __based(__segname("SEG8")) AlistT[];
+extern unsigned char __based(__segname("SEG8")) AlistX[];
+extern unsigned char __based(__segname("SEG8")) AlistY[];
 extern int __far Barrier;
 extern unsigned char LifeA[][64];
 extern unsigned char MapA[][64];

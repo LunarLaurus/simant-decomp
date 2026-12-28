@@ -1,14 +1,14 @@
 // 1:7746 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_YellowDeath" is 1966 bytes, declared 1904
+// OPEN: DIFFERENT size differs: the object's function "_YellowDeath" is 1880 bytes, declared 1904
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=579 size=62 slots=29 regs_local=23 regs_eval=3 bytes=1286 (patch 0005)
-extern unsigned char __far AlistT[];
-extern unsigned char __far AlistX[];
-extern unsigned char __far AlistY[];
+// DISTANCE order=436 size=24 slots=29 regs_local=24 regs_eval=2 bytes=1291 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) AlistT[];
+extern unsigned char __based(__segname("SEG8")) AlistX[];
+extern unsigned char __based(__segname("SEG8")) AlistY[];
 extern int __far BlackWon;
-extern unsigned char __far BlistT[];
-extern unsigned char __far BlistX[];
-extern unsigned char __far BlistY[];
+extern unsigned char __based(__segname("SEG8")) BlistT[];
+extern unsigned char __based(__segname("SEG8")) BlistX[];
+extern unsigned char __based(__segname("SEG8")) BlistY[];
 extern int ColonyTotalBlack;
 extern int __far CurGameTool;
 extern int __far CurGameType;
@@ -43,9 +43,9 @@ extern int __far MeSteps;
 extern int MeType;
 extern int __far RebornX;
 extern int __far RebornY;
-extern unsigned char __far RlistT[];
-extern unsigned char __far RlistX[];
-extern unsigned char __far RlistY[];
+extern unsigned char __based(__segname("SEG8")) RlistT[];
+extern unsigned char __based(__segname("SEG8")) RlistX[];
+extern unsigned char __based(__segname("SEG8")) RlistY[];
 static int g_1048_bf4c;
 static int g_1048_bf4a;
 static int g_1048_23c2;

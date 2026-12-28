@@ -368,3 +368,9 @@ off until `editWidth` was declared before `MapPnt`. Patch 0052 adds the search r
 hand, segment steps through `__AHINCR`). As assembly they agree with the program except for `add ax,imm8`: MASM 5.10
 writes `05 iw`, the program has `83 C0 ib`, which C 7.0 writes. So they were very likely `__asm` blocks in C. This
 project does not allow inline assembly, so they stay OPEN with the assembly attempt kept.
+
+## An unmatched source could not declare a based extern (patch 0053)
+
+The tree scan allows `__based` only in a source the function list marks, and refuses the whole run otherwise. A kept
+attempt is not in the list, so one based extern in it stopped every regression. `--based-source FILE` names such a
+source. A listed source still needs `based_externs`.

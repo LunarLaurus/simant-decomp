@@ -1,12 +1,12 @@
 // 6:1e42 OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT size differs: the object's function "_DoForageAnt" is 1138 bytes, declared 1126
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=446 size=12 slots=99 regs_local=27 regs_eval=6 bytes=921 (patch 0005)
-extern unsigned char __far AlistM[];
-extern unsigned char __far AlistS[];
-extern unsigned char __far AlistT[];
-extern unsigned char __far AlistX[];
-extern unsigned char __far AlistY[];
+// DISTANCE order=413 size=12 slots=82 regs_local=26 regs_eval=6 bytes=890 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) AlistM[];
+extern unsigned char __based(__segname("SEG8")) AlistS[];
+extern unsigned char __based(__segname("SEG8")) AlistT[];
+extern unsigned char __based(__segname("SEG8")) AlistX[];
+extern unsigned char __based(__segname("SEG8")) AlistY[];
 extern int __far Barrier;
 extern unsigned char LifeA[][64];
 extern unsigned char MapA[][64];

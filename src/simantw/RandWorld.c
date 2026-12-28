@@ -1,7 +1,7 @@
 // 7:5ab0 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_RandWorld" is 1592 bytes, declared 1493
+// OPEN: DIFFERENT size differs: the object's function "_RandWorld" is 1568 bytes, declared 1493
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=320 size=99 slots=72 regs_local=38 regs_eval=1 bytes=1069 (patch 0005)
+// DISTANCE order=296 size=75 slots=72 regs_local=37 regs_eval=1 bytes=1059 (patch 0005)
 struct point {
     int x, y;
 };
@@ -13,7 +13,7 @@ extern int __far Cycle;
 extern int __far EditColumns;
 extern long __far EditMsgDelay;
 extern int __far EditRows;
-extern unsigned char __far ExitMapB[][64];
+extern unsigned char __based(__segname("SEG8")) ExitMapB[][64];
 extern int __far FoodA;
 extern int __far FoodB;
 extern int __far FoodR;
@@ -28,11 +28,11 @@ extern unsigned char MapA[][64];
 extern unsigned char MapB[][64];
 extern struct point __far MapPnt;
 extern unsigned char MapR[][64];
-extern unsigned char __far PherMapA[64][32];
-extern unsigned char __far PherMapBN[64][32];
-extern unsigned char __far PherMapBT[64][32];
-extern unsigned char __far PherMapF[][32];
-extern unsigned char __far PherMapRT[64][32];
+extern unsigned char __based(__segname("SEG8")) PherMapA[64][32];
+extern unsigned char __based(__segname("SEG8")) PherMapBN[64][32];
+extern unsigned char __based(__segname("SEG8")) PherMapBT[64][32];
+extern unsigned char __based(__segname("SEG8")) PherMapF[][32];
+extern unsigned char __based(__segname("SEG8")) PherMapRT[64][32];
 extern struct point __far RMapPnt;
 extern int __far RedLost;
 extern int __far RedQueens;

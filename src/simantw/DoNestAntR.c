@@ -1,17 +1,17 @@
 // 6:53a4 OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoNestAntR" is 1962 bytes, declared 1925
+// OPEN: DIFFERENT size differs: the object's function "_DoNestAntR" is 1906 bytes, declared 1925
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=724 size=37 slots=109 regs_local=30 regs_eval=5 bytes=1500 (patch 0005)
+// DISTANCE order=710 size=19 slots=109 regs_local=30 regs_eval=6 bytes=1515 (patch 0005)
 extern int __far FlyAwayR;
 extern int HealthR;
 extern unsigned char LifeR[][64];
 extern unsigned char MapR[][64];
 extern int MePlane;
-extern unsigned char __far RlistM[];
-extern unsigned char __far RlistS[];
-extern unsigned char __far RlistT[];
-extern unsigned char __far RlistX[];
-extern unsigned char __far RlistY[];
+extern unsigned char __based(__segname("SEG8")) RlistM[];
+extern unsigned char __based(__segname("SEG8")) RlistS[];
+extern unsigned char __based(__segname("SEG8")) RlistT[];
+extern unsigned char __based(__segname("SEG8")) RlistX[];
+extern unsigned char __based(__segname("SEG8")) RlistY[];
 extern int __far Tindex;
 extern int grndTile[];
 static int g_1048_c386;

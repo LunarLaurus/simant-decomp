@@ -5369,3 +5369,30 @@ source = "src/simantw/FindInLionList.c"
 address = "7:4b12"
 size = 69
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "FindInRList"
+symbol = "_FindInRList"
+source = "src/simantw/FindInRList.c"
+address = "5:2cce"
+size = 72
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "FindInBList"
+symbol = "_FindInBList"
+source = "src/simantw/FindInBList.c"
+address = "5:2c86"
+size = 72
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "DoRepoLoit"
+symbol = "_DoRepoLoit"
+source = "src/simantw/DoRepoLoit.c"
+address = "6:0c1e"
+size = 91
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true

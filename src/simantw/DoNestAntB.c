@@ -1,12 +1,12 @@
 // 6:2dae OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoNestAntB" is 1920 bytes, declared 1909
+// OPEN: DIFFERENT size differs: the object's function "_DoNestAntB" is 1876 bytes, declared 1909
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=687 size=11 slots=106 regs_local=24 regs_eval=1 bytes=1478 (patch 0005)
-extern unsigned char __far BlistM[];
-extern unsigned char __far BlistS[];
-extern unsigned char __far BlistT[];
-extern unsigned char __far BlistX[];
-extern unsigned char __far BlistY[];
+// DISTANCE order=686 size=33 slots=96 regs_local=61 regs_eval=2 bytes=1466 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) BlistM[];
+extern unsigned char __based(__segname("SEG8")) BlistS[];
+extern unsigned char __based(__segname("SEG8")) BlistT[];
+extern unsigned char __based(__segname("SEG8")) BlistX[];
+extern unsigned char __based(__segname("SEG8")) BlistY[];
 extern int __far FlyAwayB;
 extern int HealthB;
 extern unsigned char LifeB[][64];

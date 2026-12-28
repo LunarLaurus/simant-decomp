@@ -1,17 +1,17 @@
 // 6:6c8c OPEN flags=/AM /G2 /Oswg /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoFoodInR" is 638 bytes, declared 640
+// OPEN: DIFFERENT size differs: the object's function "_DoFoodInR" is 622 bytes, declared 640
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=158 size=2 slots=46 regs_local=10 regs_eval=5 bytes=486 (patch 0005)
+// DISTANCE order=154 size=18 slots=46 regs_local=10 regs_eval=5 bytes=485 (patch 0005)
 extern int __far EatCountR;
 extern int __far FoodR;
 extern int HealthR;
 extern unsigned char LifeR[][64];
 extern unsigned char MapR[][64];
-extern unsigned char __far RlistM[];
-extern unsigned char __far RlistS[];
-extern unsigned char __far RlistT[];
-extern unsigned char __far RlistX[];
-extern unsigned char __far RlistY[];
+extern unsigned char __based(__segname("SEG8")) RlistM[];
+extern unsigned char __based(__segname("SEG8")) RlistS[];
+extern unsigned char __based(__segname("SEG8")) RlistT[];
+extern unsigned char __based(__segname("SEG8")) RlistX[];
+extern unsigned char __based(__segname("SEG8")) RlistY[];
 extern int RpopT;
 extern int __far Tindex;
 extern int grndTile[];

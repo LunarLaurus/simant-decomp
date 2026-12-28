@@ -1,13 +1,13 @@
 // 6:6072 OPEN flags=/AM /G2 /Os /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoNestFightR" is 288 bytes, declared 304
+// OPEN: DIFFERENT size differs: the object's function "_DoNestFightR" is 268 bytes, declared 304
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=79 size=16 slots=6 regs_local=9 regs_eval=10 bytes=213 (patch 0005)
+// DISTANCE order=76 size=36 slots=6 regs_local=8 regs_eval=11 bytes=203 (patch 0005)
 extern char LifeR[][64];
-extern unsigned char __far RlistM[];
-extern unsigned char __far RlistS[];
-extern unsigned char __far RlistT[];
-extern unsigned char __far RlistX[];
-extern unsigned char __far RlistY[];
+extern unsigned char __based(__segname("SEG8")) RlistM[];
+extern unsigned char __based(__segname("SEG8")) RlistS[];
+extern unsigned char __based(__segname("SEG8")) RlistT[];
+extern unsigned char __based(__segname("SEG8")) RlistX[];
+extern unsigned char __based(__segname("SEG8")) RlistY[];
 extern int __far Tindex;
 extern void __far AddAntToRList(int x, int y, int type, int mode, int s);
 extern void __far FightBalloons(int x, int y, int plane);

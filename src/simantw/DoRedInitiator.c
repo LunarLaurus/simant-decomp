@@ -1,9 +1,9 @@
 // 6:96d4 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoRedInitiator" is 630 bytes, declared 619
+// OPEN: DIFFERENT size differs: the object's function "_DoRedInitiator" is 622 bytes, declared 619
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=130 size=11 slots=32 regs_local=22 regs_eval=10 bytes=415 (patch 0005)
-extern unsigned char __far AlistX[];
-extern unsigned char __far AlistY[];
+// DISTANCE order=128 size=3 slots=32 regs_local=22 regs_eval=10 bytes=427 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) AlistX[];
+extern unsigned char __based(__segname("SEG8")) AlistY[];
 extern int __far FuzLocX;
 extern int __far FuzLocY;
 extern int __far LastFoodDrop;

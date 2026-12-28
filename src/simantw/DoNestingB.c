@@ -1,10 +1,10 @@
 // 6:44a8 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoNestingB" is 768 bytes, declared 797
+// OPEN: DIFFERENT size differs: the object's function "_DoNestingB" is 778 bytes, declared 797
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=233 size=29 slots=63 regs_local=16 regs_eval=3 bytes=567 (patch 0005)
-extern unsigned char __far BlistM[];
-extern unsigned char __far BlistS[];
-extern unsigned char __far BlistT[];
+// DISTANCE order=199 size=19 slots=57 regs_local=10 regs_eval=2 bytes=532 (patch 0005)
+extern unsigned char __based(__segname("SEG8")) BlistM[];
+extern unsigned char __based(__segname("SEG8")) BlistS[];
+extern unsigned char __based(__segname("SEG8")) BlistT[];
 extern int BpopT;
 extern int __far EatCountB;
 extern int __far FoodB;

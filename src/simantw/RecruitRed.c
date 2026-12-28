@@ -1,11 +1,11 @@
 // 7:0866 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_RecruitRed" is 112 bytes, declared 115
+// OPEN: DIFFERENT size differs: the object's function "_RecruitRed" is 108 bytes, declared 115
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=15 size=3 slots=5 regs_local=0 regs_eval=0 bytes=92 (patch 0005)
+// DISTANCE order=11 size=7 slots=5 regs_local=0 regs_eval=0 bytes=91 (patch 0005)
 extern int __far ListIndexA;
-extern unsigned char __far AlistT[];
-extern unsigned char __far AlistM[];
-extern unsigned char __far AlistS[];
+extern unsigned char __based(__segname("SEG8")) AlistT[];
+extern unsigned char __based(__segname("SEG8")) AlistM[];
+extern unsigned char __based(__segname("SEG8")) AlistS[];
 
 int RecruitRed(int count)
 {
