@@ -1,7 +1,7 @@
-From d9d74ed6e0de9cbed51f779e987648cb718b03c3 Mon Sep 17 00:00:00 2001
+From 478a621c45a67a243637219b108cb14cb394a239 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 17:42:05 +0000
-Subject: [PATCH] feat: allow based segment externs in the 16-bit gate
+Subject: [PATCH 04/25] feat: allow based segment externs in the 16-bit gate
 
 Gap: a function that loads one selector for several far variables needs
 __based(__segname("NAME")) on them, and the gate refused the keyword.
@@ -26,10 +26,10 @@ only headers.
  create mode 100644 internal/adapters/x86/gate/based_test.go
 
 diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
-index b87ecc1..5da90b3 100644
+index dc412c6..72d43ca 100644
 --- a/cmd/reddington-x86gate/main.go
 +++ b/cmd/reddington-x86gate/main.go
-@@ -164,6 +164,9 @@ func (c *common) load(stderr io.Writer) (gate.Config, []gate.Function, error) {
+@@ -170,6 +170,9 @@ func (c *common) load(stderr io.Writer) (gate.Config, []gate.Function, error) {
  		if fn.InlineAsm {
  			cfg.AsmSources = append(cfg.AsmSources, fn.Source)
  		}
@@ -233,10 +233,10 @@ index 0000000..961f06a
 +	}
 +}
 diff --git a/internal/adapters/x86/gate/compile.go b/internal/adapters/x86/gate/compile.go
-index ca28a28..67b0feb 100644
+index f41e32f..0cd94d3 100644
 --- a/internal/adapters/x86/gate/compile.go
 +++ b/internal/adapters/x86/gate/compile.go
-@@ -48,7 +48,14 @@ func Compile(ctx context.Context, cfg Config, run Runner) (*object.Object, error
+@@ -59,7 +59,14 @@ func Compile(ctx context.Context, cfg Config, run Runner) (*object.Object, error
  	if fn.InlineAsm {
  		asmSources = append([]string{fn.Source}, asmSources...)
  	}
@@ -305,10 +305,10 @@ index 7e7fe45..26f3931 100644
  	for i := range target {
  		if _, ok := relocs[uint16(c.off+i)]; ok && !covered[i] { //nolint:gosec // G115: inside a 64 KiB segment
 diff --git a/internal/adapters/x86/gate/scan.go b/internal/adapters/x86/gate/scan.go
-index a9e95ba..a1b1ff9 100644
+index dd39b04..a5ccadd 100644
 --- a/internal/adapters/x86/gate/scan.go
 +++ b/internal/adapters/x86/gate/scan.go
-@@ -105,15 +105,19 @@ func ScanTree(root string) error {
+@@ -106,15 +106,19 @@ func ScanTree(root string) error {
  	return scanTree(root, nil)
  }
  
@@ -331,7 +331,7 @@ index a9e95ba..a1b1ff9 100644
  	})
  }
  
-@@ -121,7 +125,7 @@ func scanTree(root string, asmSources []string) error {
+@@ -122,7 +126,7 @@ func scanTree(root string, asmSources []string) error {
  // another job of the same run removes its scratch directory from the tree (a compiler that sees only the current
  // directory works there), and what is not there cannot be compiled. The root itself must exist, since a scan of
  // nothing has failed.
@@ -340,7 +340,7 @@ index a9e95ba..a1b1ff9 100644
  	if err != nil {
  		if errors.Is(err, fs.ErrNotExist) && p != root {
  			return nil
-@@ -157,7 +161,10 @@ func scanEntry(root, p string, d fs.DirEntry, err error, allowAsm ...bool) error
+@@ -161,7 +165,10 @@ func scanEntry(root, p string, d fs.DirEntry, err error, allowAsm ...bool) error
  	if err != nil {
  		return fmt.Errorf("scan %s: %w", p, err)
  	}
@@ -351,7 +351,7 @@ index a9e95ba..a1b1ff9 100644
 +	if why := scanSource(raw, len(allow) > 0 && allow[0]); why != "" {
  		return &RefusedError{Token: why, Detail: filepath.ToSlash(p)}
  	}
- 	return nil
+ 	rememberClean(p, info)
 diff --git a/internal/adapters/x86/gate/types.go b/internal/adapters/x86/gate/types.go
 index 7e19d94..8b0d2e6 100644
 --- a/internal/adapters/x86/gate/types.go

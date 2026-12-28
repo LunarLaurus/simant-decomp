@@ -1,35 +1,35 @@
-From b4e09cf41b3897d66f8c05b1c2b7b1ca584d298a Mon Sep 17 00:00:00 2001
+From eec2b65781e63a7229b59a771b79ff3c8bd3a790 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Mon, 28 Dec 2026 02:03:31 +0000
-Subject: [PATCH] x86gate: adopt learns from matched sources, search takes
- further drafts
+Date: Mon, 28 Dec 2026 02:11:53 +0000
+Subject: [PATCH 24/25] x86gate: adopt16 learns from matched sources, search
+ takes further drafts
 
 ---
- cmd/reddington-x86gate/adopt.go             |  32 ++++++
+ cmd/reddington-x86gate/adopt16.go           |  32 ++++++
  cmd/reddington-x86gate/search.go            |  41 ++++++-
- cmd/reddington-x86gate/search16.go          |   5 +-
- docs/settings.md                            |   2 +
+ cmd/reddington-x86gate/search16.go          |  15 ++-
+ docs/settings.md                            |   6 +-
  internal/adapters/x86/ghidrac/ghidrac.go    |  49 ++++++++-
  internal/adapters/x86/ghidrac/learn.go      | 114 ++++++++++++++++++++
  internal/adapters/x86/ghidrac/learn_test.go |  90 ++++++++++++++++
  internal/settings/catalog_x86gate.go        |   6 ++
- 8 files changed, 333 insertions(+), 6 deletions(-)
+ 8 files changed, 343 insertions(+), 10 deletions(-)
  create mode 100644 internal/adapters/x86/ghidrac/learn.go
  create mode 100644 internal/adapters/x86/ghidrac/learn_test.go
 
-diff --git a/cmd/reddington-x86gate/adopt.go b/cmd/reddington-x86gate/adopt.go
-index 971766b..66f6957 100644
---- a/cmd/reddington-x86gate/adopt.go
-+++ b/cmd/reddington-x86gate/adopt.go
-@@ -32,6 +32,7 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+diff --git a/cmd/reddington-x86gate/adopt16.go b/cmd/reddington-x86gate/adopt16.go
+index 3ee64a2..940a7dc 100644
+--- a/cmd/reddington-x86gate/adopt16.go
++++ b/cmd/reddington-x86gate/adopt16.go
+@@ -32,6 +32,7 @@ func runAdopt16(args []string, stdout, stderr io.Writer) int {
  	sources := set.String(settings.X86OpenSourceDir)
  	out := set.String(settings.X86Out)
  	headers := set.List(settings.X86SystemHeader)
 +	learn := set.Bool(settings.X86Learn)
  	if err := set.Parse(args); err != nil {
- 		return usageError(stderr, "adopt: "+err.Error())
+ 		return usageError(stderr, "adopt16: "+err.Error())
  	}
-@@ -97,6 +98,13 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+@@ -97,6 +98,13 @@ func runAdopt16(args []string, stdout, stderr io.Writer) int {
  			program.Declared[upper] = d
  		}
  	}
@@ -43,8 +43,8 @@ index 971766b..66f6957 100644
  	written, had := 0, 0
  	for _, name := range functions {
  		file := filepath.Base(name) + ".c"
-@@ -121,3 +129,27 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
- 	_, _ = fmt.Fprintf(stdout, "adopt: %d drafts written, %d with a source already\n", written, had)
+@@ -121,3 +129,27 @@ func runAdopt16(args []string, stdout, stderr io.Writer) int {
+ 	_, _ = fmt.Fprintf(stdout, "adopt16: %d drafts written, %d with a source already\n", written, had)
  	return 0
  }
 +
@@ -72,7 +72,7 @@ index 971766b..66f6957 100644
 +	return ghidrac.Learn(texts), nil
 +}
 diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go
-index 02546be..8523f66 100644
+index 3087a91..6f6af1e 100644
 --- a/cmd/reddington-x86gate/search.go
 +++ b/cmd/reddington-x86gate/search.go
 @@ -7,6 +7,7 @@ import (
@@ -83,15 +83,15 @@ index 02546be..8523f66 100644
  	"os"
  	"path/filepath"
  	"sort"
-@@ -43,6 +44,7 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
- 	furthest := c.set.Int(settings.X86Furthest)
- 	seed := c.set.Int(settings.X86Seed)
+@@ -46,6 +47,7 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+ 	shake := c.set.Int(settings.X86Shake)
+ 	near := c.set.Int(settings.X86Close)
  	shard := c.set.String(settings.X86Shard)
-+	more := c.set.List(settings.X86Drafts)
++	more := c.set.List(settings.X86DraftDirs)
  	fail := func(err error) int { return usageError(stderr, "search: "+err.Error()) }
  	if err := parse(fs, args, c, namedFlag{"--out", out}); err != nil {
  		return fail(err)
-@@ -69,8 +71,12 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+@@ -82,8 +84,12 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
  	}
  	// The sources are read before the working directory changes.
  	work := draftsOf(fns)
@@ -101,11 +101,11 @@ index 02546be..8523f66 100644
 +	}
  	if gate.Segmented(cfg.Target) {
 -		return search16(cfg, work, runner, *out, *tries, float64(*furthest), int64(*seed), *also, part, parts, stdout, stderr)
-+		return search16(cfg, work, extra, runner, *out, *tries, float64(*furthest), int64(*seed), *also, part, parts, stdout, stderr)
++		return search16(cfg, work, extra, runner, *out, o, *depth, *also, part, parts, stdout, stderr)
  	}
  	back, err := enterWork(&cfg, *out, "accepted", "nearest")
  	if err != nil {
-@@ -207,6 +213,39 @@ func draftsOf(fns []gate.Function) []*drafts {
+@@ -245,6 +251,39 @@ func draftsOf(fns []gate.Function) []*drafts {
  	return out
  }
  
@@ -146,7 +146,7 @@ index 02546be..8523f66 100644
  func lineOf(lines []object.Line) func(int) int {
  	if len(lines) == 0 {
 diff --git a/cmd/reddington-x86gate/search16.go b/cmd/reddington-x86gate/search16.go
-index 1835b2c..46ea351 100644
+index 1835b2c..70871f3 100644
 --- a/cmd/reddington-x86gate/search16.go
 +++ b/cmd/reddington-x86gate/search16.go
 @@ -5,6 +5,7 @@ import (
@@ -162,7 +162,7 @@ index 1835b2c..46ea351 100644
  
  // search16 is search for a 16-bit program. Each spelling is one run of the compiler and of the whole gate.
 -func search16(cfg gate.Config, work []*drafts, runner gate.Runner, out string, tries int, furthest float64, seed int64,
-+func search16(cfg gate.Config, work []*drafts, extra map[string][]byte, runner gate.Runner, out string, tries int, furthest float64, seed int64,
++func search16(cfg gate.Config, work []*drafts, extra map[string][]byte, runner gate.Runner, out string, o permute.Options, depth int,
  	also []string, part, parts int, stdout, stderr io.Writer) int {
  	fail := func(err error) int { return usageError(stderr, "search: "+err.Error()) }
  	// A spelling is compiled in the scratch folder, so the headers beside the drafts go there too.
@@ -171,26 +171,61 @@ index 1835b2c..46ea351 100644
  	for _, w := range work {
  		found, err := filepath.Glob(filepath.Join(filepath.Dir(w.fn.Source), "*.h"))
  		if err != nil {
+@@ -76,8 +77,14 @@ func search16(cfg gate.Config, work []*drafts, runner gate.Runner, out string, t
+ 		w, files := r.w, r.files
+ 		word, res := "REFUSED", permute.Result{}
+ 		if len(files) > 0 {
+-			res, err = permute.Search(permute.Options{Seed: seed, Tries: tries, Batch: 4 * runtime.NumCPU(), Furthest: 100 * furthest},
+-				files, compile16(cfg, w.fn, runner))
++			// A 16-bit distance weighs the gate's fields, so the limits of the flags are scaled to it.
++			own := o
++			own.Batch, own.Furthest, own.Close = 4*runtime.NumCPU(), 100*o.Furthest, 100*o.Close
++			if depth > 0 {
++				res, err = permute.ByDepth(own, files, compile16(cfg, w.fn, runner), depthBeam, depth)
++			} else {
++				res, err = permute.Search(own, files, compile16(cfg, w.fn, runner))
++			}
+ 			if err != nil {
+ 				return fail(err)
+ 			}
 diff --git a/docs/settings.md b/docs/settings.md
-index 9a5665f..9ba23b7 100644
+index 4b429b4..31feaaf 100644
 --- a/docs/settings.md
 +++ b/docs/settings.md
-@@ -312,6 +312,7 @@ changed on the way, but anyone on the network can read them. project.repo always
- | x86gate.csv | --csv | flag only: a per-run output path | empty | string | also write the gate table, for a repository's progress page |
+@@ -314,6 +314,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.depth | --depth | flag only: a per-run argument | 0 | integer | search: try every rewrite, and combinations this deep, on each draft instead of random ones; leaves out the random search, so it is refused together with a --shake above 0, given as the flag or as REDDINGTON_X86GATE_SHAKE |
  | x86gate.dir | --dir | flag only: a per-run argument | empty | string | the game's folder, as installed (read only) |
  | x86gate.donor | --donor | flag only: a per-run argument | empty | list | another project's matched functions for the twin passes, as PROJECTDIR=TARGET; repeatable, implies --twins |
-+| x86gate.drafts | --drafts | flag only: a per-run argument | empty | list | search: a folder whose NAME.c is a further draft of the listed function NAME; repeatable |
++| x86gate.draft_dirs | --draft-dir | flag only: a per-run argument | empty | list | search: a folder whose NAME.c is a further draft of the listed function NAME; repeatable |
+ | x86gate.drafts | --drafts | flag only: a per-run argument | empty | string | nearmiss: a function list of first drafts; those of the near misses go into the new list too |
  | x86gate.end | --end | flag only: a per-run argument | empty | string | open: the address just past the code, 0x...; it bounds the last gap (default: code_end of the record) |
  | x86gate.exe_name | --exe-name | flag only: a per-run argument | empty | string | the program's file name as the game ships it (default: the --target file's name) |
- | x86gate.expect_moved | --expect-moved | flag only: a gate strictness: the environment must not loosen a verdict | empty | string | regress: a file of [[moved]] name and address entries whose SAME-MOVED verdict does not make the exit code 4; needs --moved-blocks |
-@@ -339,6 +340,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+@@ -330,7 +331,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.functions_sha256 | --functions-sha256 | flag only: a pin: it belongs to the command that verifies | empty | string | pinned SHA-256 of the function list; a different file is refused |
+ | x86gate.furthest | --furthest | REDDINGTON_X86GATE_FURTHEST | 45 | integer | search: the largest distance from the target a draft is worth searching from |
+ | x86gate.ghidra | --ghidra | REDDINGTON_X86GATE_GHIDRA | ghidra_functions.txt for map, none for scaffold | string | the function start list exported from Ghidra |
+-| x86gate.ghidra_c | --ghidra-c | flag only: a per-run argument | empty | string | adopt: the folder scripts/ghidra/ExportNamedC.java wrote, a .c file per function |
++| x86gate.ghidra_c | --ghidra-c | flag only: a per-run argument | empty | string | adopt16: the folder scripts/ghidra/ExportNamedC.java wrote, a .c file per function |
+ | x86gate.header | --header | flag only: a per-run argument | empty | string | open: a file with the comment that opens the list (default: a line naming this command) |
+ | x86gate.import_lib | --import-lib | flag only: it selects what the gate resolves against | empty | list | an import library (such as LIBW.LIB) that names a 16-bit program's calls into other modules; repeat for several |
+ | x86gate.include_dir | --include-dir | flag only: it selects what the gate compiles against | empty | list | a project include directory, relative to the working tree and inside it; repeat for several |
+@@ -343,6 +344,7 @@ changed on the way, but anyone on the network can read them. project.repo always
  | x86gate.label | --label | flag only: a per-run argument | run-time library | string | libmatch: what the library is called in the summary line, such as MFC |
  | x86gate.last | --last | flag only: a per-run argument | empty | string | open: a file of addresses (0x... first on a line, or a CSV with an address column) to list after all others |
  | x86gate.last_note | --last-note | flag only: a per-run argument | empty | string | open: a file with the comment to put above the first of the --last entries; {count} and {bytes} are filled in |
-+| x86gate.learn | --learn | flag only: a per-run argument | false | boolean | adopt: declare data and functions as the sources in --source-dir and their headers do |
++| x86gate.learn | --learn | flag only: a per-run argument | false | boolean | adopt16: declare data and functions as the sources in --source-dir and their headers do |
  | x86gate.lib | --lib | flag only: a per-run argument | empty | list | a library; give it once per library (COFF archives or OMF libraries; for a 16-bit program, OMF) |
  | x86gate.lift | --lift | flag only: a per-run mode | empty | boolean | also lift whole functions to candidate source (branches, calls, locals); use with a larger --max-rounds |
  | x86gate.matched | --matched | flag only: a per-run argument | empty | list | open: a function list of matched functions to leave out, such as .reddington/functions.toml; repeat for several |
+@@ -372,7 +374,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.symbols | --symbols | flag only: it selects what the gate compares | empty | string | symbol map used to resolve calls and globals: TOML of names and addresses, or a 16-bit program's .SYM file |
+ | x86gate.symbols_from_names | --symbols-from-names | flag only: it selects what the gate compares | empty | boolean | resolve fixup targets named fn_XXXXXXXX or g_XXXXXXXX to that address |
+ | x86gate.symbols_sha256 | --symbols-sha256 | flag only: a pin: it belongs to the command that verifies | empty | string | pinned SHA-256 of the symbol map; a different file is refused |
+-| x86gate.system_header | --system-header | flag only: a per-run argument | empty | list | adopt: a system header of the compiler's time, such as WINDOWS.H; a draft calls what it declares by its own name and includes it; repeatable |
++| x86gate.system_header | --system-header | flag only: a per-run argument | empty | list | adopt16: a system header of the compiler's time, such as WINDOWS.H; a draft calls what it declares by its own name and includes it; repeatable |
+ | x86gate.table | --table | REDDINGTON_X86GATE_TABLE | empty | string | the project's table of trusted functions, tables/functions.csv |
+ | x86gate.target | --target | flag only: it selects what the gate compares | empty | string | path of the target PE executable |
+ | x86gate.tries | --tries | REDDINGTON_X86GATE_TRIES | 600 | integer | search: how many spellings in a row may bring no progress before a function is given up |
 diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
 index ecda863..7176d0a 100644
 --- a/internal/adapters/x86/ghidrac/ghidrac.go
@@ -501,18 +536,18 @@ index 0000000..6738544
 +	}
 +}
 diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
-index 89a9e15..b948079 100644
+index 6576c98..754552b 100644
 --- a/internal/settings/catalog_x86gate.go
 +++ b/internal/settings/catalog_x86gate.go
-@@ -226,6 +226,12 @@ var (
+@@ -250,6 +250,12 @@ var (
  	// X86SystemHeader are the system headers a draft may include.
  	X86SystemHeader = define(Spec{Key: "x86gate.system_header", Command: "reddington-x86gate", Flag: "system-header", Kind: KindList,
- 		FlagOnly: "a per-run argument", Help: "adopt: a system header of the compiler's time, such as WINDOWS.H; a draft calls what it declares by its own name and includes it; repeatable"})
+ 		FlagOnly: "a per-run argument", Help: "adopt16: a system header of the compiler's time, such as WINDOWS.H; a draft calls what it declares by its own name and includes it; repeatable"})
 +	// X86Learn makes the drafts declare what the matched sources declare.
 +	X86Learn = define(Spec{Key: "x86gate.learn", Command: "reddington-x86gate", Flag: "learn", Kind: KindBool, Default: "false",
-+		FlagOnly: "a per-run argument", Help: "adopt: declare data and functions as the sources in --source-dir and their headers do"})
-+	// X86Drafts are further folders of drafts for the search.
-+	X86Drafts = define(Spec{Key: "x86gate.drafts", Command: "reddington-x86gate", Flag: "drafts", Kind: KindList,
++		FlagOnly: "a per-run argument", Help: "adopt16: declare data and functions as the sources in --source-dir and their headers do"})
++	// X86DraftDirs are further folders of drafts for the search.
++	X86DraftDirs = define(Spec{Key: "x86gate.draft_dirs", Command: "reddington-x86gate", Flag: "draft-dir", Kind: KindList,
 +		FlagOnly: "a per-run argument", Help: "search: a folder whose NAME.c is a further draft of the listed function NAME; repeatable"})
  	// X86Refresh refreshes a scaffolded project.
  	X86Refresh = define(Spec{Key: "x86gate.refresh", Command: "reddington-x86gate", Flag: "refresh", FlagOnly: "a per-run argument",

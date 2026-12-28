@@ -1,7 +1,7 @@
-From 3908deb2f30ce743767409e2322ecf5e38840266 Mon Sep 17 00:00:00 2001
+From 01d8e91ab886260925747cae04e23ef5dd2dcf5e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 16:37:44 +0000
-Subject: [PATCH] fix: Follow the segment a 16-bit function loads into DS
+Subject: [PATCH 01/25] fix: Follow the segment a 16-bit function loads into DS
 
 ---
  internal/adapters/x86/gate/dsflow.go      | 214 ++++++++++++++++++++++

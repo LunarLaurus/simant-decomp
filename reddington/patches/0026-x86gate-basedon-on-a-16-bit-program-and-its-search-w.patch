@@ -1,0 +1,401 @@
+From bc0d86b59563f0b911cd0c99742c406fa685f25c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:15:18 +0000
+Subject: [PATCH] x86gate: basedon on a 16-bit program, and its search writes
+ search.csv
+
+---
+ cmd/reddington-x86gate/basedon.go        |  14 ++
+ cmd/reddington-x86gate/basedon16.go      | 191 +++++++++++++++++++++++
+ cmd/reddington-x86gate/basedon16_test.go |  47 ++++++
+ cmd/reddington-x86gate/search16.go       |  11 ++
+ docs/X86.md                              |   3 +
+ internal/adapters/x86/similar/similar.go |  38 ++++-
+ 6 files changed, 300 insertions(+), 4 deletions(-)
+ create mode 100644 cmd/reddington-x86gate/basedon16.go
+ create mode 100644 cmd/reddington-x86gate/basedon16_test.go
+
+diff --git a/cmd/reddington-x86gate/basedon.go b/cmd/reddington-x86gate/basedon.go
+index 82c2b0b..cad78bd 100644
+--- a/cmd/reddington-x86gate/basedon.go
++++ b/cmd/reddington-x86gate/basedon.go
+@@ -30,10 +30,24 @@ func runBasedon(args []string, stdout, stderr io.Writer) int {
+ 	root := set.String(settings.X86Root)
+ 	out := set.String(settings.X86Out)
+ 	minScore := set.Int(settings.X86MinScore)
++	symbols := set.String(settings.X86SymbolsFile)
+ 	fail := func(err error) int { return usageError(stderr, "basedon: "+err.Error()) }
+ 	if err := set.Parse(args); err != nil {
+ 		return fail(err)
+ 	}
++	if *target != "" && gate.Segmented(*target) {
++		if *symbols == "" || *list == "" || *out == "" {
++			return fail(fmt.Errorf("a 16-bit program needs --symbols, --functions and --out"))
++		}
++		data, err := os.ReadFile(*target)
++		if err != nil {
++			return fail(err)
++		}
++		if *root == "" {
++			*root = "."
++		}
++		return basedon16(data, *symbols, *list, *root, *out, *minScore, stdout, stderr)
++	}
+ 	if *target == "" || *table == "" || *list == "" || *out == "" {
+ 		return fail(fmt.Errorf("--target, --table, --functions and --out are required"))
+ 	}
+diff --git a/cmd/reddington-x86gate/basedon16.go b/cmd/reddington-x86gate/basedon16.go
+new file mode 100644
+index 0000000..3290c06
+--- /dev/null
++++ b/cmd/reddington-x86gate/basedon16.go
+@@ -0,0 +1,191 @@
++package main
++
++import (
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"sort"
++	"strings"
++
++	"golang.org/x/arch/x86/x86asm"
++
++	"reddington/internal/adapters/x86/gate"
++	"reddington/internal/adapters/x86/mapsym"
++	"reddington/internal/adapters/x86/ne"
++	"reddington/internal/adapters/x86/similar"
++	"reddington/internal/adapters/x86/twins"
++)
++
++// function16 is a 16-bit function as one token per instruction, addresses wildcarded, and each token's addresses.
++type function16 struct {
++	toks []string
++	refs [][]twins.Ref
++}
++
++func (p program16) tokens(address uint32, size int) (function16, bool) {
++	shape, refs, ok := p.shape(address, size)
++	code, err := p.img.ReadAt(address, size)
++	if !ok || err != nil {
++		return function16{}, false
++	}
++	var f function16
++	for at := 0; at < len(code); {
++		inst, err := x86asm.Decode(code[at:], 16)
++		if err != nil || inst.Len == 0 {
++			return function16{}, false
++		}
++		var in []twins.Ref
++		for _, r := range refs {
++			if r.Offset >= at && r.Offset < at+inst.Len {
++				in = append(in, r)
++			}
++		}
++		f.toks, f.refs = append(f.toks, shape[at:at+inst.Len]), append(f.refs, in)
++		at += inst.Len
++	}
++	return f, true
++}
++
++// aligned16 renames, for the addresses of instructions that line up, the donor's names to the target's. The first
++// pairing of a name wins.
++func (p program16) aligned16(donor, target function16) map[string]string {
++	out := map[string]string{}
++	pairs := similar.Aligned(donor.toks, target.toks)
++	for i := len(pairs) - 1; i >= 0; i-- { // front to back
++		x, y := donor.refs[pairs[i][0]], target.refs[pairs[i][1]]
++		for k := 0; k < len(x) && k < len(y); k++ {
++			a, b := x[k].Target, y[k].Target
++			segments := []uint32{a >> 16}
++			if a>>16 == 0 { // a displacement: any data segment may hold it
++				segments = segments[:0]
++				for _, s := range p.img.Segments {
++					if !s.Code {
++						segments = append(segments, uint32(s.Number)) //nolint:gosec // G115: a segment number
++					}
++				}
++			}
++			for _, seg := range segments {
++				other := seg
++				if a>>16 != 0 {
++					other = b >> 16
++				}
++				old, renamed := p.names[seg<<16|a&0xffff], p.names[other<<16|b&0xffff]
++				if _, seen := out[old]; !seen && old != "" && renamed != "" {
++					out[old] = renamed
++				}
++			}
++		}
++	}
++	return out
++}
++
++// basedon16 is basedon for a 16-bit program: for each function of the .SYM file that the list does not hold, the source
++// of the closest matched one with the names it differs in exchanged, as NAME.c. The search takes it with --draft-dir.
++func basedon16(data []byte, symbols, list, root, out string, minScore int, stdout, stderr io.Writer) int {
++	fail := func(err error) int { return usageError(stderr, "basedon: "+err.Error()) }
++	img, err := ne.Parse(data)
++	if err != nil {
++		return fail(err)
++	}
++	raw, err := os.ReadFile(symbols) //nolint:gosec // G304: the symbol file the operator names
++	if err != nil {
++		return fail(err)
++	}
++	syms, err := mapsym.Parse(raw)
++	if err != nil {
++		return fail(err)
++	}
++	p := program16{img: img, names: map[uint32]string{}}
++	var starts []uint32
++	for _, s := range syms {
++		at := uint32(s.Segment)<<16 | uint32(s.Offset)
++		p.names[at] = strings.TrimPrefix(s.Name, "_")
++		if n := int(s.Segment); n >= 1 && n <= len(img.Segments) && img.Segments[n-1].Code {
++			starts = append(starts, at)
++		}
++	}
++	sort.Slice(starts, func(i, j int) bool { return starts[i] < starts[j] })
++	fns, err := gate.LoadFunctions(list, "")
++	if err != nil {
++		return fail(err)
++	}
++	decoded := map[uint32]function16{}
++	donors := map[uint32]gate.Function{}
++	var known []similar.Sequence
++	for _, f := range fns {
++		if _, twice := donors[f.Address]; twice {
++			continue
++		}
++		if d, ok := p.tokens(f.Address, f.Size); ok {
++			donors[f.Address], decoded[f.Address] = f, d
++			known = append(known, similar.Sequence{Address: f.Address, Tokens: d.toks})
++		}
++	}
++	var targets []similar.Sequence
++	size := map[uint32]int{}
++	for i, at := range starts {
++		if _, done := donors[at]; done || (i > 0 && starts[i-1] == at) {
++			continue
++		}
++		seg := img.Segments[at>>16-1]
++		end := len(seg.Data)
++		for _, next := range starts[i+1:] {
++			if next != at {
++				if next>>16 == at>>16 {
++					end = min(end, int(next&0xffff))
++				}
++				break
++			}
++		}
++		off := int(at & 0xffff)
++		for end > off && end <= len(seg.Data) && seg.Data[end-1] == 0x90 {
++			end--
++		}
++		if end <= off || end > len(seg.Data) {
++			continue
++		}
++		if d, ok := p.tokens(at, end-off); ok {
++			decoded[at], size[at] = d, end-off
++			targets = append(targets, similar.Sequence{Address: at, Tokens: d.toks})
++		}
++	}
++	if err := os.MkdirAll(out, 0o750); err != nil {
++		return fail(err)
++	}
++	var report strings.Builder
++	report.WriteString("address,size,from,score,file\n")
++	written := 0
++	for _, r := range similar.Closest(targets, known, 1) {
++		if len(r.Neighbours) == 0 || r.Neighbours[0].Score*100 < float64(minScore) {
++			continue
++		}
++		n := r.Neighbours[0]
++		donor := donors[n.Address]
++		source, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(donor.Source))) //nolint:gosec // G304: a path from the project's own list
++		if err != nil {
++			return fail(err)
++		}
++		renames := p.aligned16(decoded[n.Address], decoded[r.Address])
++		renames[p.names[donor.Address]] = p.names[r.Address]
++		_, body, _ := strings.Cut(string(source), "\n")
++		body = identifier.ReplaceAllStringFunc(body, func(w string) string {
++			if to, ok := renames[w]; ok {
++				return to
++			}
++			return w
++		})
++		head := fmt.Sprintf("// %x:%04x OPEN flags=%s size=%d\n", r.Address>>16, r.Address&0xffff, donor.Flags, size[r.Address])
++		name := filepath.Base(p.names[r.Address]) + ".c"
++		if place(filepath.Join(out, name), head+body) != "written" {
++			continue
++		}
++		written++
++		fmt.Fprintf(&report, "%x:%04x,%d,%s,%.3f,%s\n", r.Address>>16, r.Address&0xffff, size[r.Address], donor.AddressText, n.Score, name)
++	}
++	if err := os.WriteFile(filepath.Join(out, "basedon.csv"), []byte(report.String()), 0o644); err != nil { //nolint:gosec // G306: a report
++		return fail(err)
++	}
++	_, _ = fmt.Fprintf(stdout, "%d drafts written for %d functions\n", written, len(targets))
++	return 0
++}
+diff --git a/cmd/reddington-x86gate/basedon16_test.go b/cmd/reddington-x86gate/basedon16_test.go
+new file mode 100644
+index 0000000..dd5bd0a
+--- /dev/null
++++ b/cmd/reddington-x86gate/basedon16_test.go
+@@ -0,0 +1,47 @@
++package main
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"reddington/internal/adapters/x86/gate"
++	fx "reddington/internal/adapters/x86/x86fixture"
++)
++
++func TestBasedonOfASixteenBitProgramWritesTheClosestSourceRenamed(t *testing.T) {
++	dir := t.TempDir()
++	t.Chdir(dir)
++	// The second function does one thing more than the first and reads another global.
++	code := []byte{
++		0xa1, 0x10, 0x00, 0xcb, 0x90, 0x90, 0x90, 0x90,
++		0xa1, 0x20, 0x00, 0x40, 0xcb, 0x90, 0x90, 0x90,
++	}
++	files := map[string][]byte{
++		"G.EXE": fx.NE([]fx.NESegment{{Code: true, Data: code}, {Data: make([]byte, 0x40)}}, nil, nil, nil),
++		"G.SYM": fx.MapSym([]fx.SymSegment{
++			{Number: 1, Name: "_TEXT", Symbols: map[string]uint16{"_ReadRed": 0, "_NextBlack": 8}},
++			{Number: 2, Name: "_DATA", Symbols: map[string]uint16{"_red": 0x10, "_black": 0x20}},
++		}),
++		"src/ReadRed.c": []byte("// 1:0000 MATCH flags=/Ox size=4\nextern int red;\nint __far ReadRed(void)\n{\n\treturn red;\n}\n"),
++		"f.toml":        []byte("[[function]]\nname = \"ReadRed\"\nsymbol = \"_ReadRed\"\nsource = \"src/ReadRed.c\"\naddress = \"1:0000\"\nsize = 4\nflags = \"/Ox\"\n"),
++	}
++	files["G.EXE"][0x40+0x0e] = 2 // the automatic data segment
++	for name, body := range files {
++		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o750); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(filepath.Join(dir, name), body, 0o600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	var stdout, stderr bytes.Buffer
++	c := run([]string{"basedon", "--target", "G.EXE", "--symbols", "G.SYM", "--functions", "f.toml", "--out", "found", "--min-score", "50"},
++		&stdout, &stderr, gate.ExecRunner{})
++	got, err := os.ReadFile(filepath.Join(dir, "found", "NextBlack.c"))
++	want := "// 1:0008 OPEN flags=/Ox size=5\nextern int black;\nint __far NextBlack(void)\n{\n\treturn black;\n}\n"
++	if c != 0 || err != nil || string(got) != want {
++		t.Errorf("exit %d, %q %q %v\n%q", c, stdout.String(), stderr.String(), err, got)
++	}
++}
+diff --git a/cmd/reddington-x86gate/search16.go b/cmd/reddington-x86gate/search16.go
+index 70871f3..9441c85 100644
+--- a/cmd/reddington-x86gate/search16.go
++++ b/cmd/reddington-x86gate/search16.go
+@@ -66,6 +66,8 @@ func search16(cfg gate.Config, work []*drafts, extra map[string][]byte, runner g
+ 		}
+ 	}
+ 	same, open := 0, 0
++	var report strings.Builder
++	report.WriteString("address,size,verdict,first,best,tried,flags,file,left\n")
+ 	ranked, err := rank16(cfg, work, runner, also)
+ 	if err != nil {
+ 		return fail(err)
+@@ -101,6 +103,15 @@ func search16(cfg gate.Config, work []*drafts, extra map[string][]byte, runner g
+ 		} else {
+ 			open++
+ 		}
++		file := ""
++		if res.Source != "" {
++			file = folder + "/" + w.fn.Name + ".c"
++		}
++		fmt.Fprintf(&report, "0x%08x,%d,%s,%.1f,%.1f,%d,%s,%s,\n", w.fn.Address, w.fn.Size, word, res.First, res.Best, res.Tried,
++			csvField(w.fn.Flags), file)
++		if err := os.WriteFile(filepath.Join("..", "search.csv"), []byte(report.String()), 0o644); err != nil { //nolint:gosec // G306: a report
++			return fail(err)
++		}
+ 		if res.Source != "" {
+ 			path := filepath.Join("..", folder, w.fn.Name+".c")
+ 			if err := os.WriteFile(path, []byte(header16(w.fn, state)+res.Source), 0o644); err != nil { //nolint:gosec // G306: a source
+diff --git a/docs/X86.md b/docs/X86.md
+index fa12c32..7c63bca 100644
+--- a/docs/X86.md
++++ b/docs/X86.md
+@@ -1192,3 +1192,6 @@ A compiler profile's dialect says what `draft` and `adopt` may write; the profil
+ [X86-GATE.md](X86-GATE.md#which-stage-asks-which-dialect-field) says which stage asks which field. A compiler older than
+ `bool` gets `!!x`, and one that builds C and C++ differently (Borland) gets each draft twice, as `.cpp` and as `.c`. `search`, `port` and the twin passes keep a
+ candidate in its source's language. C candidates are compiled one at a time, as C has no namespaces to batch them in.
++
++On a 16-bit program `basedon --target GAME.EXE --symbols GAME.SYM --functions LIST --out DIR` writes `DIR/NAME.c` for each
++function the list lacks; `search --draft-dir DIR` takes them as further drafts.
+diff --git a/internal/adapters/x86/similar/similar.go b/internal/adapters/x86/similar/similar.go
+index beed077..ce99cc1 100644
+--- a/internal/adapters/x86/similar/similar.go
++++ b/internal/adapters/x86/similar/similar.go
+@@ -125,15 +125,45 @@ func Rank(targets, known []Func, read Reader, inImage func(uint32) bool, keep in
+ 			pool = append(pool, d)
+ 		}
+ 	}
+-	var out []Result
++	var decodedTargets []decoded
+ 	for _, tg := range targets {
+ 		d, ok, err := decode(tg, read, inImage)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if !ok {
+-			continue
++		if ok {
++			decodedTargets = append(decodedTargets, d)
+ 		}
++	}
++	return closest(decodedTargets, pool, keep), nil
++}
++
++// Sequence is a function already decoded, one token per instruction.
++type Sequence struct {
++	Address uint32
++	Tokens  []string
++}
++
++// Closest is Rank for functions the caller decodes, such as those of a 16-bit program.
++func Closest(targets, known []Sequence, keep int) []Result {
++	wrap := func(in []Sequence) []decoded {
++		out := make([]decoded, len(in))
++		for i, s := range in {
++			bag := map[string]int{}
++			for _, t := range s.Tokens {
++				bag[t]++
++			}
++			out[i] = decoded{fn: Func{Address: s.Address}, toks: s.Tokens, bag: bag}
++		}
++		return out
++	}
++	return closest(wrap(targets), wrap(known), keep)
++}
++
++func closest(targets, pool []decoded, keep int) []Result {
++	var out []Result
++	for _, d := range targets {
++		tg := d.fn
+ 		type cand struct {
+ 			p      *decoded
+ 			shared int
+@@ -172,7 +202,7 @@ func Rank(targets, known []Func, read Reader, inImage func(uint32) bool, keep in
+ 		}
+ 		out = append(out, Result{Address: tg.Address, Size: tg.Size, Length: len(d.toks), Neighbours: ns})
+ 	}
+-	return out, nil
++	return out
+ }
+ 
+ func decode(f Func, read Reader, inImage func(uint32) bool) (decoded, bool, error) {
+-- 
+2.43.0
+

@@ -1,7 +1,7 @@
-From a4f284e3c27d3cb2996a169899dbd2c21edaf807 Mon Sep 17 00:00:00 2001
+From acfbd5551b91577dbae6f5d42ecec046617d2238 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 20:18:45 +0000
-Subject: [PATCH] feat: read OMF BAKPAT records
+Subject: [PATCH 06/25] feat: read OMF BAKPAT records
 
 Gap: Microsoft C writes record 0xB2 without optimisation, and the reader
 refused the object, so no function compiled that way could be gated.

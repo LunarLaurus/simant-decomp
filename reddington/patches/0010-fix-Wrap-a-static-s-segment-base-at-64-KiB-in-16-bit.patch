@@ -1,7 +1,7 @@
-From bac03dacb17e6e44406dd3e7418a12072fd35072 Mon Sep 17 00:00:00 2001
+From 63ff40d08b73b4a63a30a7b2dcc035dde83e2fb9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 22:21:20 +0000
-Subject: [PATCH] fix: Wrap a static's segment base at 64 KiB in 16-bit
+Subject: [PATCH 10/25] fix: Wrap a static's segment base at 64 KiB in 16-bit
  functions
 
 ---

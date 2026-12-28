@@ -1,8 +1,8 @@
-From 0d3949546b0abc0f401a5ed9c0e94a3a77c177ac Mon Sep 17 00:00:00 2001
+From 86a877e0410b7084aadee47b43064bf699de52da Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 23:20:18 +0000
-Subject: [PATCH] csrc: a variable named like a struct tag is not a cast or a
- declaration
+Subject: [PATCH 13/25] csrc: a variable named like a struct tag is not a cast
+ or a declaration
 
 ---
  internal/csrc/parse.go        |  7 +++++--
@@ -10,10 +10,10 @@ Subject: [PATCH] csrc: a variable named like a struct tag is not a cast or a
  2 files changed, 16 insertions(+), 2 deletions(-)
 
 diff --git a/internal/csrc/parse.go b/internal/csrc/parse.go
-index 3a5d408..2844a31 100644
+index 31eaa56..da3afd0 100644
 --- a/internal/csrc/parse.go
 +++ b/internal/csrc/parse.go
-@@ -337,6 +337,9 @@ func (p *parser) structure(start, body, end int) *Item {
+@@ -347,6 +347,9 @@ func (p *parser) structure(start, body, end int) *Item {
  	return it
  }
  
@@ -23,7 +23,7 @@ index 3a5d408..2844a31 100644
  func (p *parser) isType(t token) bool { return t.kind == 'n' && p.types[t.text] }
  
  // typeName reads a type with its stars, and in a cast or a parameter also a pointer to a function.
-@@ -591,7 +594,7 @@ func (p *parser) statement() []*Stmt {
+@@ -601,7 +604,7 @@ func (p *parser) statement() []*Stmt {
  		case "static", "extern", "register", "try", "throw", "class", "typedef", "__asm", "_asm", "asm":
  			p.fail("%q inside the function", t.text)
  		}
@@ -32,7 +32,7 @@ index 3a5d408..2844a31 100644
  			return p.declaration()
  		}
  	}
-@@ -718,7 +721,7 @@ func (p *parser) unary() *Expr {
+@@ -728,7 +731,7 @@ func (p *parser) unary() *Expr {
  			p.at++
  			return Un(t.text, p.unary())
  		case "(":

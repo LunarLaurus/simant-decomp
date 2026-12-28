@@ -1,7 +1,8 @@
-From e7d50fd006d343ead202f6a8c78c05b112937746 Mon Sep 17 00:00:00 2001
+From 28c6f0094504c2d2cbbf3adf3da4bd0461321f2a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 01:41:06 +0000
-Subject: [PATCH] x86gate: adopt leaves no segment registers or code pointers
+Subject: [PATCH 22/25] x86gate: adopt leaves no segment registers or code
+ pointers
 
 ---
  internal/adapters/x86/ghidrac/ghidrac.go      |  6 +++

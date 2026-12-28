@@ -1,7 +1,8 @@
-From 6764aef67b3c772e2e086d57487ff6a21c0e6fda Mon Sep 17 00:00:00 2001
+From 4374b8b642a308eefbc3ae00b83049cb0a95ca67 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 20:56:45 +0000
-Subject: [PATCH] fix: Restore DS at pop ds after push ds in 16-bit functions
+Subject: [PATCH 07/25] fix: Restore DS at pop ds after push ds in 16-bit
+ functions
 
 ---
  internal/adapters/x86/gate/dsflow.go      | 15 +++++++++++++--

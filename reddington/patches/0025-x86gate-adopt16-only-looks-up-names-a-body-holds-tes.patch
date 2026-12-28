@@ -1,0 +1,93 @@
+From d201e02a296fab309221ee905d3b6b3f86e9e9f2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:13:55 +0000
+Subject: [PATCH 25/25] x86gate: adopt16 only looks up names a body holds;
+ tests follow upstream
+
+---
+ cmd/reddington-x86gate/adopt16_test.go       | 2 +-
+ internal/adapters/x86/gate/owncode16_test.go | 8 ++++----
+ internal/adapters/x86/ghidrac/ghidrac.go     | 8 ++++++++
+ 3 files changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/cmd/reddington-x86gate/adopt16_test.go b/cmd/reddington-x86gate/adopt16_test.go
+index 528cae1..462d7d3 100644
+--- a/cmd/reddington-x86gate/adopt16_test.go
++++ b/cmd/reddington-x86gate/adopt16_test.go
+@@ -36,7 +36,7 @@ func TestAdoptDraftsTheFunctionsThatHaveNoSource(t *testing.T) {
+ 		}
+ 	}
+ 	var stdout, stderr bytes.Buffer
+-	c := run([]string{"adopt", "--target", "G.EXE", "--symbols", "G.SYM", "--ghidra-c", "c", "--source-dir", "src", "--out", "drafts", "--system-header", "h/SYS.H"},
++	c := run([]string{"adopt16", "--target", "G.EXE", "--symbols", "G.SYM", "--ghidra-c", "c", "--source-dir", "src", "--out", "drafts", "--system-header", "h/SYS.H"},
+ 		&stdout, &stderr, gate.ExecRunner{})
+ 	if c != 0 || !strings.Contains(stdout.String(), "adopt16: 1 drafts written, 1 with a source already") {
+ 		t.Fatalf("exit %d, %q %q", c, stdout.String(), stderr.String())
+diff --git a/internal/adapters/x86/gate/owncode16_test.go b/internal/adapters/x86/gate/owncode16_test.go
+index 126599f..ed2ac9b 100644
+--- a/internal/adapters/x86/gate/owncode16_test.go
++++ b/internal/adapters/x86/gate/owncode16_test.go
+@@ -8,14 +8,14 @@ import (
+ 	fx "reddington/internal/adapters/x86/x86fixture"
+ )
+ 
+-// tabled builds a function that jumps through a one-entry table inside itself:
++// tabled16 builds a function that jumps through a one-entry table inside itself:
+ //
+ //	jmp word ptr cs:[bx + table]   2e ff a7 05 00
+ //	table: dw target               07 00
+ //	target: retf                   cb
+ //
+ // The program's copy holds the offsets given.
+-func tabled(t *testing.T, table, entry byte) Verdict {
++func tabled16(t *testing.T, table, entry byte) Verdict {
+ 	t.Helper()
+ 	seg1 := make([]byte, 0x80)
+ 	copy(seg1[0x10:], []byte{0x2e, 0xff, 0xa7, table, 0, entry, 0, 0xcb})
+@@ -34,7 +34,7 @@ func tabled(t *testing.T, table, entry byte) Verdict {
+ }
+ 
+ func TestSixteenBitAJumpTableInTheFunctionIsResolved(t *testing.T) {
+-	v := tabled(t, 0x15, 0x17)
++	v := tabled16(t, 0x15, 0x17)
+ 	if !v.Same || v.Resolved != 2 || v.Masked != 0 {
+ 		t.Fatalf("verdict %+v", v)
+ 	}
+@@ -43,7 +43,7 @@ func TestSixteenBitAJumpTableInTheFunctionIsResolved(t *testing.T) {
+ func TestSixteenBitAWrongJumpTableOffsetIsDifferent(t *testing.T) {
+ 	for name, at := range map[string][2]byte{"the table": {0x16, 0x17}, "an entry": {0x15, 0x16}} {
+ 		t.Run(name, func(t *testing.T) {
+-			v := tabled(t, at[0], at[1])
++			v := tabled16(t, at[0], at[1])
+ 			if v.Same || !strings.Contains(v.Reason, "own code") {
+ 				t.Fatalf("verdict %+v", v)
+ 			}
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+index 7176d0a..6e19245 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac.go
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -255,6 +255,10 @@ func (p Program) Adopt(export, flags string) string {
+ 	// A name whose address is taken and converted is an array of what it was converted to; one read as an int is an int.
+ 	arrays := map[string]string{}
+ 	for n := range data {
++		// Most names are not in this body, and each costs compiled expressions.
++		if !strings.Contains(body, n) {
++			continue
++		}
+ 		q := regexp.QuoteMeta(n)
+ 		body = regexp.MustCompile(`\*\(int \*\)&`+q+`\b`).ReplaceAllString(body, n)
+ 		// An array only when the address is all that is ever taken of it: not read through, and never named bare.
+@@ -275,6 +279,10 @@ func (p Program) Adopt(export, flags string) string {
+ 		return w
+ 	})
+ 	for n, segment := range data {
++		// Most names are not in this body, and each costs compiled expressions.
++		if !strings.Contains(body, n) {
++			continue
++		}
+ 		if segment != p.DGroup {
+ 			q := regexp.QuoteMeta(n)
+ 			body = regexp.MustCompile(`\((\w+) \*\)(&?`+q+`\b)`).ReplaceAllString(body, "(${1} __far *)${2}")
+-- 
+2.43.0
+

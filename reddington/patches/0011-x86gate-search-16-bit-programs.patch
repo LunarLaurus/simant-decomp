@@ -1,7 +1,7 @@
-From f9a5dece3d50aa47373c5b7fb67606ea552b7503 Mon Sep 17 00:00:00 2001
+From eed2edadce84531a084c991fe7db533768308719 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 22:51:28 +0000
-Subject: [PATCH] x86gate: search 16-bit programs
+Subject: [PATCH 11/25] x86gate: search 16-bit programs
 
 search read only PE targets, and the C parser stopped at __far, __near and a static inline helper. A 16-bit target is
 now searched by gating each spelling, one compile each, as many at a time as there are processors. The verdict does not
@@ -19,10 +19,10 @@ say where the differences are, so the rewrites are not aimed.
  create mode 100644 internal/csrc/sixteen_test.go
 
 diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go
-index ac1789d..3c00a2f 100644
+index 8db20de..13e398d 100644
 --- a/cmd/reddington-x86gate/search.go
 +++ b/cmd/reddington-x86gate/search.go
-@@ -69,6 +69,9 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+@@ -82,6 +82,9 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
  	}
  	// The sources are read before the working directory changes.
  	work := draftsOf(fns)
@@ -282,7 +282,7 @@ index 1a3608d..658e441 100644
 +// Segmented reports whether the target is a 16-bit program, whose functions have segment:offset addresses.
 +func Segmented(target string) bool { return isNE(target) }
 diff --git a/internal/csrc/parse.go b/internal/csrc/parse.go
-index 8633092..3a5d408 100644
+index 8f6c5a8..31eaa56 100644
 --- a/internal/csrc/parse.go
 +++ b/internal/csrc/parse.go
 @@ -17,7 +17,7 @@ var tokenRE = regexp.MustCompile(`^(?:([A-Za-z_]\w*)|(0[xX][0-9a-fA-F]+[uUlL]*|\
@@ -303,7 +303,7 @@ index 8633092..3a5d408 100644
  	case body > 0 && p.toks[body-1].text == ")":
  		if f.Func != nil {
  			p.fail("a second function")
-@@ -245,6 +247,16 @@ func (p *parser) item(f *File) {
+@@ -255,6 +257,16 @@ func (p *parser) item(f *File) {
  	p.at = end + 1
  }
  
@@ -320,7 +320,7 @@ index 8633092..3a5d408 100644
  // plain is a global or a prototype; whatever does not have that shape is kept as written.
  func (p *parser) plain(start, end int) *Item {
  	raw := &Item{Kind: Raw, Text: p.src[p.toks[start].start:p.toks[end].end]}
-@@ -354,7 +366,7 @@ func (p *parser) typeName(pointerToFunction bool) string {
+@@ -364,7 +376,7 @@ func (p *parser) typeName(pointerToFunction bool) string {
  		p.fail("%q where a type belongs", p.cur().text)
  	}
  	ty, stars := strings.Join(words, " "), ""
@@ -329,7 +329,7 @@ index 8633092..3a5d408 100644
  		stars += p.cur().text
  		p.at++
  	}
-@@ -395,7 +407,16 @@ func (p *parser) typeName(pointerToFunction bool) string {
+@@ -405,7 +417,16 @@ func (p *parser) typeName(pointerToFunction bool) string {
  }
  
  func isTag(w string) bool       { return w == "struct" || w == "union" || w == "enum" || w == "class" }

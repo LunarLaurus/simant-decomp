@@ -1,8 +1,8 @@
-From 379b6b832efb248ca559bd2dbe82796588e076c8 Mon Sep 17 00:00:00 2001
+From 0e8da662ed13ba4dbcab598b911390b3bc25c346 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 01:08:45 +0000
-Subject: [PATCH] x86gate: a compile failure names the compiler's first error,
- not its banner
+Subject: [PATCH 17/25] x86gate: a compile failure names the compiler's first
+ error, not its banner
 
 ---
  internal/adapters/x86/gate/compileerror_test.go | 15 +++++++++++++++

@@ -1,8 +1,8 @@
-From 7c42d0a601335243f2a8aaedd47c09fcd16ec02e Mon Sep 17 00:00:00 2001
+From 2d2c71682a70b8697406fa74fc7d1a6d1ac7cdd5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 21:31:15 +0000
-Subject: [PATCH] feat: Read segment:offset from fn_ and g_ names in 16-bit
- functions
+Subject: [PATCH 09/25] feat: Read segment:offset from fn_ and g_ names in
+ 16-bit functions
 
 ---
  internal/adapters/x86/gate/gate16.go       | 31 ++++++++++++++++----

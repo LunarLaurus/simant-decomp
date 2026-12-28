@@ -1,8 +1,8 @@
-From bf417d842654becd966e15adce72eb9bb739faa4 Mon Sep 17 00:00:00 2001
+From fae6faca5b39703a2c36821b2c817713449ab90e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 23:13:51 +0000
-Subject: [PATCH] x86gate: open --drafted lists only the functions that have a
- source
+Subject: [PATCH 12/25] x86gate: open --drafted lists only the functions that
+ have a source
 
 A search or a regress over every attempt needs a list of the sources that exist, each with its size, its switches and
 whether it declares based externs. regress then scores a whole project in one run.
@@ -152,11 +152,11 @@ index 4442314..febf9e5 100644
 +	}
 +}
 diff --git a/docs/settings.md b/docs/settings.md
-index 965106f..6744d65 100644
+index fdae03c..fa66b79 100644
 --- a/docs/settings.md
 +++ b/docs/settings.md
-@@ -345,6 +345,7 @@ changed on the way, but anyone on the network can read them. project.repo always
- | x86gate.max_rounds | --max-rounds | REDDINGTON_X86GATE_MAX_ROUNDS | 32 | integer | the most candidates of each function to try |
+@@ -350,6 +350,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.min_score | --min-score | REDDINGTON_X86GATE_MIN_SCORE | 60 | integer | basedon: the least score, in percent, of the matched function a draft is written from |
  | x86gate.moved_blocks | --moved-blocks | flag only: a gate strictness: the environment must not loosen a verdict | empty | boolean | compare a function that is not SAME again, following blocks a tool moved after linking; an equal one is SAME-MOVED, never SAME, and exits 4 |
  | x86gate.obj_format | --obj-format | flag only: it selects what the gate compares | empty | string | omf (Borland, the default) or coff (MSVC); a --compiler profile implies it |
 +| x86gate.open_drafted | --drafted | flag only: a per-run mode | empty | boolean | open: a 16-bit program: list only the functions that have a source already, with its header's switches |
@@ -253,10 +253,10 @@ index 0ca3bc0..7a6685d 100644
  	if _, err := gate.ParseFunctions([]byte(text)); err != nil {
  		return "", 0, fmt.Errorf("the list is not one the gate loads: %w", err)
 diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
-index 76c83d7..45fa34c 100644
+index fa963b2..dae4ca0 100644
 --- a/internal/settings/catalog_x86gate.go
 +++ b/internal/settings/catalog_x86gate.go
-@@ -217,6 +217,9 @@ var (
+@@ -241,6 +241,9 @@ var (
  	// X86KeepMarks keeps the with-parent marks of the open list on disk.
  	X86KeepMarks = define(Spec{Key: "x86gate.keep_marks", Command: "reddington-x86gate", Flag: "keep-marks", Kind: KindBool,
  		FlagOnly: "a per-run mode", Help: "open: take the lease = with-parent marks from the file on disk instead of reading the program, so a check needs no program"})

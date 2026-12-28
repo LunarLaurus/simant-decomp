@@ -1,7 +1,8 @@
-From bca519a10ecde1aa1d295d7b481dd65cc5175d58 Mon Sep 17 00:00:00 2001
+From ede987ce71c9d73d1f9756c2d0617284cf05bbac Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 23:33:07 +0000
-Subject: [PATCH] permute: search splits every joined test before it guesses
+Subject: [PATCH 15/25] permute: search splits every joined test before it
+ guesses
 
 split-condition is applied at random, one site at a time, so a function whose compiler keeps each test apart needs
 several lucky choices. One spelling with every leaving "||" split is now tried with the drafts.
@@ -13,7 +14,7 @@ several lucky choices. One spelling with every leaving "||" split is now tried w
  create mode 100644 internal/permute/seed_test.go
 
 diff --git a/internal/permute/rewrites.go b/internal/permute/rewrites.go
-index 00e9db2..03f1c9c 100644
+index 5c80788..43947bc 100644
 --- a/internal/permute/rewrites.go
 +++ b/internal/permute/rewrites.go
 @@ -621,6 +621,25 @@ func splitCondition(c *change) bool {
@@ -43,10 +44,10 @@ index 00e9db2..03f1c9c 100644
  func flipIf(c *change) bool {
  	rest := func(p place) int {
 diff --git a/internal/permute/search.go b/internal/permute/search.go
-index 3e9fb08..c609f5e 100644
+index 8497f62..8760087 100644
 --- a/internal/permute/search.go
 +++ b/internal/permute/search.go
-@@ -223,6 +223,12 @@ func Search(o Options, drafts []*csrc.File, compile Compile) (Result, error) {
+@@ -268,6 +268,12 @@ func Search(o Options, drafts []*csrc.File, compile Compile) (Result, error) {
  			tidy(c.f)
  			first = add(first, c.f)
  		}

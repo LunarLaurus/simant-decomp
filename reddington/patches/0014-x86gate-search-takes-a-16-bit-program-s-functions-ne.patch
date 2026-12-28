@@ -1,8 +1,8 @@
-From 14656ebbcba96dd518c1484872d49072d55ff943 Mon Sep 17 00:00:00 2001
+From 6d4f2e98a18c3b27aa5155354cfb9e0cd00bf3bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 23:20:38 +0000
-Subject: [PATCH] x86gate: search takes a 16-bit program's functions nearest
- first, under the best of its switch sets
+Subject: [PATCH 14/25] x86gate: search takes a 16-bit program's functions
+ nearest first, under the best of its switch sets
 
 ---
  cmd/reddington-x86gate/search.go        |  2 +-
@@ -11,10 +11,10 @@ Subject: [PATCH] x86gate: search takes a 16-bit program's functions nearest
  3 files changed, 123 insertions(+), 4 deletions(-)
 
 diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go
-index 3c00a2f..02546be 100644
+index 13e398d..3087a91 100644
 --- a/cmd/reddington-x86gate/search.go
 +++ b/cmd/reddington-x86gate/search.go
-@@ -70,7 +70,7 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+@@ -83,7 +83,7 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
  	// The sources are read before the working directory changes.
  	work := draftsOf(fns)
  	if gate.Segmented(cfg.Target) {

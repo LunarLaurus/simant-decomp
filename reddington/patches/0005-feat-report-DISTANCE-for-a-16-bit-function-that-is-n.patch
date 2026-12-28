@@ -1,7 +1,8 @@
-From c013e31768a53a98f88bb368688d4239778bcd01 Mon Sep 17 00:00:00 2001
+From 8e7db9681243620b59077ab81b43bec2946b1d90 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 20:02:26 +0000
-Subject: [PATCH] feat: report DISTANCE for a 16-bit function that is not SAME
+Subject: [PATCH 05/25] feat: report DISTANCE for a 16-bit function that is not
+ SAME
 
 Gap: the 16-bit gate printed no DISTANCE, so a nearer attempt at a
 function could not be told from a worse one.

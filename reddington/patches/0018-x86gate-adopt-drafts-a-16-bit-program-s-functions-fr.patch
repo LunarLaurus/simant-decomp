@@ -1,12 +1,12 @@
-From eaccbfa12e64715b45698cfac4c865c5c06116b9 Mon Sep 17 00:00:00 2001
+From 46c756fd8ebb4d0efdb048f74c619137c91003de Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 01:08:45 +0000
-Subject: [PATCH] x86gate: adopt drafts a 16-bit program's functions from
+Subject: [PATCH 18/25] x86gate: adopt drafts a 16-bit program's functions from
  Ghidra's C
 
 ---
- cmd/reddington-x86gate/adopt.go               | 107 ++++++++
- cmd/reddington-x86gate/adopt_test.go          |  52 ++++
+ cmd/reddington-x86gate/adopt16.go             | 107 ++++++++
+ cmd/reddington-x86gate/adopt16_test.go        |  52 ++++
  cmd/reddington-x86gate/main.go                |   2 +
  docs/settings.md                              |   1 +
  internal/adapters/x86/ghidrac/ghidrac.go      | 231 ++++++++++++++++++
@@ -15,17 +15,17 @@ Subject: [PATCH] x86gate: adopt drafts a 16-bit program's functions from
  internal/settings/catalog_x86gate.go          |   3 +
  scripts/ghidra/ExportNamedC.java              |  88 +++++++
  9 files changed, 690 insertions(+)
- create mode 100644 cmd/reddington-x86gate/adopt.go
- create mode 100644 cmd/reddington-x86gate/adopt_test.go
+ create mode 100644 cmd/reddington-x86gate/adopt16.go
+ create mode 100644 cmd/reddington-x86gate/adopt16_test.go
  create mode 100644 internal/adapters/x86/ghidrac/ghidrac.go
  create mode 100644 internal/adapters/x86/ghidrac/ghidrac_test.go
  create mode 100644 scripts/ghidra/ExportNamedC.java
 
-diff --git a/cmd/reddington-x86gate/adopt.go b/cmd/reddington-x86gate/adopt.go
+diff --git a/cmd/reddington-x86gate/adopt16.go b/cmd/reddington-x86gate/adopt16.go
 new file mode 100644
-index 0000000..9d65613
+index 0000000..2f7c48c
 --- /dev/null
-+++ b/cmd/reddington-x86gate/adopt.go
++++ b/cmd/reddington-x86gate/adopt16.go
 @@ -0,0 +1,107 @@
 +package main
 +
@@ -48,11 +48,11 @@ index 0000000..9d65613
 +// adoptFlags are the switches a draft's header names; a search with --also tries others.
 +const adoptFlags = "/AM /G2 /Ox /Gs"
 +
-+// runAdopt writes a first draft for each function of a 16-bit program that has a decompiler's export and no source: the
++// runAdopt16 writes a first draft for each function of a 16-bit program that has a decompiler's export and no source: the
 +// export of scripts/ghidra/ExportNamedC.java, with its addresses named from the .SYM file and its types made the
 +// compiler's. Drafts are not matches: `open --drafted` lists them and `search` and the gate judge them.
-+func runAdopt(args []string, stdout, stderr io.Writer) int {
-+	flags := flag.NewFlagSet("reddington-x86gate adopt", flag.ContinueOnError)
++func runAdopt16(args []string, stdout, stderr io.Writer) int {
++	flags := flag.NewFlagSet("reddington-x86gate adopt16", flag.ContinueOnError)
 +	flags.SetOutput(io.Discard)
 +	set := settings.New(flags, settings.ProcessEnv)
 +	target := set.String(settings.Target)
@@ -61,12 +61,12 @@ index 0000000..9d65613
 +	sources := set.String(settings.X86OpenSourceDir)
 +	out := set.String(settings.X86Out)
 +	if err := set.Parse(args); err != nil {
-+		return usageError(stderr, "adopt: "+err.Error())
++		return usageError(stderr, "adopt16: "+err.Error())
 +	}
 +	if *target == "" || *symbols == "" || *from == "" || *out == "" {
 +		return usageError(stderr, "adopt needs --target, --symbols, --ghidra-c and --out")
 +	}
-+	fail := func(err error) int { return usageError(stderr, "adopt: "+err.Error()) }
++	fail := func(err error) int { return usageError(stderr, "adopt16: "+err.Error()) }
 +	data, err := os.ReadFile(*target)
 +	if err != nil {
 +		return fail(err)
@@ -131,14 +131,14 @@ index 0000000..9d65613
 +		}
 +		written++
 +	}
-+	_, _ = fmt.Fprintf(stdout, "adopt: %d drafts written, %d with a source already\n", written, had)
++	_, _ = fmt.Fprintf(stdout, "adopt16: %d drafts written, %d with a source already\n", written, had)
 +	return 0
 +}
-diff --git a/cmd/reddington-x86gate/adopt_test.go b/cmd/reddington-x86gate/adopt_test.go
+diff --git a/cmd/reddington-x86gate/adopt16_test.go b/cmd/reddington-x86gate/adopt16_test.go
 new file mode 100644
-index 0000000..775fbbb
+index 0000000..9a3bd4c
 --- /dev/null
-+++ b/cmd/reddington-x86gate/adopt_test.go
++++ b/cmd/reddington-x86gate/adopt16_test.go
 @@ -0,0 +1,52 @@
 +package main
 +
@@ -179,7 +179,7 @@ index 0000000..775fbbb
 +	var stdout, stderr bytes.Buffer
 +	c := run([]string{"adopt", "--target", "G.EXE", "--symbols", "G.SYM", "--ghidra-c", "c", "--source-dir", "src", "--out", "drafts"},
 +		&stdout, &stderr, gate.ExecRunner{})
-+	if c != 0 || !strings.Contains(stdout.String(), "adopt: 1 drafts written, 1 with a source already") {
++	if c != 0 || !strings.Contains(stdout.String(), "adopt16: 1 drafts written, 1 with a source already") {
 +		t.Fatalf("exit %d, %q %q", c, stdout.String(), stderr.String())
 +	}
 +	got, err := os.ReadFile(filepath.Join(dir, "drafts", "Todo.c"))
@@ -193,23 +193,23 @@ index 0000000..775fbbb
 +	}
 +}
 diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
-index 5da90b3..cc75f89 100644
+index 72d43ca..bd59a27 100644
 --- a/cmd/reddington-x86gate/main.go
 +++ b/cmd/reddington-x86gate/main.go
 @@ -48,6 +48,8 @@ func run(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
  			return runLibmatch(args[1:], stdout, stderr)
  		case "census":
  			return runCensus(args[1:], stdout, stderr)
-+		case "adopt":
-+			return runAdopt(args[1:], stdout, stderr)
++		case "adopt16":
++			return runAdopt16(args[1:], stdout, stderr)
  		case "twins":
  			return runTwins(args[1:], stdout, stderr)
- 		case "similar":
+ 		case "basedon":
 diff --git a/docs/settings.md b/docs/settings.md
-index 6744d65..988853c 100644
+index fa66b79..acbf4a5 100644
 --- a/docs/settings.md
 +++ b/docs/settings.md
-@@ -326,6 +326,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+@@ -330,6 +330,7 @@ changed on the way, but anyone on the network can read them. project.repo always
  | x86gate.functions_sha256 | --functions-sha256 | flag only: a pin: it belongs to the command that verifies | empty | string | pinned SHA-256 of the function list; a different file is refused |
  | x86gate.furthest | --furthest | REDDINGTON_X86GATE_FURTHEST | 45 | integer | search: the largest distance from the target a draft is worth searching from |
  | x86gate.ghidra | --ghidra | REDDINGTON_X86GATE_GHIDRA | ghidra_functions.txt for map, none for scaffold | string | the function start list exported from Ghidra |
@@ -666,39 +666,39 @@ index 0000000..90dd07b
 +	}
 +}
 diff --git a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
-index d93c09e..6a4a155 100644
+index 376960b..b993f6b 100644
 --- a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
 +++ b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
 @@ -28,6 +28,7 @@ section the first time you use a command in a session.
  | read a Borland type descriptor | `typeinfo` |
  | match getters, setters, wrappers, constructors and destructors | `rounds` (`seeds` writes one round of it) |
  | match code that equals a matched function except for addresses | `twins` |
-+| draft a 16-bit program's unwritten functions from Ghidra's C | `adopt` |
++| draft a 16-bit program's unwritten functions from Ghidra's C | `adopt16` |
  | find the matched source to learn from | `similar` |
+ | write drafts from the closest matched source, then `search` them | `basedon` |
  | get a first source for any other function | `draft` |
- | find handwritten functions and write their assembler sources | `asm` |
 diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
-index 45fa34c..5541d54 100644
+index dae4ca0..d7e709f 100644
 --- a/internal/settings/catalog_x86gate.go
 +++ b/internal/settings/catalog_x86gate.go
-@@ -220,6 +220,9 @@ var (
+@@ -244,6 +244,9 @@ var (
  	// X86OpenDrafted lists only the functions that have a source.
  	X86OpenDrafted = define(Spec{Key: "x86gate.open_drafted", Command: "reddington-x86gate", Flag: "drafted", Kind: KindBool,
  		FlagOnly: "a per-run mode", Help: "open: a 16-bit program: list only the functions that have a source already, with its header's switches"})
 +	// X86GhidraC is the folder of a decompiler's export.
 +	X86GhidraC = define(Spec{Key: "x86gate.ghidra_c", Command: "reddington-x86gate", Flag: "ghidra-c", FlagOnly: "a per-run argument",
-+		Help: "adopt: the folder scripts/ghidra/ExportNamedC.java wrote, a .c file per function"})
++		Help: "adopt16: the folder scripts/ghidra/ExportNamedC.java wrote, a .c file per function"})
  	// X86Refresh refreshes a scaffolded project.
  	X86Refresh = define(Spec{Key: "x86gate.refresh", Command: "reddington-x86gate", Flag: "refresh", FlagOnly: "a per-run argument",
  		Help: "a scaffolded project: write the template's own files again from its record"})
 diff --git a/scripts/ghidra/ExportNamedC.java b/scripts/ghidra/ExportNamedC.java
 new file mode 100644
-index 0000000..6abc6ea
+index 0000000..fdc4465
 --- /dev/null
 +++ b/scripts/ghidra/ExportNamedC.java
 @@ -0,0 +1,88 @@
 +// Names the functions and globals of a 16-bit program from its .SYM file and writes each function's decompiled C to a
-+// file, for `reddington-x86gate adopt --ghidra-c`. Arguments: the .SYM file and the output folder, which must exist.
++// file, for `reddington-x86gate adopt16 --ghidra-c`. Arguments: the .SYM file and the output folder, which must exist.
 +// Usage: analyzeHeadless PROJECTDIR NAME -import GAME.EXE -scriptPath scripts/ghidra -postScript ExportNamedC.java GAME.SYM OUT
 +// @category Reddington
 +import ghidra.app.decompiler.DecompInterface;

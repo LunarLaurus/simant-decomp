@@ -1,7 +1,8 @@
-From 266d71fe259676eadf3d09c2a1c0e1c976f8fd64 Mon Sep 17 00:00:00 2001
+From 789222c8fd763b5acf70acd39bda92ccceb98a75 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 17:08:26 +0000
-Subject: [PATCH] fix: Check a 16-bit function's offsets into its own code
+Subject: [PATCH 03/25] fix: Check a 16-bit function's offsets into its own
+ code
 
 A switch's jump table and its entries are offsets into the function
 itself. The 16-bit gate refused them. It now requires the program to name

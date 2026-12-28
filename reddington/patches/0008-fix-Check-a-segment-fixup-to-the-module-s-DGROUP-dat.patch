@@ -1,8 +1,8 @@
-From e119d3b3022e29e7561bbc8fbd42dd4e2762ae10 Mon Sep 17 00:00:00 2001
+From 3d5045b38894c0ce02fb5ac504c362604d72854a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 21:27:44 +0000
-Subject: [PATCH] fix: Check a segment fixup to the module's DGROUP data in
- 16-bit functions
+Subject: [PATCH 08/25] fix: Check a segment fixup to the module's DGROUP data
+ in 16-bit functions
 
 ---
  internal/adapters/x86/gate/dgroupsel_test.go | 44 ++++++++++++++++++++

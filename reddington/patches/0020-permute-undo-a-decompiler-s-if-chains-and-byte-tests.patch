@@ -1,8 +1,8 @@
-From 1e4dc7b8120be4aa77b65adfc4713a32bbf2ed5d Mon Sep 17 00:00:00 2001
+From a3b90095b15df70766d6f90df57db15fa9a145b6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 01:25:14 +0000
-Subject: [PATCH] permute: undo a decompiler's if chains and byte tests before
- guessing
+Subject: [PATCH 20/25] permute: undo a decompiler's if chains and byte tests
+ before guessing
 
 ---
  internal/permute/decompiled.go | 128 +++++++++++++++++++++++++++++++++
@@ -146,10 +146,10 @@ index 0000000..26636e0
 +	return made
 +}
 diff --git a/internal/permute/search.go b/internal/permute/search.go
-index c609f5e..443bca0 100644
+index 8760087..e519117 100644
 --- a/internal/permute/search.go
 +++ b/internal/permute/search.go
-@@ -223,11 +223,24 @@ func Search(o Options, drafts []*csrc.File, compile Compile) (Result, error) {
+@@ -268,11 +268,24 @@ func Search(o Options, drafts []*csrc.File, compile Compile) (Result, error) {
  			tidy(c.f)
  			first = add(first, c.f)
  		}

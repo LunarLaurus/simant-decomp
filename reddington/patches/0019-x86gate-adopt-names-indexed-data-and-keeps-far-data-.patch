@@ -1,7 +1,8 @@
-From 6e2fe59712db29f5efa16a9bcc359a75b8995836 Mon Sep 17 00:00:00 2001
+From 66ae805c4e97224ed8fb3f34a779db2180595462 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 01:23:50 +0000
-Subject: [PATCH] x86gate: adopt names indexed data and keeps far data far
+Subject: [PATCH 19/25] x86gate: adopt names indexed data and keeps far data
+ far
 
 ---
  internal/adapters/x86/ghidrac/ghidrac.go      | 40 ++++++++++++++++++

@@ -1,7 +1,7 @@
-From 441b550fc32156f77b91f4c5eb24c569a7de675e Mon Sep 17 00:00:00 2001
+From 61e5bc0990934232ae12d0ad440c231069a47b63 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 01:46:22 +0000
-Subject: [PATCH] x86gate: adopt types every pointer it assembles
+Subject: [PATCH 23/25] x86gate: adopt types every pointer it assembles
 
 ---
  internal/adapters/x86/ghidrac/ghidrac.go      | 17 ++++++++--

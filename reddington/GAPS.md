@@ -224,3 +224,10 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 `adopt --learn` declares data and functions as the matched sources in `--source-dir` and their headers do, and includes
 the header that defines a type it needs. `search --drafts DIR` (repeatable) adds `DIR/<name>.c` as a further draft of
 the listed function, so the decompiler's draft, the learned one and the nearest attempt so far are crossed.
+
+## The series on Reddington 0.98.0
+
+From 2026-12-28 the patches in `reddington/patches/` are one series, numbered 0001 to 0026, on upstream v0.98.0
+(`git am --3way reddington/patches/*.patch`). Numbers in the sections above keep their meaning. Upstream has its own
+`adopt` and `search --drafts` now, so ours are `adopt16` and `search --draft-dir`. 0026 adds `basedon` for a 16-bit
+program and lets its `search` write `search.csv`.

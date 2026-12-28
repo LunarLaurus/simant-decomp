@@ -1,7 +1,7 @@
-From f3bc8be8cdea4509ce59a668b894091e09fe2a8f Mon Sep 17 00:00:00 2001
+From 1fcb4434c2242dd52822c9b3f4d9d861be01d00d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 00:42:34 +0000
-Subject: [PATCH] x86gate: twins reads 16-bit programs
+Subject: [PATCH 16/25] x86gate: twins reads 16-bit programs
 
 The functions are the code symbols of the .SYM file. An address the twin differs in must be a name the donor uses, which
 is renamed, or a module's selector cell for the same segment.
@@ -350,7 +350,7 @@ index 0000000..d8675db
 +	return out
 +}
 diff --git a/docs/X86.md b/docs/X86.md
-index 0e5bec6..2d669bc 100644
+index bf83a31..fa12c32 100644
 --- a/docs/X86.md
 +++ b/docs/X86.md
 @@ -506,7 +506,7 @@ in hexadecimal, the segment numbered from 1 (`1:552a`), the same form as the fun

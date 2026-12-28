@@ -1,31 +1,31 @@
-From db784a1b46f94d4ec3dd487c16aa781d105ac04a Mon Sep 17 00:00:00 2001
+From a92bfb82b0e1d693ffdec897362c37c52c113e5e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 01:30:08 +0000
-Subject: [PATCH] x86gate: adopt calls what the system headers declare and
- includes them
+Subject: [PATCH 21/25] x86gate: adopt calls what the system headers declare
+ and includes them
 
 ---
- cmd/reddington-x86gate/adopt.go               | 16 ++++
- cmd/reddington-x86gate/adopt_test.go          | 12 ++-
+ cmd/reddington-x86gate/adopt16.go             | 16 ++++
+ cmd/reddington-x86gate/adopt16_test.go        | 12 ++-
  docs/settings.md                              |  1 +
  internal/adapters/x86/ghidrac/ghidrac.go      | 91 +++++++++++++++++++
  internal/adapters/x86/ghidrac/ghidrac_test.go | 35 +++++++
  internal/settings/catalog_x86gate.go          |  3 +
  6 files changed, 154 insertions(+), 4 deletions(-)
 
-diff --git a/cmd/reddington-x86gate/adopt.go b/cmd/reddington-x86gate/adopt.go
-index 9d65613..971766b 100644
---- a/cmd/reddington-x86gate/adopt.go
-+++ b/cmd/reddington-x86gate/adopt.go
-@@ -31,6 +31,7 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+diff --git a/cmd/reddington-x86gate/adopt16.go b/cmd/reddington-x86gate/adopt16.go
+index 2f7c48c..3ee64a2 100644
+--- a/cmd/reddington-x86gate/adopt16.go
++++ b/cmd/reddington-x86gate/adopt16.go
+@@ -31,6 +31,7 @@ func runAdopt16(args []string, stdout, stderr io.Writer) int {
  	from := set.String(settings.X86GhidraC)
  	sources := set.String(settings.X86OpenSourceDir)
  	out := set.String(settings.X86Out)
 +	headers := set.List(settings.X86SystemHeader)
  	if err := set.Parse(args); err != nil {
- 		return usageError(stderr, "adopt: "+err.Error())
+ 		return usageError(stderr, "adopt16: "+err.Error())
  	}
-@@ -81,6 +82,21 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+@@ -81,6 +82,21 @@ func runAdopt16(args []string, stdout, stderr io.Writer) int {
  	if err := os.MkdirAll(*out, 0o750); err != nil {
  		return fail(err)
  	}
@@ -47,10 +47,10 @@ index 9d65613..971766b 100644
  	written, had := 0, 0
  	for _, name := range functions {
  		file := filepath.Base(name) + ".c"
-diff --git a/cmd/reddington-x86gate/adopt_test.go b/cmd/reddington-x86gate/adopt_test.go
-index 775fbbb..32a0e33 100644
---- a/cmd/reddington-x86gate/adopt_test.go
-+++ b/cmd/reddington-x86gate/adopt_test.go
+diff --git a/cmd/reddington-x86gate/adopt16_test.go b/cmd/reddington-x86gate/adopt16_test.go
+index 9a3bd4c..528cae1 100644
+--- a/cmd/reddington-x86gate/adopt16_test.go
++++ b/cmd/reddington-x86gate/adopt16_test.go
 @@ -24,7 +24,8 @@ func TestAdoptDraftsTheFunctionsThatHaveNoSource(t *testing.T) {
  		}),
  		"src/Done.c": []byte("// 1:0000 MATCH flags=/Ox size=4\n"),
@@ -68,7 +68,7 @@ index 775fbbb..32a0e33 100644
 -	c := run([]string{"adopt", "--target", "G.EXE", "--symbols", "G.SYM", "--ghidra-c", "c", "--source-dir", "src", "--out", "drafts"},
 +	c := run([]string{"adopt", "--target", "G.EXE", "--symbols", "G.SYM", "--ghidra-c", "c", "--source-dir", "src", "--out", "drafts", "--system-header", "h/SYS.H"},
  		&stdout, &stderr, gate.ExecRunner{})
- 	if c != 0 || !strings.Contains(stdout.String(), "adopt: 1 drafts written, 1 with a source already") {
+ 	if c != 0 || !strings.Contains(stdout.String(), "adopt16: 1 drafts written, 1 with a source already") {
  		t.Fatalf("exit %d, %q %q", c, stdout.String(), stderr.String())
  	}
  	got, err := os.ReadFile(filepath.Join(dir, "drafts", "Todo.c"))
@@ -86,10 +86,10 @@ index 775fbbb..32a0e33 100644
  		t.Error("a function with a source was drafted again")
  	}
 diff --git a/docs/settings.md b/docs/settings.md
-index 988853c..9a5665f 100644
+index acbf4a5..4b429b4 100644
 --- a/docs/settings.md
 +++ b/docs/settings.md
-@@ -365,6 +365,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+@@ -372,6 +372,7 @@ changed on the way, but anyone on the network can read them. project.repo always
  | x86gate.symbols | --symbols | flag only: it selects what the gate compares | empty | string | symbol map used to resolve calls and globals: TOML of names and addresses, or a 16-bit program's .SYM file |
  | x86gate.symbols_from_names | --symbols-from-names | flag only: it selects what the gate compares | empty | boolean | resolve fixup targets named fn_XXXXXXXX or g_XXXXXXXX to that address |
  | x86gate.symbols_sha256 | --symbols-sha256 | flag only: a pin: it belongs to the command that verifies | empty | string | pinned SHA-256 of the symbol map; a different file is refused |
@@ -264,16 +264,16 @@ index 1313951..405042f 100644
 +	}
 +}
 diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
-index 5541d54..89a9e15 100644
+index d7e709f..6576c98 100644
 --- a/internal/settings/catalog_x86gate.go
 +++ b/internal/settings/catalog_x86gate.go
-@@ -223,6 +223,9 @@ var (
+@@ -247,6 +247,9 @@ var (
  	// X86GhidraC is the folder of a decompiler's export.
  	X86GhidraC = define(Spec{Key: "x86gate.ghidra_c", Command: "reddington-x86gate", Flag: "ghidra-c", FlagOnly: "a per-run argument",
- 		Help: "adopt: the folder scripts/ghidra/ExportNamedC.java wrote, a .c file per function"})
+ 		Help: "adopt16: the folder scripts/ghidra/ExportNamedC.java wrote, a .c file per function"})
 +	// X86SystemHeader are the system headers a draft may include.
 +	X86SystemHeader = define(Spec{Key: "x86gate.system_header", Command: "reddington-x86gate", Flag: "system-header", Kind: KindList,
-+		FlagOnly: "a per-run argument", Help: "adopt: a system header of the compiler's time, such as WINDOWS.H; a draft calls what it declares by its own name and includes it; repeatable"})
++		FlagOnly: "a per-run argument", Help: "adopt16: a system header of the compiler's time, such as WINDOWS.H; a draft calls what it declares by its own name and includes it; repeatable"})
  	// X86Refresh refreshes a scaffolded project.
  	X86Refresh = define(Spec{Key: "x86gate.refresh", Command: "reddington-x86gate", Flag: "refresh", FlagOnly: "a per-run argument",
  		Help: "a scaffolded project: write the template's own files again from its record"})
