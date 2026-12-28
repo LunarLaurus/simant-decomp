@@ -3,7 +3,7 @@
 // the program keeps pattern in DI and takes the minimum with top from memory
 // OPEN: DIFFERENT size differs: the object's function "_GPatBox" is 188 bytes, declared 205
 // OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=36 size=17 slots=4 regs_local=5 regs_eval=7 bytes=146 (patch 0005)
+// DISTANCE order=34 size=17 slots=4 regs_local=6 regs_eval=6 bytes=146 (patch 0005)
 #include "winapi.h"
 #define min(a, b) (((a) < (b)) ? (a) : (b))
 #define max(a, b) (((a) > (b)) ? (a) : (b))
@@ -32,11 +32,13 @@ static __inline HANDLE Brush(int color)
 
 void GPatBox(int left, int top, int right, int bottom, int color)
 {
-    RECT r;
+    int v1;
     HANDLE v0;
+    RECT r;
 
-    r.left = min(right, left);
-    r.right = max(right, left) + 1;
+    v1 = left;
+    r.left = min(right, v1);
+    r.right = max(right, v1) + 1;
     r.bottom = max(bottom, top) + 1;
     FillRect(clipDC, &r, v0 = Brush(color));
     DeleteObject(v0);
