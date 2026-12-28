@@ -303,3 +303,27 @@ source = "src/simantw/asm/PlotMonoLine.asm"
 address = "4:71a7"
 size = 431
 flags = "/Mx"
+
+[[function]]
+name = "CopyChar"
+symbol = "_CopyChar"
+source = "src/simantw/asm/CopyChar.asm"
+address = "4:6c62"
+size = 72
+flags = "/Mx"
+
+[[function]]
+name = "ConvertMonoToTandy"
+symbol = "_ConvertMonoToTandy"
+source = "src/simantw/asm/ConvertMonoToTandy.asm"
+address = "7:f7cf"
+size = 119
+flags = "/Mx"
+
+[[function]]
+name = "InitTree"
+symbol = "_InitTree"
+source = "src/simantw/asm/InitTree.asm"
+address = "7:a858"
+size = 28
+flags = "/Mx"
