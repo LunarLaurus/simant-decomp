@@ -1,0 +1,88 @@
+From 5a4c846eee5d6e2da2c3b125634fd0a9e9270fda Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 16:28:43 +0000
+Subject: [PATCH] search: a local for a far value is near, and a byte may be
+ held as an int
+
+---
+ internal/permute/rewrites.go      | 10 ++++++++++
+ internal/permute/rewrites_test.go | 31 +++++++++++++++++++++++++++++++
+ 2 files changed, 41 insertions(+)
+
+diff --git a/internal/permute/rewrites.go b/internal/permute/rewrites.go
+index 4f64a34..a1a36f7 100644
+--- a/internal/permute/rewrites.go
++++ b/internal/permute/rewrites.go
+@@ -3,6 +3,7 @@ package permute
+ import (
+ 	mathbits "math/bits"
+ 	"math/rand"
++	"regexp"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
+@@ -389,6 +390,9 @@ func splitVariable(c *change) bool {
+ 	return true
+ }
+ 
++// reachRE finds the words of a type that say where an object is, not what it holds.
++var reachRE = regexp.MustCompile(`\s*\b(__far|__near|__huge|__based\(__segname\("\w+"\)\)|const)`)
++
+ // nameValue: an expression gets a variable, in front of the statement that uses it.
+ func nameValue(c *change) bool {
+ 	s, ok := c.pickSlot(func(s slot) bool {
+@@ -419,6 +423,12 @@ func nameValue(c *change) bool {
+ 	if ty == "void" || strings.Contains(ty, "(") {
+ 		return false
+ 	}
++	if !strings.Contains(ty, "*") { // how the table is reached says nothing about a variable that holds one of its values
++		ty = strings.TrimSpace(reachRE.ReplaceAllString(ty, ""))
++	}
++	if strings.HasSuffix(ty, "char") && c.one(2) {
++		ty = "int"
++	}
+ 	*s.at = csrc.N(n)
+ 	if c.one(2) { // and where the same value is read later in the same list
+ 		for i := s.in.at; i < len(*s.in.list); i++ {
+diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
+index 3bba498..c76eac3 100644
+--- a/internal/permute/rewrites_test.go
++++ b/internal/permute/rewrites_test.go
+@@ -363,3 +363,34 @@ func TestNameValueReachesIntoTheArmsOfTheStatement(t *testing.T) {
+ 	}
+ 	t.Errorf("name-value never made\n%s\nof\n%s", want, from)
+ }
++
++// A value read from a far table is near once it has a variable, and a byte read into one is often held as an int.
++func TestNameValueDeclaresAPlainLocalForAFarByte(t *testing.T) {
++	const tables = "extern unsigned char __far g_00430000[];\nint fn_00401000(int a) { "
++	from := parsed(t, tables+"if (g_00430000[a] > a) { return g_00430000[a]; } return 0; }")
++	var w rewrite
++	for _, x := range table {
++		if x.name == "name-value" {
++			w = x
++		}
++	}
++	r, got := rand.New(rand.NewSource(1)), map[string]bool{}
++	for i := 0; i < 600; i++ {
++		x := &change{f: from.Clone(), r: r}
++		if w.tree(x) {
++			tidy(x.f)
++			got[x.f.String()] = true
++		}
++	}
++	for _, typ := range []string{"unsigned char", "int"} {
++		want := parsed(t, tables+typ+" v0; v0 = g_00430000[a]; if (v0 > a) { return v0; } return 0; }").String()
++		if !got[want] {
++			t.Errorf("name-value never made\n%s", want)
++		}
++	}
++	for s := range got {
++		if strings.Contains(s, "__far v0") {
++			t.Fatalf("a local was declared far:\n%s", s)
++		}
++	}
++}
+-- 
+2.43.0
+

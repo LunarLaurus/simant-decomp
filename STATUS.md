@@ -274,3 +274,4 @@ read 16-bit programs; on the current list it finds nothing left to copy.
   (24.2 percent). Some digging functions repeat a body as a `static __inline` helper, as the program does.
 - 2026-12-28, later: 729 of 1,137 SIMANTW functions read SAME (685 C, 44 assembly), 77,174 of 316,647 bytes
   (24.4 percent). A map value read once into a local decides which segment sits in DS (patch 0055 lets `search` try it).
+- 2026-12-28: paused at the maintainer's call, short of the 100 percent aim. See `docs/HANDOVER.md`.

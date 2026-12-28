@@ -391,5 +391,17 @@ makes that change in search.
 of the statement. C 7.0 compiles `v = table[x][y]; if (v > best) best = v;` differently from two reads: the single
 read decides which segment goes in DS. That form matched `GetExitDirB` and `GetExitDirR` (found by hand).
 
-Known limit, not patched: `search` can score an attempt nearer after `drop-statement` has removed real code (seen on
-an empty loop body). Read a nearest attempt before keeping it.
+## A local made for a far value was declared far (patch 0056)
+
+`name-value` gave the new variable the array's type, `__far` included, and never held a byte as an `int`.
+
+## Open: `search` does not try every single change of a draft
+
+`name-value` makes the matching `GetExitDirB` source from the near draft: change 45 of the 60 it can make, and the
+gate reads it `SAME`. `search` did not reach it in 4,436 spellings (`--shake 4000 --close 20`; distance 1089.5 to
+637.0). Likely fix (not tried): compile every single change of each draft before the random search starts.
+
+## Open: `search` ranks removed code as nearer
+
+On an empty loop body `drop-statement` scored nearer (distance 1089.5 to 881.8). Read any `nearest/` source
+before keeping it.

@@ -11,6 +11,8 @@ You need your own copy of the game. This repository holds no game files and no c
 Director projector, 1998-12-02); it carries a Director movie and starts `Setup.EXE` or `SIMANTW.EXE`. It is counted
 as a third party's module, apart from the game.
 
+Decomp work is paused: start with `docs/HANDOVER.md`.
+
 See `STATUS.md`: 496 of the 622 functions Ghidra finds in `SIMANT.EXE` give `SAME` in the Reddington gate.
 Every one is plain C++: no inline assembly, no bytes written as data, no fixed addresses, no padding to steer
 the layout. A function or global that is not written yet is named after its address (`fn_00405a45`,
