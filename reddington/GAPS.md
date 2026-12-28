@@ -217,4 +217,10 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 ## Ghidra drafts lost far data, Windows prototypes and segments
 
 - Patches: `0019-x86gate-adopt-far-data.patch`, `0021-x86gate-adopt-headers.patch` (`--system-header`; the headers stay
-  outside the repository) `0022-x86gate-adopt-leftovers.patch` and `0023-x86gate-adopt-built-pointers.patch`, applied in number order.
+  outside the repository) `0022-x86gate-adopt-leftovers.patch` `0023-x86gate-adopt-built-pointers.patch` and `0024-x86gate-adopt-learn-search-drafts.patch`, applied in number order.
+
+## 0024: drafts learn from the matched sources, and the search takes several drafts of a function
+
+`adopt --learn` declares data and functions as the matched sources in `--source-dir` and their headers do, and includes
+the header that defines a type it needs. `search --drafts DIR` (repeatable) adds `DIR/<name>.c` as a further draft of
+the listed function, so the decompiler's draft, the learned one and the nearest attempt so far are crossed.

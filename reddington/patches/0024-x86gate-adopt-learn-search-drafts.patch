@@ -1,0 +1,522 @@
+From b4e09cf41b3897d66f8c05b1c2b7b1ca584d298a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:03:31 +0000
+Subject: [PATCH] x86gate: adopt learns from matched sources, search takes
+ further drafts
+
+---
+ cmd/reddington-x86gate/adopt.go             |  32 ++++++
+ cmd/reddington-x86gate/search.go            |  41 ++++++-
+ cmd/reddington-x86gate/search16.go          |   5 +-
+ docs/settings.md                            |   2 +
+ internal/adapters/x86/ghidrac/ghidrac.go    |  49 ++++++++-
+ internal/adapters/x86/ghidrac/learn.go      | 114 ++++++++++++++++++++
+ internal/adapters/x86/ghidrac/learn_test.go |  90 ++++++++++++++++
+ internal/settings/catalog_x86gate.go        |   6 ++
+ 8 files changed, 333 insertions(+), 6 deletions(-)
+ create mode 100644 internal/adapters/x86/ghidrac/learn.go
+ create mode 100644 internal/adapters/x86/ghidrac/learn_test.go
+
+diff --git a/cmd/reddington-x86gate/adopt.go b/cmd/reddington-x86gate/adopt.go
+index 971766b..66f6957 100644
+--- a/cmd/reddington-x86gate/adopt.go
++++ b/cmd/reddington-x86gate/adopt.go
+@@ -32,6 +32,7 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 	sources := set.String(settings.X86OpenSourceDir)
+ 	out := set.String(settings.X86Out)
+ 	headers := set.List(settings.X86SystemHeader)
++	learn := set.Bool(settings.X86Learn)
+ 	if err := set.Parse(args); err != nil {
+ 		return usageError(stderr, "adopt: "+err.Error())
+ 	}
+@@ -97,6 +98,13 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 			program.Declared[upper] = d
+ 		}
+ 	}
++	if *learn {
++		known, err := learnSources(*sources, *out)
++		if err != nil {
++			return fail(err)
++		}
++		program.Known = &known
++	}
+ 	written, had := 0, 0
+ 	for _, name := range functions {
+ 		file := filepath.Base(name) + ".c"
+@@ -121,3 +129,27 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 	_, _ = fmt.Fprintf(stdout, "adopt: %d drafts written, %d with a source already\n", written, had)
+ 	return 0
+ }
++
++// learnSources reads the matched sources and headers of a folder, and copies the headers beside the drafts.
++func learnSources(dir, out string) (ghidrac.Known, error) {
++	texts := map[string]string{}
++	for _, pattern := range []string{"*.c", "*.h"} {
++		paths, err := filepath.Glob(filepath.Join(dir, pattern))
++		if err != nil {
++			return ghidrac.Known{}, err
++		}
++		for _, path := range paths {
++			raw, err := os.ReadFile(path) //nolint:gosec // G304: a source of the folder the operator names
++			if err != nil {
++				return ghidrac.Known{}, err
++			}
++			texts[filepath.Base(path)] = string(raw)
++			if pattern == "*.h" {
++				if err := os.WriteFile(filepath.Join(out, filepath.Base(path)), raw, 0o644); err != nil { //nolint:gosec // G306: a source file
++					return ghidrac.Known{}, err
++				}
++			}
++		}
++	}
++	return ghidrac.Learn(texts), nil
++}
+diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go
+index 02546be..8523f66 100644
+--- a/cmd/reddington-x86gate/search.go
++++ b/cmd/reddington-x86gate/search.go
+@@ -7,6 +7,7 @@ import (
+ 	"flag"
+ 	"fmt"
+ 	"io"
++	"io/fs"
+ 	"os"
+ 	"path/filepath"
+ 	"sort"
+@@ -43,6 +44,7 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+ 	furthest := c.set.Int(settings.X86Furthest)
+ 	seed := c.set.Int(settings.X86Seed)
+ 	shard := c.set.String(settings.X86Shard)
++	more := c.set.List(settings.X86Drafts)
+ 	fail := func(err error) int { return usageError(stderr, "search: "+err.Error()) }
+ 	if err := parse(fs, args, c, namedFlag{"--out", out}); err != nil {
+ 		return fail(err)
+@@ -69,8 +71,12 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+ 	}
+ 	// The sources are read before the working directory changes.
+ 	work := draftsOf(fns)
++	extra, err := addDrafts(work, *more)
++	if err != nil {
++		return fail(err)
++	}
+ 	if gate.Segmented(cfg.Target) {
+-		return search16(cfg, work, runner, *out, *tries, float64(*furthest), int64(*seed), *also, part, parts, stdout, stderr)
++		return search16(cfg, work, extra, runner, *out, *tries, float64(*furthest), int64(*seed), *also, part, parts, stdout, stderr)
+ 	}
+ 	back, err := enterWork(&cfg, *out, "accepted", "nearest")
+ 	if err != nil {
+@@ -207,6 +213,39 @@ func draftsOf(fns []gate.Function) []*drafts {
+ 	return out
+ }
+ 
++// addDrafts gives each listed function the drafts further folders hold under its name, and returns the headers beside
++// them, which a spelling compiled in the scratch folder needs. A folder that is not there is an error.
++func addDrafts(work []*drafts, dirs []string) (map[string][]byte, error) {
++	headers := map[string][]byte{}
++	for _, dir := range dirs {
++		if _, err := os.Stat(dir); err != nil {
++			return nil, err
++		}
++		found, err := filepath.Glob(filepath.Join(dir, "*.h"))
++		if err != nil {
++			return nil, err
++		}
++		for _, h := range found {
++			raw, err := os.ReadFile(h) //nolint:gosec // G304: a header beside a draft the caller names
++			if err != nil {
++				return nil, err
++			}
++			headers[filepath.Base(h)] = raw
++		}
++		for _, w := range work {
++			raw, err := os.ReadFile(filepath.Join(dir, filepath.Base(w.fn.Name)+".c")) //nolint:gosec // G304: a draft of the folder the caller names
++			if errors.Is(err, fs.ErrNotExist) {
++				continue
++			}
++			if err != nil {
++				return nil, err
++			}
++			w.texts = append(w.texts, string(raw))
++		}
++	}
++	return headers, nil
++}
++
+ // lineOf says which line the instruction at an offset comes from: the last line that begins at or before it.
+ func lineOf(lines []object.Line) func(int) int {
+ 	if len(lines) == 0 {
+diff --git a/cmd/reddington-x86gate/search16.go b/cmd/reddington-x86gate/search16.go
+index 1835b2c..46ea351 100644
+--- a/cmd/reddington-x86gate/search16.go
++++ b/cmd/reddington-x86gate/search16.go
+@@ -5,6 +5,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"maps"
+ 	"math"
+ 	"os"
+ 	"path/filepath"
+@@ -36,11 +37,11 @@ func (n near16) Distance() float64 {
+ func (n near16) Wrong() map[int]float64 { return nil }
+ 
+ // search16 is search for a 16-bit program. Each spelling is one run of the compiler and of the whole gate.
+-func search16(cfg gate.Config, work []*drafts, runner gate.Runner, out string, tries int, furthest float64, seed int64,
++func search16(cfg gate.Config, work []*drafts, extra map[string][]byte, runner gate.Runner, out string, tries int, furthest float64, seed int64,
+ 	also []string, part, parts int, stdout, stderr io.Writer) int {
+ 	fail := func(err error) int { return usageError(stderr, "search: "+err.Error()) }
+ 	// A spelling is compiled in the scratch folder, so the headers beside the drafts go there too.
+-	headers := map[string][]byte{}
++	headers := maps.Clone(extra)
+ 	for _, w := range work {
+ 		found, err := filepath.Glob(filepath.Join(filepath.Dir(w.fn.Source), "*.h"))
+ 		if err != nil {
+diff --git a/docs/settings.md b/docs/settings.md
+index 9a5665f..9ba23b7 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -312,6 +312,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.csv | --csv | flag only: a per-run output path | empty | string | also write the gate table, for a repository's progress page |
+ | x86gate.dir | --dir | flag only: a per-run argument | empty | string | the game's folder, as installed (read only) |
+ | x86gate.donor | --donor | flag only: a per-run argument | empty | list | another project's matched functions for the twin passes, as PROJECTDIR=TARGET; repeatable, implies --twins |
++| x86gate.drafts | --drafts | flag only: a per-run argument | empty | list | search: a folder whose NAME.c is a further draft of the listed function NAME; repeatable |
+ | x86gate.end | --end | flag only: a per-run argument | empty | string | open: the address just past the code, 0x...; it bounds the last gap (default: code_end of the record) |
+ | x86gate.exe_name | --exe-name | flag only: a per-run argument | empty | string | the program's file name as the game ships it (default: the --target file's name) |
+ | x86gate.expect_moved | --expect-moved | flag only: a gate strictness: the environment must not loosen a verdict | empty | string | regress: a file of [[moved]] name and address entries whose SAME-MOVED verdict does not make the exit code 4; needs --moved-blocks |
+@@ -339,6 +340,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.label | --label | flag only: a per-run argument | run-time library | string | libmatch: what the library is called in the summary line, such as MFC |
+ | x86gate.last | --last | flag only: a per-run argument | empty | string | open: a file of addresses (0x... first on a line, or a CSV with an address column) to list after all others |
+ | x86gate.last_note | --last-note | flag only: a per-run argument | empty | string | open: a file with the comment to put above the first of the --last entries; {count} and {bytes} are filled in |
++| x86gate.learn | --learn | flag only: a per-run argument | false | boolean | adopt: declare data and functions as the sources in --source-dir and their headers do |
+ | x86gate.lib | --lib | flag only: a per-run argument | empty | list | a library; give it once per library (COFF archives or OMF libraries; for a 16-bit program, OMF) |
+ | x86gate.lift | --lift | flag only: a per-run mode | empty | boolean | also lift whole functions to candidate source (branches, calls, locals); use with a larger --max-rounds |
+ | x86gate.matched | --matched | flag only: a per-run argument | empty | list | open: a function list of matched functions to leave out, such as .reddington/functions.toml; repeat for several |
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+index ecda863..7176d0a 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac.go
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -22,6 +22,8 @@ type Program struct {
+ 	String func(segment, offset int) (string, bool)
+ 	// Declared are the functions the system headers declare, by upper-case name; see HeaderNames.
+ 	Declared map[string]Declaration
++	// Known is what the project's matched sources declare. It may be nil.
++	Known *Known
+ }
+ 
+ // Declaration is a function a header declares.
+@@ -31,7 +33,7 @@ type Declaration struct {
+ 	Parameters int
+ }
+ 
+-var declaration = regexp.MustCompile(`(?m)^[\w \t*]+\b(?:WINAPI|PASCAL)[ \t*]+(\w+)[ \t]*\(([^;{]*)\)`)
++var declaration = regexp.MustCompile(`(?m)^[\w \t*]+\b(?:WINAPI|PASCAL|__pascal)[ \t*]+(\w+)[ \t]*\(([^;{]*)\)`)
+ 
+ // parameters counts a prototype's parameter list.
+ func parameters(list string) int {
+@@ -317,7 +319,7 @@ func (p Program) Adopt(export, flags string) string {
+ 			self = f[len(f)-1]
+ 		}
+ 	}
+-	var externs, statics, calls []string
++	var externs, statics, calls, shapes []string
+ 	for _, m := range nameless.FindAllStringSubmatch(body, -1) {
+ 		far := "__far "
+ 		if segment(m[1]) == p.DGroup {
+@@ -328,6 +330,32 @@ func (p Program) Adopt(export, flags string) string {
+ 		}
+ 	}
+ 	for _, n := range slices.Sorted(maps.Keys(used)) {
++		if p.Known != nil && n != self {
++			if h, ok := p.Known.Headers[n]; ok {
++				if line := `#include "` + h + `"`; !slices.Contains(headers, line) {
++					headers = append(headers, line)
++				}
++				continue
++			}
++			_, isData := data[n]
++			if _, declared := p.Declared[n]; declared {
++				continue
++			}
++			if line, ok := p.Known.Lines[n]; ok && (isData || p.Code[n] && !intrinsics[n] && takes(line, body, n)) {
++				headers = p.Known.need(line, headers)
++				for _, d := range p.Known.types(line) {
++					if !slices.Contains(shapes, d) {
++						shapes = append(shapes, d)
++					}
++				}
++				if isData {
++					externs = append(externs, line)
++				} else {
++					calls = append(calls, line)
++				}
++				continue
++			}
++		}
+ 		if segment, ok := data[n]; ok {
+ 			far := "__far "
+ 			if segment == p.DGroup {
+@@ -366,12 +394,27 @@ func (p Program) Adopt(export, flags string) string {
+ 		})
+ 		head += strings.Join(headers, "\n") + "\n"
+ 	}
+-	if all := slices.Concat(externs, statics, calls); len(all) > 0 {
++	if all := slices.Concat(shapes, externs, statics, calls); len(all) > 0 {
+ 		head += strings.Join(all, "\n") + "\n\n"
+ 	}
+ 	return head + body
+ }
+ 
++// takes says whether a declared function takes as many arguments as every call of it in the body passes.
++func takes(line, body, name string) bool {
++	_, list, ok := strings.Cut(line, name+"(")
++	if !ok {
++		return false
++	}
++	want := parameters(strings.TrimSuffix(list, ");"))
++	for _, m := range regexp.MustCompile(`\b`+regexp.QuoteMeta(name)+`\(`).FindAllStringIndex(body, -1) {
++		if want >= 0 && arguments(body[m[1]:]) != want {
++			return false
++		}
++	}
++	return true
++}
++
+ // cString writes text as a C string literal.
+ func cString(s string) string {
+ 	q := strconv.QuoteToASCII(s)
+diff --git a/internal/adapters/x86/ghidrac/learn.go b/internal/adapters/x86/ghidrac/learn.go
+new file mode 100644
+index 0000000..9dc3dd5
+--- /dev/null
++++ b/internal/adapters/x86/ghidrac/learn.go
+@@ -0,0 +1,114 @@
++package ghidrac
++
++import (
++	"maps"
++	"regexp"
++	"slices"
++	"strings"
++)
++
++// Known is what a project's matched sources say of the program's names.
++type Known struct {
++	// Lines is the declaration of a name, the one most sources write.
++	Lines map[string]string
++	// Headers is the project header that declares a name; a draft includes it instead.
++	Headers map[string]string
++	// Types are the structure and union definitions of the sources, by tag.
++	Types map[string]string
++	// Named is the project header that defines a type name.
++	Named map[string]string
++}
++
++var (
++	comments   = regexp.MustCompile(`(?s)/\*.*?\*/|//[^\n]*`)
++	externLine = regexp.MustCompile(`(?m)^extern [^;{}]+;`)
++	based      = regexp.MustCompile(`__based\(__segname\("\w+"\)\)`)
++	declared   = regexp.MustCompile(`(\w+)\s*[\[(;]`)
++	definition = regexp.MustCompile(`(?m)^((?:[A-Za-z_][\w \t*]*?)[ \t*](\w+)[ \t]*\([^;{)]*\))\s*\{`)
++	structure  = regexp.MustCompile(`(?ms)^(?:struct|union) (\w+) \{[^{}]*\};`)
++	tagged     = regexp.MustCompile(`\b(?:struct|union) (\w+)`)
++	typeName   = regexp.MustCompile(`(?m)^typedef [^\n]*?(?:\(\s*(?:__far |__pascal )*\*\s*(\w+)\)[^\n]*|\b(\w+));[ \t]*$`)
++)
++
++// Learn reads the declarations of matched sources and of the headers beside them, by file name. A based declaration is
++// read as a far one, which the compiler of a draft and the released gate both accept.
++func Learn(sources map[string]string) Known {
++	k := Known{Lines: map[string]string{}, Headers: map[string]string{}, Types: map[string]string{}, Named: map[string]string{}}
++	votes := map[string]map[string]int{}
++	vote := func(name, line string) {
++		if votes[name] == nil {
++			votes[name] = map[string]int{}
++		}
++		votes[name][line]++
++	}
++	for _, file := range slices.Sorted(maps.Keys(sources)) {
++		text := comments.ReplaceAllString(sources[file], "")
++		isHeader := strings.HasSuffix(file, ".h")
++		if isHeader {
++			for _, m := range typeName.FindAllStringSubmatch(text, -1) {
++				k.Named[m[1]+m[2]] = file
++			}
++		}
++		for _, m := range structure.FindAllStringSubmatch(text, -1) {
++			if _, had := k.Types[m[1]]; !had && !isHeader {
++				k.Types[m[1]] = m[0]
++			}
++		}
++		for _, line := range externLine.FindAllString(text, -1) {
++			line = strings.Join(strings.Fields(based.ReplaceAllString(line, "__far")), " ")
++			m := declared.FindStringSubmatch(line)
++			if m == nil {
++				continue
++			}
++			if isHeader {
++				k.Headers[m[1]] = file
++			} else {
++				vote(m[1], line)
++			}
++		}
++		if isHeader {
++			continue
++		}
++		for _, m := range definition.FindAllStringSubmatch(text, -1) {
++			if !strings.HasPrefix(m[1], "static ") {
++				// What a function is defined as counts for more than what a caller says of it.
++				for range len(sources) {
++					vote(m[2], "extern "+strings.Join(strings.Fields(m[1]), " ")+";")
++				}
++			}
++		}
++	}
++	for name, lines := range votes {
++		best := ""
++		for _, line := range slices.Sorted(maps.Keys(lines)) {
++			if best == "" || lines[line] > lines[best] {
++				best = line
++			}
++		}
++		k.Lines[name] = best
++	}
++	return k
++}
++
++// types returns the structure definitions a declaration needs.
++func (k *Known) types(line string) []string {
++	var out []string
++	for _, m := range tagged.FindAllStringSubmatch(line, -1) {
++		if d, ok := k.Types[m[1]]; ok {
++			out = append(out, d)
++		}
++	}
++	return out
++}
++
++// need adds the includes of the headers that define the type names a declaration uses.
++func (k *Known) need(line string, headers []string) []string {
++	for _, w := range word.FindAllString(line, -1) {
++		if h, ok := k.Named[w]; ok {
++			if include := `#include "` + h + `"`; !slices.Contains(headers, include) {
++				headers = append(headers, include)
++			}
++		}
++	}
++	return headers
++}
+diff --git a/internal/adapters/x86/ghidrac/learn_test.go b/internal/adapters/x86/ghidrac/learn_test.go
+new file mode 100644
+index 0000000..6738544
+--- /dev/null
++++ b/internal/adapters/x86/ghidrac/learn_test.go
+@@ -0,0 +1,90 @@
++package ghidrac
++
++import "testing"
++
++// Made-up sources in the shape a matched project writes them.
++var matched = map[string]string{
++	"Roll.c": `// 1:0000 MATCH
++extern unsigned char Table[][64];
++struct box { int left, top; };
++extern struct box Frame;
++
++int __far Roll(int range)
++{
++    return range;
++}
++`,
++	"Use.c": `#include "dims.h"
++extern unsigned char __based(__segname("SEG8")) Count[];
++extern unsigned char Table[][64];
++static int __near Hidden(void)
++{
++    return 0;
++}
++`,
++	"win.h": `typedef unsigned int HWND;
++void __far __pascal ShowWindow(HWND hwnd, int how);
++`,
++	"Win.c": `#include "win.h"
++extern HWND rootWnd;
++`,
++	"dims.h": `struct dims { int w, h; };
++extern struct dims __far Size;
++`,
++}
++
++func TestAdoptDeclaresWhatItLearnedFromMatchedSources(t *testing.T) {
++	known := Learn(matched)
++	p := Program{
++		Data:   map[int]map[int]string{2: {0x10: "Table", 0x44: "Count", 0x50: "Size"}, 3: {0x20: "Frame"}},
++		Code:   map[string]bool{"Pick": true, "Roll": true},
++		DGroup: 3,
++		Known:  &known,
++	}
++	got := p.Adopt("// 1:0010\n\nvoid __cdecl16far Pick(void)\n\n{\n  Roll(Table);\n  Use(Count,Size,Frame);\n  return;\n}\n", "/Ox")
++	want := `// 1:0010 OPEN flags=/Ox
++#include "dims.h"
++struct box { int left, top; };
++extern unsigned char __far Count[];
++extern struct box Frame;
++extern unsigned char Table[][64];
++extern int __far Roll(int range);
++
++void __far Pick(void)
++
++{
++  Roll(Table);
++  Use(Count,Size,Frame);
++  return;
++}
++`
++	if got != want {
++		t.Errorf("got:\n%s\nwant:\n%s", got, want)
++	}
++}
++
++func TestAdoptIncludesTheHeaderThatDefinesATypeOrDeclaresACall(t *testing.T) {
++	known := Learn(matched)
++	p := Program{
++		Data:     map[int]map[int]string{3: {0x20: "rootWnd"}},
++		Code:     map[string]bool{"Pick": true},
++		DGroup:   3,
++		Known:    &known,
++		Declared: HeaderNames("win.h", matched["win.h"]),
++	}
++	got := p.Adopt("// 1:0010\n\nvoid __cdecl16far Pick(void)\n\n{\n  SHOWWINDOW(rootWnd,1);\n  return;\n}\n", "/Ox")
++	want := `// 1:0010 OPEN flags=/Ox
++#include "win.h"
++extern HWND rootWnd;
++
++void __far Pick(void)
++
++{
++  ShowWindow(rootWnd,1);
++  return;
++}
++`
++	if got != want {
++		t.Errorf("got:\n%s\nwant:\n%s", got, want)
++	}
++}
+diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
+index 89a9e15..b948079 100644
+--- a/internal/settings/catalog_x86gate.go
++++ b/internal/settings/catalog_x86gate.go
+@@ -226,6 +226,12 @@ var (
+ 	// X86SystemHeader are the system headers a draft may include.
+ 	X86SystemHeader = define(Spec{Key: "x86gate.system_header", Command: "reddington-x86gate", Flag: "system-header", Kind: KindList,
+ 		FlagOnly: "a per-run argument", Help: "adopt: a system header of the compiler's time, such as WINDOWS.H; a draft calls what it declares by its own name and includes it; repeatable"})
++	// X86Learn makes the drafts declare what the matched sources declare.
++	X86Learn = define(Spec{Key: "x86gate.learn", Command: "reddington-x86gate", Flag: "learn", Kind: KindBool, Default: "false",
++		FlagOnly: "a per-run argument", Help: "adopt: declare data and functions as the sources in --source-dir and their headers do"})
++	// X86Drafts are further folders of drafts for the search.
++	X86Drafts = define(Spec{Key: "x86gate.drafts", Command: "reddington-x86gate", Flag: "drafts", Kind: KindList,
++		FlagOnly: "a per-run argument", Help: "search: a folder whose NAME.c is a further draft of the listed function NAME; repeatable"})
+ 	// X86Refresh refreshes a scaffolded project.
+ 	X86Refresh = define(Spec{Key: "x86gate.refresh", Command: "reddington-x86gate", Flag: "refresh", FlagOnly: "a per-run argument",
+ 		Help: "a scaffolded project: write the template's own files again from its record"})
+-- 
+2.43.0
+
