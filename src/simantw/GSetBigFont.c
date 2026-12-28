@@ -1,7 +1,4 @@
-// 2:1664 OPEN flags=/AM /G2 /Ox /Gs size=259
-// OPEN: DIFFERENT byte 222 (2:1742): the module's _BSS starts at 10:cc55 by one use and cc54 by another
-// OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=30 size=0 slots=0 regs_local=0 regs_eval=0 bytes=1 (patch 0005)
+// 2:1664 MATCH flags=/AM /G2 /Ox /Gs size=259
 #include "winapi.h"
 typedef struct tagTEXTMETRIC {
     int tmHeight, tmAscent, tmDescent, tmInternalLeading, tmExternalLeading, tmAveCharWidth, tmMaxCharWidth,
@@ -23,6 +20,8 @@ extern HANDLE bigFontH;
 extern char fontWidth;
 extern char fontHeight;
 static HANDLE oldFont;
+// STAND-IN: char, unused byte of the module's data before smallHeight, what it holds is unknown
+static char fontUnused;
 static char smallHeight;
 static char __far smallWidth;
 
@@ -35,7 +34,7 @@ void GSetBigFont(void)
         if (AddFontResource("fontres.fon")) {
             SendMessage(0xffff, 0x1d, 0, 0L);
         }
-        bigFontH = CreateFont(8, 8, 0, 0, 400, 0, 0, 0, 0, 2, 1, 2, 1, "Gaia8x8");
+        bigFontH = CreateFont(14, 8, 0, 0, 400, 0, 0, 0, 0, 2, 1, 2, 1, "Gaia8x14");
         oldFont = SelectObject(dc = GetDC(rootWnd), bigFontH);
         GetTextMetrics(dc, &tm);
         smallHeight = tm.tmHeight + tm.tmExternalLeading;
