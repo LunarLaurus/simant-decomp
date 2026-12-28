@@ -1,6 +1,4 @@
-// 3:be04 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 159 bytes against 154: the program keeps y * 10 on the stack and reloads it.
-// DISTANCE order=20 size=5 slots=5 regs_local=21 regs_eval=0 bytes=128 (patch 0005)
+// 3:be04 MATCH flags=/AM /G2 /Ox /Gs size=159
 struct point {
     int x;
     int y;
@@ -23,11 +21,10 @@ void __far InvertPatch(int x, int y)
     clip_SetWin(0x1900);
     if (YardMode < 2) {
         h = x * 28 - y * 10 - 1;
-        v = y * 10;
     } else {
         h = x * 28 - y * 10;
-        v = y * 10;
     }
+    v = y * 10;
     h += mapTileRect.x;
     v += mapTileRect.y;
     for (i = 0; i < 4; i++) {
