@@ -5208,3 +5208,11 @@ source = "src/simantw/GetRedDefendDir.c"
 address = "7:1194"
 size = 343
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetNewMode"
+symbol = "_GetNewMode"
+source = "src/simantw/GetNewMode.c"
+address = "7:0910"
+size = 192
+flags = "/AM /G2 /Ox /Gs"
