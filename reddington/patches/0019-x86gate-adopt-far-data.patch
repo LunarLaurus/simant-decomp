@@ -1,0 +1,156 @@
+From 6e2fe59712db29f5efa16a9bcc359a75b8995836 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:23:50 +0000
+Subject: [PATCH] x86gate: adopt names indexed data and keeps far data far
+
+---
+ internal/adapters/x86/ghidrac/ghidrac.go      | 40 ++++++++++++++++++
+ internal/adapters/x86/ghidrac/ghidrac_test.go | 41 +++++++++++++++++--
+ 2 files changed, 77 insertions(+), 4 deletions(-)
+
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+index 2b19ca1..e8cfb2e 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac.go
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -27,6 +27,7 @@ var (
+ 	unused   = regexp.MustCompile(`(?m)^ *undefined2 unaff_\w+;\n`)
+ 	selector = regexp.MustCompile(`,unaff_[CDES]S\b`)
+ 	farPair  = regexp.MustCompile(`\b(\w+) = \((\w+) \*\)CONCAT22\([^,()]+,\(\w+ \*\)(0x[0-9a-f]+|[0-9]+)\);`)
++	plus     = regexp.MustCompile(`\*\((\w+) \*\)\((\w+) \+ (-?0x[0-9a-f]+)\)`)
+ 	part     = regexp.MustCompile(`\b(\w+)\._([0-9]+)_([124])_`)
+ 	absolute = regexp.MustCompile(`\*\((\w+) \*\)0x([0-9a-f]+)`)
+ 	labelled = regexp.MustCompile(`\bDAT_([0-9a-f]{4})_([0-9a-f]{4})\b`)
+@@ -105,6 +106,36 @@ func (p Program) farPointers(body string) string {
+ 	return body
+ }
+ 
++// indexed names the data of an access at a variable plus a constant offset, which is how the decompiler writes an
++// element of an array whose segment register it lost.
++func (p Program) indexed(body string) string {
++	return plus.ReplaceAllStringFunc(body, func(s string) string {
++		m := plus.FindStringSubmatch(s)
++		offset, _ := strconv.ParseInt(m[3], 0, 32)
++		at := int(uint16(offset)) //nolint:gosec // G115: a negative offset is its 16 bits
++		name := p.at(at)
++		if at < 0x100 || name == "" {
++			return s
++		}
++		far := ""
++		if p.Data[p.DGroup][at] == "" {
++			far = "__far "
++		}
++		return "*(" + m[1] + " " + far + "*)((char " + far + "*)&" + name + " + " + m[2] + ")"
++	})
++}
++
++var farAssigned = regexp.MustCompile(`(?m)^ +(\w+) = \(([\w ]+) __far \*\)`)
++
++// farLocals makes a local pointer far when it is given a far address.
++func farLocals(body string) string {
++	for _, m := range farAssigned.FindAllStringSubmatch(body, -1) {
++		declared := regexp.MustCompile(`(?m)^( +` + regexp.QuoteMeta(m[2]) + ` )\*(` + regexp.QuoteMeta(m[1]) + `;)$`)
++		body = declared.ReplaceAllString(body, "${1}__far *${2}")
++	}
++	return body
++}
++
+ // Adopt returns the draft of one function's export, under a header naming flags.
+ func (p Program) Adopt(export, flags string) string {
+ 	address := ""
+@@ -168,12 +199,21 @@ func (p Program) Adopt(export, flags string) string {
+ 		}
+ 		return w
+ 	})
++	for n, segment := range data {
++		if segment != p.DGroup {
++			q := regexp.QuoteMeta(n)
++			body = regexp.MustCompile(`\((\w+) \*\)(&?`+q+`\b)`).ReplaceAllString(body, "(${1} __far *)${2}")
++			body = regexp.MustCompile(`\*\((\w+) __far \*\)&`+q+`\b = `).ReplaceAllString(body, "*(${1} __far *)&"+n+" = ")
++		}
++	}
++	body = p.indexed(body)
+ 	body = word.ReplaceAllStringFunc(body, func(w string) string {
+ 		if t, ok := types[w]; ok {
+ 			return t
+ 		}
+ 		return w
+ 	})
++	body = farLocals(body)
+ 	used := map[string]bool{}
+ 	for _, w := range word.FindAllString(body, -1) {
+ 		used[w] = true
+diff --git a/internal/adapters/x86/ghidrac/ghidrac_test.go b/internal/adapters/x86/ghidrac/ghidrac_test.go
+index 90dd07b..1313951 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac_test.go
++++ b/internal/adapters/x86/ghidrac/ghidrac_test.go
+@@ -44,10 +44,10 @@ int __far Pick(int param_1)
+ 
+ {
+   int uVar1;
+-  unsigned char *pbVar2;
++  unsigned char __far *pbVar2;
+   
+   uVar1 = Roll(8);
+-  pbVar2 = (unsigned char *)Table + param_1;
++  pbVar2 = (unsigned char __far *)Table + param_1;
+   Count = Count + 1;
+   Last = vLimit;
+   if (Plane == 1) {
+@@ -109,7 +109,7 @@ void __far Pick(void)
+   
+   uVar1 = 1;
+   sVar2 = 0;
+-  *(long *)&Count = uVar1;
++  *(long __far *)&Count = uVar1;
+   DAT_1010_0050 = DAT_1008_0052;
+   Show("made \"up\"\n","\"up\"\n");
+   Pick();
+@@ -155,7 +155,7 @@ void __far Pick(void)
+   
+   ((int *)&local_6)[1] = ((int *)&local_6)[0];
+   Count = Count + 1;
+-  *(unsigned char *)&Count = 0;
++  *(unsigned char __far *)&Count = 0;
+   Far(&local_6,local_8);
+   memcpy(local_8,&Table,4);
+   return;
+@@ -203,3 +203,36 @@ void __far Pick(void)
+ 		t.Errorf("%s", got)
+ 	}
+ }
++
++const indexed = `// 1:0010
++
++void __cdecl16far Pick(int param_1)
++
++{
++  *(undefined1 *)(param_1 + 0x200) = *(undefined1 *)(param_1 + -0x7000);
++  *(int *)(param_1 + 0x202) = *(int *)&Far + *(int *)(param_1 + 8);
++  return;
++}
++`
++
++func TestAdoptNamesIndexedDataAndKeepsFarDataFar(t *testing.T) {
++	p := Program{Data: map[int]map[int]string{2: {0x200: "Far", 0x9000: "High"}, 3: {0x202: "Near"}},
++		Code: map[string]bool{"Pick": true}, DGroup: 3}
++	got := p.Adopt(indexed, "/Ox")
++	want := `// 1:0010 OPEN flags=/Ox
++extern int __far Far;
++extern int __far High;
++extern int Near;
++
++void __far Pick(int param_1)
++
++{
++  *(unsigned char __far *)((char __far *)&Far + param_1) = *(unsigned char __far *)((char __far *)&High + param_1);
++  *(int *)((char *)&Near + param_1) = Far + *(int *)(param_1 + 8);
++  return;
++}
++`
++	if got != want {
++		t.Errorf("%s", got)
++	}
++}
+-- 
+2.43.0
+

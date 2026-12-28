@@ -207,3 +207,14 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
   .c file per function with the .SYM names (Ghidra 12.1.3, headless); `adopt` turns the ones with no source into drafts.
 - The export and the drafts stay outside the repository. First run: 581 drafts, 572 in the list, 417 compile and 3 are
   `SAME` as written.
+
+## `search` reached a decompiler's habits only by chance
+
+- Case: Ghidra writes a `switch` as an if chain and a byte test as `(char)x != 0`.
+- Patch: `reddington/patches/0020-permute-decompiled-seeds.patch` (applies after 0019). Each pass is tried up front on
+  every function; add the next pattern to `seedPasses`.
+
+## Ghidra drafts lost far data, Windows prototypes and segments
+
+- Patches: `0019-x86gate-adopt-far-data.patch`, `0021-x86gate-adopt-headers.patch` (`--system-header`; the headers stay
+  outside the repository) and `0022-x86gate-adopt-leftovers.patch`, applied in number order.

@@ -1,0 +1,86 @@
+From e7d50fd006d343ead202f6a8c78c05b112937746 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:41:06 +0000
+Subject: [PATCH] x86gate: adopt leaves no segment registers or code pointers
+
+---
+ internal/adapters/x86/ghidrac/ghidrac.go      |  6 +++
+ internal/adapters/x86/ghidrac/ghidrac_test.go | 41 +++++++++++++++++++
+ 2 files changed, 47 insertions(+)
+
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+index ea392e2..3fb07ee 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac.go
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -87,6 +87,9 @@ var (
+ 	joined   = regexp.MustCompile(`\bCONCAT22\(([^()]+|\([^()]*\)),([^()]+|\([^()]*\))\)`)
+ 	widened  = regexp.MustCompile(`\bZEXT24\(([^()]+|\([^()]*\))\)`)
+ 	call     = regexp.MustCompile(`\b([A-Z][A-Z0-9_]+)\(`)
++	codeVar  = regexp.MustCompile(`(?m)^( +)code \*(\w+);$`)
++	stacked  = regexp.MustCompile(`\(\(long\)\(unaff_SS\) << 16 \| \(unsigned\)\(([^()]+)\)\)`)
++	register = regexp.MustCompile(`\bunaff_[CDES]S\b`)
+ 	part     = regexp.MustCompile(`\b(\w+)\._([0-9]+)_([124])_`)
+ 	absolute = regexp.MustCompile(`\*\((\w+) \*\)0x([0-9a-f]+)`)
+ 	labelled = regexp.MustCompile(`\bDAT_([0-9a-f]{4})_([0-9a-f]{4})\b`)
+@@ -275,6 +278,9 @@ func (p Program) Adopt(export, flags string) string {
+ 	body = farLocals(body)
+ 	body = joined.ReplaceAllString(body, "((long)(${1}) << 16 | (unsigned)(${2}))")
+ 	body = widened.ReplaceAllString(body, "(unsigned long)(unsigned)(${1})")
++	// A far address of a local is the local's address; any other use of a segment register has no C.
++	body = register.ReplaceAllString(stacked.ReplaceAllString(body, "(${1})"), "0")
++	body = strings.ReplaceAll(codeVar.ReplaceAllString(body, "${1}void (__far *${2})();"), "(code *)", "(void (__far *)())")
+ 	var headers []string
+ 	rewritten, done := strings.Builder{}, 0
+ 	for _, m := range call.FindAllStringSubmatchIndex(body, -1) {
+diff --git a/internal/adapters/x86/ghidrac/ghidrac_test.go b/internal/adapters/x86/ghidrac/ghidrac_test.go
+index 405042f..61c4ef5 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac_test.go
++++ b/internal/adapters/x86/ghidrac/ghidrac_test.go
+@@ -271,3 +271,44 @@ void __far Pick(int param_1,int param_2)
+ 		t.Errorf("%s", got)
+ 	}
+ }
++
++const leftovers = `// 1:0010
++
++void __cdecl16far Pick(void)
++
++{
++  undefined2 unaff_SS;
++  code *pcVar1;
++  int local_4;
++  
++  pcVar1 = (code *)0x10;
++  Keep((ulong)CONCAT22(unaff_SS,&local_4));
++  local_4 = unaff_SS;
++  (*pcVar1)();
++  return;
++}
++`
++
++func TestAdoptHasNoSegmentRegistersOrDecompilerTypesLeft(t *testing.T) {
++	p := Program{Code: map[string]bool{"Pick": true, "Keep": true}, DGroup: 3}
++	got := p.Adopt(leftovers, "/Ox")
++	want := `// 1:0010 OPEN flags=/Ox
++extern void __far Keep();
++
++void __far Pick(void)
++
++{
++  void (__far *pcVar1)();
++  int local_4;
++  
++  pcVar1 = (void (__far *)())0x10;
++  Keep((unsigned long)(&local_4));
++  local_4 = 0;
++  (*pcVar1)();
++  return;
++}
++`
++	if got != want {
++		t.Errorf("%s", got)
++	}
++}
+-- 
+2.43.0
+

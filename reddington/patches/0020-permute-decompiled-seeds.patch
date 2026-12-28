@@ -1,0 +1,233 @@
+From 1e4dc7b8120be4aa77b65adfc4713a32bbf2ed5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:25:14 +0000
+Subject: [PATCH] permute: undo a decompiler's if chains and byte tests before
+ guessing
+
+---
+ internal/permute/decompiled.go | 128 +++++++++++++++++++++++++++++++++
+ internal/permute/search.go     |  23 ++++--
+ internal/permute/seed_test.go  |  41 +++++++++++
+ 3 files changed, 187 insertions(+), 5 deletions(-)
+ create mode 100644 internal/permute/decompiled.go
+
+diff --git a/internal/permute/decompiled.go b/internal/permute/decompiled.go
+new file mode 100644
+index 0000000..26636e0
+--- /dev/null
++++ b/internal/permute/decompiled.go
+@@ -0,0 +1,128 @@
++package permute
++
++import (
++	"slices"
++
++	"reddington/internal/csrc"
++)
++
++// What a decompiler writes differs from what was compiled in ways random rewrites reach slowly or never. Each pass here
++// undoes one everywhere at once; Search tries them before it guesses. A pattern found in one function's draft belongs
++// here, so that every open function gets it.
++var seedPasses = []func(*change) bool{splitEveryOr, everySwitch, everyByteTest}
++
++// equalsConstant reads "if (v == n)", one link of a chain on one value.
++func equalsConstant(s *csrc.Stmt) (value, constant *csrc.Expr, ok bool) {
++	if s.Kind != csrc.If || s.E.Op != csrc.Binary || s.E.Text != "==" || s.E.Kids[1].Op != csrc.Number {
++		return nil, nil, false
++	}
++	return s.E.Kids[0], s.E.Kids[1], true
++}
++
++// breakInside says the statements hold a break that would bind to a switch put around them.
++func breakInside(list []*csrc.Stmt) bool {
++	for _, s := range list {
++		switch s.Kind {
++		case csrc.Break:
++			return true
++		case csrc.While, csrc.DoWhile, csrc.For, csrc.Switch:
++			continue
++		}
++		if breakInside(s.Body) || breakInside(s.Else) {
++			return true
++		}
++	}
++	return false
++}
++
++// switchOf makes "if (v == a) ... else if (v == b) ..." a switch on v.
++func switchOf(s *csrc.Stmt) (*csrc.Stmt, bool) {
++	on, _, ok := equalsConstant(s)
++	if !ok {
++		return nil, false
++	}
++	var body []*csrc.Stmt
++	arms := 0
++	for at := s; ; {
++		v, n, ok := equalsConstant(at)
++		if !ok || !v.Equal(on) || breakInside(at.Body) {
++			return nil, false
++		}
++		body = append(append(body, &csrc.Stmt{Kind: csrc.Case, E: n}), at.Body...)
++		if !leaves(last(at.Body)) {
++			body = append(body, &csrc.Stmt{Kind: csrc.Break})
++		}
++		arms++
++		if len(at.Else) == 0 {
++			break
++		}
++		if len(at.Else) == 1 {
++			if v, _, ok := equalsConstant(at.Else[0]); ok && v.Equal(on) {
++				at = at.Else[0]
++				continue
++			}
++		}
++		if breakInside(at.Else) {
++			return nil, false
++		}
++		body = append(append(body, &csrc.Stmt{Kind: csrc.Case}), at.Else...)
++		if !leaves(last(at.Else)) {
++			body = append(body, &csrc.Stmt{Kind: csrc.Break})
++		}
++		break
++	}
++	if arms < 2 {
++		return nil, false
++	}
++	return &csrc.Stmt{Kind: csrc.Switch, E: on, Body: body}, true
++}
++
++// everySwitch makes each chain of tests of one value a switch, and reads the value where the switch is when a local only
++// carried it there.
++func everySwitch(c *change) bool {
++	made := false
++	for range 64 {
++		// The first in the text is the head of its chain: a later link alone would leave the head outside the switch.
++		ps := c.places()
++		i := slices.IndexFunc(ps, func(p place) bool { _, ok := switchOf(p.stmt()); return ok })
++		if i < 0 {
++			break
++		}
++		p := ps[i]
++		sw, _ := switchOf(p.stmt())
++		p.replace(1, sw)
++		made = true
++		if p.at == 0 || sw.E.Op != csrc.Name || c.local(sw.E.Text) == nil {
++			continue
++		}
++		before := place{p.list, p.at - 1}
++		name, value, carries := set(before.stmt())
++		if s := before.stmt(); s.Kind == csrc.Decl && s.E != nil {
++			name, value, carries = s.Label, s.E, true
++		}
++		if carries && name == sw.E.Text && !c.readElsewhere(name, p) {
++			sw.E = value
++			before.replace(1)
++		}
++	}
++	return made
++}
++
++// everyByteTest writes "(char)x != 0" as the mask it is.
++func everyByteTest(c *change) bool {
++	made := false
++	for _, s := range c.allSlots() {
++		e := *s.at
++		if e.Op != csrc.Binary || e.Text != "==" && e.Text != "!=" {
++			continue
++		}
++		cast, zero := e.Kids[0], e.Kids[1]
++		if cast.Op != csrc.Cast || cast.Text != "char" && cast.Text != "unsigned char" ||
++			zero.Op != csrc.Number || zero.Text != "0" && zero.Text != `'\0'` {
++			continue
++		}
++		*s.at = csrc.Bin(e.Text, csrc.Bin("&", cast.Kids[0], csrc.Num("0xff")), csrc.Num("0"))
++		made = true
++	}
++	return made
++}
+diff --git a/internal/permute/search.go b/internal/permute/search.go
+index c609f5e..443bca0 100644
+--- a/internal/permute/search.go
++++ b/internal/permute/search.go
+@@ -223,11 +223,24 @@ func Search(o Options, drafts []*csrc.File, compile Compile) (Result, error) {
+ 			tidy(c.f)
+ 			first = add(first, c.f)
+ 		}
+-		// A compiler that keeps separate tests apart needs every one split, which random choices reach only slowly.
+-		c = &change{f: d.Clone(), r: rand.New(rand.NewSource(o.Seed))} //nolint:gosec // G404: as above
+-		if splitEveryOr(c) {
+-			tidy(c.f)
+-			first = add(first, c.f)
++		// Then what no random choice reaches soon: each pass alone, and all of them together.
++		all := d.Clone()
++		together := 0
++		for _, pass := range seedPasses {
++			c = &change{f: d.Clone(), r: rand.New(rand.NewSource(o.Seed))} //nolint:gosec // G404: as above
++			if pass(c) {
++				tidy(c.f)
++				first = add(first, c.f)
++			}
++			c = &change{f: all, r: rand.New(rand.NewSource(o.Seed))} //nolint:gosec // G404: as above
++			if pass(c) {
++				together++
++				all = c.f
++			}
++		}
++		if together > 1 {
++			tidy(all)
++			first = add(first, all)
+ 		}
+ 	}
+ 	for len(first) > 0 {
+diff --git a/internal/permute/seed_test.go b/internal/permute/seed_test.go
+index a363f87..3fe23f3 100644
+--- a/internal/permute/seed_test.go
++++ b/internal/permute/seed_test.go
+@@ -35,3 +35,44 @@ func TestSearchTriesEveryJoinedTestSplitBeforeItGuesses(t *testing.T) {
+ 		t.Errorf("found %v after %d spellings:\n%s", res.Found, res.Tried, res.Source)
+ 	}
+ }
++
++// wanted is near only when the text holds every one of the pieces.
++type wanted struct {
++	text   string
++	pieces []string
++}
++
++func (w wanted) Distance() float64 {
++	missing := 0
++	for _, p := range w.pieces {
++		if !strings.Contains(w.text, p) {
++			missing++
++		}
++	}
++	return float64(missing)
++}
++func (w wanted) Same() bool             { return w.Distance() == 0 }
++func (w wanted) Wrong() map[int]float64 { return nil }
++
++func TestSearchFirstUndoesWhatADecompilerWrites(t *testing.T) {
++	f, err := csrc.Parse("void f(int x)\n{\n\tint v;\n\tv = mode;\n\tif (v == 1) {\n\t\ta();\n\t}\n\telse if (v == 2) {\n\t\tb();\n\t}\n" +
++		"\telse if (v == 3) {\n\t\tc();\n\t}\n\tif ((char)x != '\\0') {\n\t\td();\n\t}\n}\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	compile := func(texts []string) ([]Compiled, error) {
++		out := make([]Compiled, len(texts))
++		for i, text := range texts {
++			code := wanted{text, []string{"switch (mode)", "case 3:", "(x & 0xff) != 0"}}
++			out[i] = Compiled{Index: i, Code: code, Equal: code.Same}
++		}
++		return out, nil
++	}
++	res, err := Search(Options{Seed: 1, Tries: 1, Batch: 8, Furthest: 100}, []*csrc.File{f}, compile)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !res.Found || res.Tried > 8 || strings.Contains(res.Source, "int v;") {
++		t.Errorf("found %v after %d spellings:\n%s", res.Found, res.Tried, res.Source)
++	}
++}
+-- 
+2.43.0
+
