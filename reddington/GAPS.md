@@ -191,3 +191,7 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Tool line: `twins` needed `--table` and read the target as a PE.
 - Patch: `reddington/patches/0016-x86gate-twins-16bit.patch` (applies after 0015). Its test fails without the fix.
 - Check: with `DropFoodB` and `DigOutRNest` hidden from the list, it wrote both from their red or black partner.
+
+- Also in this group: `goStepRight` and `goStepDown`, adapted from the matched `goStepLeft`. Kit gate line:
+  `DIFFERENT byte 34 (7:6f20): _MapPnt is in segment 9, but this access goes through DS, which holds DGROUP (segment 10)`.
+  Patched gate: `SAME 181 bytes`.

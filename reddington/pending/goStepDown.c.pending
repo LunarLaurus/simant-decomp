@@ -1,4 +1,4 @@
-// 7:7058 MATCH flags=/AM /G2 /Ox /Gs
+// 7:7058 MATCH flags=/AM /G2 /Ox /Gs size=181
 struct point {
     int x;
     int y;
