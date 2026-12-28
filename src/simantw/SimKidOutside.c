@@ -1,7 +1,8 @@
 // 7:169c OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_SimKidOutside" is 2384 bytes, declared 2240
+// OPEN: DIFFERENT size differs: the object's function "_SimKidOutside" is 2386 bytes, declared 2240
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=681 size=144 slots=90 regs_local=44 regs_eval=15 bytes=1683 (patch 0005)
+// DISTANCE order=680 size=146 slots=90 regs_local=44 regs_eval=15 bytes=1683 (patch 0005)
+extern int __far CurYardPnt;
 extern int __far BColoniesKilled;
 extern int __far BoyDir;
 extern int BoyFrame;
@@ -17,7 +18,6 @@ extern int __far BoyTurnCnt;
 extern int BoyX;
 extern int BoyY;
 extern int __far CurGameType;
-extern int __far CurYardPnt;
 extern int __far FootHere;
 extern int __far FootTog;
 extern int __far FootX;

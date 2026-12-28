@@ -1,7 +1,8 @@
 // 6:0000 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_DoAntSim" is 734 bytes, declared 762
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=249 size=28 slots=1 regs_local=9 regs_eval=4 bytes=503 (patch 0005)
+// DISTANCE order=247 size=28 slots=1 regs_local=9 regs_eval=4 bytes=503 (patch 0005)
+extern int __far NextFeed;
 extern int __far AlwaysHealthy;
 extern int __far CurGameType;
 extern int __far Cycle;
@@ -20,7 +21,6 @@ extern int __far LastQueenPnt;
 extern int __far LastRestPnt;
 extern int __far ModePopB;
 extern int __far ModePopR;
-extern int __far NextFeed;
 extern int __far QueenBalloonCnt;
 extern int __far RestBalloonCnt;
 extern int __far gGameNeedsSaving;

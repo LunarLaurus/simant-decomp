@@ -2,9 +2,9 @@
 // OPEN: DIFFERENT size differs: the object's function "_LessonDone" is 896 bytes, declared 627
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
 // DISTANCE order=309 size=269 slots=33 regs_local=2 regs_eval=1 bytes=495 (patch 0005)
+extern int MapPlane;
 extern int __far LessonTemp;
 extern unsigned char MapA[];
-extern int MapPlane;
 extern int __far MapPnt;
 extern int __far MeDis;
 extern int __far MeDropAlarm;

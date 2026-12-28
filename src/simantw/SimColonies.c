@@ -1,7 +1,9 @@
 // 7:35f8 OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: DIFFERENT size differs: the object's function "_SimColonies" is 1764 bytes, declared 1771
+// OPEN: DIFFERENT size differs: the object's function "_SimColonies" is 1768 bytes, declared 1771
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=340 size=7 slots=96 regs_local=66 regs_eval=19 bytes=1406 (patch 0005)
+// DISTANCE order=328 size=3 slots=96 regs_local=71 regs_eval=19 bytes=1381 (patch 0005)
+extern int __far SwarmCntR;
+extern int __far SwarmCntB;
 extern int __far BColoniesKilled;
 extern int __far BColoniesStarted;
 extern int __far BlackWon;
@@ -26,8 +28,6 @@ extern int QueenStorageR;
 extern int __far RColoniesKilled;
 extern int __far RColoniesStarted;
 extern int RpopT;
-extern int __far SwarmCntB;
-extern int __far SwarmCntR;
 extern int __far SwarmDelayB;
 extern int __far SwarmDelayR;
 extern int __far YMapPopR;
