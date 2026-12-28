@@ -1,9 +1,7 @@
 // 7:ad5c OPEN flags=/AM /G2 /Ox /Gs size=99
-// OPEN: DIFFERENT size differs: the object's function "__font_CharWidth" is 92 bytes, declared 99
-// OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=11 size=7 slots=3 regs_local=0 regs_eval=2 bytes=79 (patch 0005)
-// STAND-IN: font, members before width at +0x6 unknown
-// STAND-IN: font, members between spacing and widths at +0xa unknown
+// OPEN: DIFFERENT size differs: the object's function "__font_CharWidth" is 94 bytes, declared 99
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=9 size=5 slots=1 regs_local=0 regs_eval=2 bytes=60 (patch 0005)
 struct font { char f00[6]; int width; int spacing; char f0a[24]; int __far *widths; int proportional; int defaultChar; };
 
 int __far _font_CharWidth(int ch, struct font __far *font)
@@ -18,11 +16,11 @@ int __far _font_CharWidth(int ch, struct font __far *font)
         if (font->spacing < 0) {
             extra = 1;
         } else {
-            extra = 0;
+            extra = v1;
         }
         v0 = font->widths[ch];
         if (v1 = -1 != font->widths[ch]) {
-            ch = w = (unsigned char)v0;
+            ch = w = v0;
         } else {
             ch = w;
             ch = (unsigned char)font->widths[font->defaultChar];

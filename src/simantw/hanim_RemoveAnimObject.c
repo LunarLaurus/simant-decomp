@@ -1,64 +1,74 @@
 // 2:669a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_hanim_RemoveAnimObject" is 208 bytes, declared 260
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=94 size=52 slots=27 regs_local=8 regs_eval=7 bytes=171 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_hanim_RemoveAnimObject" is 220 bytes, declared 260
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=80 size=40 slots=27 regs_local=10 regs_eval=9 bytes=176 (patch 0005)
 extern int __far mem_Lock();
 extern void __far mem_Unlock();
 extern void __far sprintf();
 
-void __far hanim_RemoveAnimObject(int a1, int a2)
+void __far hanim_RemoveAnimObject(int param_1, int param_2)
 {
-    int *v1;
-    unsigned char *v2;
-    int v3;
-    unsigned char *v4;
-    char *v5;
-    unsigned char l112[256];
-    int l12;
-    int le;
-    int la;
-    int l8;
-    unsigned char *l6;
+    char *v2;
+    int v1;
+    int v0;
+    int *piVar1;
+    int iVar3;
+    unsigned char *puVar4;
+    char *pcVar5;
+    unsigned char local_112[256];
+    int local_a;
+    int local_e;
+    int local_12;
+    int local_8;
 
-    v1 = (int *)mem_Lock(a1);
-    v2 = (unsigned char *)mem_Lock(v1[1]);
-    l8 = 0;
-    v5 = (char *)".\n";
-    if (0 < *v1) {
-        v3 = 0;
-        v4 = v2;
-        do {
-            la = le;
-            v5 = 0;
-            l6 = v4;
-            if (*(int *)(v4 + 0x20) == a2) {
-                goto LAB_1008_6700;
+    piVar1 = (int *)mem_Lock(param_1);
+    puVar4 = (unsigned char *)mem_Lock(piVar1[1]);
+    local_8 = 0;
+    pcVar5 = (char *)".\n";
+    iVar3 = 0;
+    while (*piVar1 > 0) {
+        local_a = local_e;
+        if (*(int *)(puVar4 + 0x20) == param_2) {
+            local_12 = iVar3;
+            v1 = *piVar1;
+            if ((local_a == 0) && (puVar4 == (unsigned char *)0x0)) {
+                local_a = local_e;
+                sprintf(local_112);
+                MESSAGEBOX((char *)"", v2 = (char *)"lu %#lx\n", 0xa45, 0, local_112);
+            } else {
+                *puVar4 = 0;
+                puVar4[5] = 1;
+                if (local_12 < v1) {
+                    do {
+                        puVar4[3] = 1;
+                        v0 = local_12 + 1;
+                        puVar4 = puVar4 + 0x2c;
+                    } while (local_12 < *piVar1);
+                }
             }
-            v4 = v4 + 0x2c;
-            v3 = v3 + 1;
-        } while (v3 < *v1);
-    }
-    v4 = (unsigned char *)0x0;
-    la = 0;
-    v3 = l12;
-    l6 = v2;
-LAB_1008_6700:
-    l12 = v3;
-    if ((la == 0) && (v4 == (unsigned char *)0x0)) {
-        la = le;
-        sprintf(l112);
-        MESSAGEBOX((char *)"", (char *)"lu %#lx\n", 0xa45, v5, l112);
-    } else {
-        v4[5] = 1;
-        *v4 = 0;
-        if (l12 < *v1) {
-            do {
-                v4[3] = 1;
-                l12 = l12 + 1;
-                v4 = v4 + 0x2c;
-            } while (l12 < *v1);
+            mem_Unlock(piVar1[1]);
+            mem_Unlock(param_1);
+            return;
         }
+        puVar4 = puVar4 + 0x2c;
+        iVar3 = iVar3 + 1;
     }
-    mem_Unlock(v1[1]);
-    mem_Unlock(a1);
+    puVar4 = (unsigned char *)0x0;
+    local_a = 0;
+    iVar3 = v0;
+    local_12 = iVar3;
+    if ((local_a != 0) || (puVar4 != (unsigned char *)0x0)) {
+        *puVar4 = 0;
+        puVar4[5] = 1;
+        while (local_12 < *piVar1) {
+            puVar4[3] = 1;
+            local_12 = local_12 + 1;
+            puVar4 = puVar4 + 0x2c;
+        }
+    } else {
+        local_a = local_e;
+        sprintf(local_112);
+    }
+    mem_Unlock(piVar1[1]);
+    mem_Unlock(param_1);
 }

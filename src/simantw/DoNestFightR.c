@@ -1,51 +1,46 @@
 // 6:6072 OPEN flags=/AM /G2 /Os /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoNestFightR" is 296 bytes, declared 304
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=106 size=8 slots=10 regs_local=14 regs_eval=7 bytes=217 (patch 0005)
-extern unsigned char LifeR[];
-extern int __far RlistM;
-extern int __far RlistS;
-extern int __far RlistT;
-extern int __far RlistX;
-extern int __far RlistY;
+// OPEN: DIFFERENT size differs: the object's function "_DoNestFightR" is 288 bytes, declared 304
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=79 size=16 slots=6 regs_local=9 regs_eval=10 bytes=213 (patch 0005)
+extern char LifeR[][64];
+extern unsigned char __far RlistM[];
+extern unsigned char __far RlistS[];
+extern unsigned char __far RlistT[];
+extern unsigned char __far RlistX[];
+extern unsigned char __far RlistY[];
 extern int __far Tindex;
-extern void __far AddAntToRList();
-extern void __far FightBalloons();
-extern int __far SRand1();
-extern int __far SRand16();
+extern void __far AddAntToRList(int x, int y, int type, int mode, int s);
+extern void __far FightBalloons(int x, int y, int plane);
+extern int __far SRand1(int range);
+extern int __far SRand16(void);
 
-void __far DoNestFightR(int a1, int a2)
+void DoNestFightR(int param_1, int param_2)
 {
-    int v1;
-    char v2;
-    int v3;
-    unsigned char v4;
-    char *v5;
+    int v2;
+    char __far *v1;
+    unsigned char v0;
+    unsigned short iVar1;
 
-    v2 = SRand1(7);
-    v4 = (*(unsigned char __far *)((char __far *)&RlistT + Tindex) & 0xf8) + v2;
-    *(unsigned char __far *)((char __far *)&RlistT + Tindex) = v4;
-    ((unsigned char *)LifeR)[a1 * 0x40 + a2] = v4;
-    v3 = SRand16();
-    v1 = Tindex;
-    if (v3 != 0) {
-        if (*(int *)0x85fc != 0) {
-            FightBalloons(a1, a2, 3);
+    ((unsigned char *)LifeR)[param_1 * 0x40 + param_2] = v0;
+    v0 = (*(unsigned char __far *)((char __far *)&RlistT + Tindex) & 0xf8) + SRand1(7);
+    *(unsigned char __far *)((char __far *)&RlistT + Tindex) = v0;
+    v2 = SRand16();
+    iVar1 = Tindex;
+    if (v2 == 0) {
+        ((unsigned char *)LifeR)[param_1 * 0x40 + param_2] = v0 = *(unsigned char __far *)((char __far *)&RlistS + Tindex);
+        *(unsigned char __far *)((char __far *)&RlistT + iVar1) = v0;
+        if ((v0 & 0x78) == 0x60) {
+            v1 = (char __far *)&RlistT;
+            AddAntToRList((int)*(char *)(unsigned)((*(unsigned char __far *)(v1 + (iVar1 = Tindex)) & 7) ^ 4) + (unsigned)*(unsigned char __far *)((char __far *)&RlistX + iVar1), ((char *)(unsigned)((*(unsigned char __far *)(v1 + iVar1) & 7) ^ 4))[8] + (unsigned)*(unsigned char __far *)((char __far *)&RlistY + iVar1), *(unsigned char __far *)(v1 + iVar1) + 8, 9, 0);
         }
+        if ((*(unsigned char __far *)((char __far *)&RlistT + Tindex) & 0x80) == 0) {
+            *(unsigned char __far *)((char __far *)&RlistM + Tindex) = 7;
+            return;
+        }
+        *(unsigned char __far *)((char __far *)&RlistM + Tindex) = *(unsigned char *)(((*(unsigned char __far *)((char __far *)&RlistT + Tindex) & 0xff78) >> 3) + 0x22e6);
         return;
     }
-    v4 = *(unsigned char __far *)((char __far *)&RlistS + Tindex);
-    ((unsigned char *)LifeR)[a1 * 0x40 + a2] = v4;
-    *(unsigned char __far *)((char __far *)&RlistT + v1) = v4;
-    if ((v4 & 0x78) == 0x60) {
-        v1 = Tindex;
-        v5 = (char *)(unsigned)((*(unsigned char __far *)((char __far *)&RlistT + v1) & 7) ^ 4);
-        AddAntToRList((int)*v5 + (unsigned)*(unsigned char __far *)((char __far *)&RlistX + v1), (int)v5[8] + (unsigned)*(unsigned char __far *)((char __far *)&RlistY + v1), *(unsigned char __far *)((char __far *)&RlistT + v1) + 8, 9, 0);
+    if (*(int *)0x85fc != 0) {
+        FightBalloons(param_1, param_2, 3);
     }
-    if ((*(unsigned char __far *)((char __far *)&RlistT + Tindex) & 0x80) == 0) {
-        *(unsigned char __far *)((char __far *)&RlistM + Tindex) = 7;
-    } else {
-        *(unsigned char __far *)((char __far *)&RlistM + Tindex) = *(unsigned char *)(((*(unsigned char __far *)((char __far *)&RlistT + Tindex) & 0xff78) >> 3) + 0x22e6);
-    }
-    return;
 }

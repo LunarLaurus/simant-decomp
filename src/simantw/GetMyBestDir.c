@@ -1,63 +1,63 @@
 // 6:8d3a OPEN flags=/AM /G2 /Os /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GetMyBestDir" is 390 bytes, declared 399
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=92 size=9 slots=41 regs_local=5 regs_eval=1 bytes=330 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_GetMyBestDir" is 380 bytes, declared 399
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=81 size=19 slots=38 regs_local=6 regs_eval=1 bytes=319 (patch 0005)
 extern int __far MeCrazyCnt;
 extern int __far MeCrazyDir;
 extern int __far MeCrazyRot;
-static int g_1048_c3fa;
+static unsigned int DAT_1048_c3fa;
 extern int __far GetDir();
 extern int __far GetMyBestDirs();
 extern int __far GetMyRandDirs();
 
-int __far GetMyBestDir(int a1, int a2, int a3, int a4, int a5)
+int __far GetMyBestDir(int param_1, int param_2, int param_3, int param_4, int param_5)
 {
-    int v1;
-    int v2;
-    char *v3;
-    int __far *le;
-    int l6;
-    int l4;
+    int v0;
+    int iVar2;
+    char *pcVar3;
+    int __far *local_e;
+    unsigned short local_6;
+    int local_4;
 
-    le = (int __far *)&MeCrazyCnt;
+    local_e = (int __far *)&MeCrazyCnt;
     if (MeCrazyCnt < 0) {
-        l4 = GetMyBestDirs(a1, a2, a3, a4, a5);
-        if ((l4 == -2) && (*le == -2)) {
-            v2 = GetDir(a2, a3, a4, a5);
-            MeCrazyDir = v2 + -1;
-            *le = 0x10;
-            v1 = g_1048_c3fa;
+        if (((local_4 = GetMyBestDirs(param_1, param_2, param_3, param_4, (unsigned char)param_5)) == -2) && (*local_e == -2)) {
+            MeCrazyDir = (iVar2 = GetDir(param_2, param_3, param_4, param_5)) + -1;
+            *local_e = 0x10;
+            v0 = DAT_1048_c3fa;
             *(int __far *)&MeCrazyRot = 0;
-            l4 = GetMyRandDirs(0x78a4, v1, 0xa0d8, (char *)"ip track.\n", a1, a2, a3, a4, a5);
+            local_4 = GetMyRandDirs(0x78a4, v0, 0xa0d8, (char *)"ip track.\n", param_1, param_2, param_3, param_4, param_5);
         }
     } else {
-        v3 = (char *)GetMyBestDirs(a1, a2, a3, a4, a5);
-        if (-1 < (int)v3) {
-            l4 = *v3 + a2;
-            l6 = v3[8] + a3;
-            if (-1 < (int)v3) {
-                v2 = 0;
-                while (v2 < 0x40) {
-                    v3 = (char *)GetMyBestDirs(a1, l4, l6, a4, a5);
-                    v2 = v2 + 1;
-                    if ((int)v3 < 0) {
-                        break;
-                    }
-                    l4 = l4 + *v3;
-                    l6 = l6 + v3[8];
+        pcVar3 = (char *)GetMyBestDirs(param_1, param_2, param_3, param_4, param_5);
+        if (-1 < (int)pcVar3) {
+            local_4 = *pcVar3 + param_2;
+            local_6 = pcVar3[8] + param_3;
+            if (-1 < pcVar3) {
+                iVar2 = 0;
+                if (iVar2 < 0x40) {
+                    do {
+                        pcVar3 = (char *)GetMyBestDirs(param_1, local_4, local_6, param_4, param_5);
+                        iVar2 = iVar2 + 1;
+                        if ((int)pcVar3 < 0) {
+                            break;
+                        }
+                        local_4 = local_4 + *pcVar3;
+                        local_6 = local_6 + pcVar3[8];
+                    } while (iVar2 < 0x40);
                 }
             }
         }
-        if (-1 < (int)v3) {
-            v3 = (char *)0xffff;
+        if (-1 < (int)pcVar3) {
+            pcVar3 = (char *)0xffff;
         }
-        if (v3 == (char *)0xfffe) {
-            l4 = GetMyRandDirs(0x78a4, (char *)"ip track.\n", 0xa0d8, (char *)"ip track.\n", a1, a2, a3, a4, a5);
+        if (pcVar3 == (char *)0xfffe) {
+            local_4 = GetMyRandDirs(0x78a4, (char *)"ip track.\n", 0xa0d8, (char *)"ip track.\n", param_1, param_2, param_3, param_4, param_5);
         } else {
-            *le = -1;
-            l4 = GetMyBestDirs(a1, a2, a3, a4, a5);
+            *local_e = -1;
+            local_4 = GetMyBestDirs(param_1, param_2, param_3, param_4, param_5);
         }
-        *le = *le + -1;
+        *local_e = *local_e + -1;
     }
-    return l4;
+    return local_4;
 }

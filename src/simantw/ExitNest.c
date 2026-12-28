@@ -1,7 +1,7 @@
 // 6:84a4 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 474 bytes against 477. The program reserves 0xe bytes of locals and this 0xc, and it moves MeDir = d through
-// ax. Declaration order, an extra unused local and a cast did not give the fifth slot.
-// DISTANCE order=19 size=3 slots=18 regs_local=1 regs_eval=0 bytes=147 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_ExitNest" is 476 bytes, declared 477
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=14 size=1 slots=18 regs_local=1 regs_eval=0 bytes=146 (patch 0005)
 extern int MePlane, MeLocX, MeLocY, MeType, MeDir;
 extern int __far MeGoalPlane;
 extern int __far MeGoalX;
@@ -20,42 +20,49 @@ extern int __near GetMyDir(int how, int x, int y, int plane, int tx, int ty);
 extern int __far SRand8(void);
 extern int __far IsNotObstacle(int plane, int x, int y);
 
-/* The player's ant climbs out of a nest and steps off the hole, towards the goal if it can. */
-void __far ExitNest(void)
+int ExitNest(void)
 {
-    int reach, dir, i, d, nx, ny;
+    int reach;
+    int i;
+    int d;
+    int dir;
+    int nx;
+    int ny;
 
     TryAntTheme();
     SetMyLife(MePlane, MeLocX, MeLocY, MeType, MeDir, 0);
     MeLocY = MeLocX & 0x3f;
     if (MePlane == 2) {
-        if (!HoleMapB[MeLocY])
+        if (!HoleMapB[MeLocY]) {
             MakeNewHoleB(MeLocX);
+        }
         MeLocX = HoleMapB[MeLocY];
     } else {
-        if (!HoleMapR[MeLocY])
+        if (!HoleMapR[MeLocY]) {
             MakeNewHoleR(MeLocX);
+        }
         MeLocX = HoleMapR[MeLocY];
     }
     reach = MeType == 0x60 ? 2 : 1;
     if (MeGoalPlane == 1) {
-        dir = GetDir(MeLocX, MeLocY, MeGoalX, MeGoalY);
-        if (dir > 0)
-            dir--;
+        if ((dir = GetDir(MeLocX, MeLocY, MeGoalX, MeGoalY)) > 0) {
+            dir -= 1;
+        }
     } else if (MeGoalPlane == MePlane) {
-        dir = MeLocX >= 0x40 ? 6 : 2;
-    } else {
-        dir = GetMyDir(1, MeLocX, MeLocY, MeGoalPlane, MeGoalX, MeGoalY);
-        if (dir < 0)
-            dir = SRand8();
+        if (MeLocX < 0x40) {
+            dir = 2;
+        } else {
+            dir = 6;
+        }
+    } else if ((dir = GetMyDir(1, MeLocX, MeLocY, MeGoalPlane, MeGoalX, MeGoalY)) < 0) {
+        dir = SRand8();
     }
     for (i = 0; i < 8; i++) {
-        d = (absSearchDirs[i] + dir) & 7;
-        ny = Dy8[d] * reach + MeLocY;
-        nx = Dx8[d] * reach + MeLocX;
+        ny = Dy8[d = (absSearchDirs[i] + dir) & 7] * reach + MeLocY;
+        nx = *(d + Dx8) * reach + MeLocX;
         if (IsNotObstacle(1, nx, ny)) {
-            MeLocX = nx;
             MeLocY = ny;
+            MeLocX = nx;
             MeDir = d;
             break;
         }
@@ -65,4 +72,5 @@ void __far ExitNest(void)
         MeLocX = (MeLocX + reach) & 0x7f;
     }
     SetMyLife(MePlane = 1, MeLocX, MeLocY, MeType, MeDir, 0xff);
+    return 0;
 }

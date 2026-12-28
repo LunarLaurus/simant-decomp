@@ -1,26 +1,33 @@
 // 5:5362 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 112 bytes, the program 113: it forms sx + dx in ax and moves it to di. Tried plain conditions, x/y locals, an inline and a macro test.
-// DISTANCE order=39 size=31 slots=12 regs_local=8 regs_eval=5 bytes=94 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_ScanForAnts" is 120 bytes, declared 113
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=8 size=7 slots=1 regs_local=9 regs_eval=3 bytes=73 (patch 0005)
 extern int SpidX;
 extern int SpidY;
 extern unsigned char LifeA[][64];
-
 static __inline int InMap(int x, int y)
 {
     return x >= 0 && x <= 127 && y >= 0 && y <= 63;
 }
 
-/* The ants in the sixteen cells around the spider's. */
-int __far ScanForAnts(void)
+void ScanForAnts(void)
 {
+    int v0;
+    int v2;
+    int v1;
     int sx = SpidX >> 4;
     int sy = SpidY >> 4;
-    int n = 0;
-    int dx, dy;
+    int n = (int)0;
+    int dy;
 
-    for (dx = -1; dx < 3; dx++)
-        for (dy = -1; dy < 3; dy++)
-            if (InMap(sx + dx, sy + dy) && LifeA[sx + dx][sy + dy])
+    v1 = (int)-1;
+    while (v1 < 3) {
+        for (dy = -1; dy < 3; dy += v0) {
+            if (InMap(v2 = sx + v1, sy + dy) && LifeA[v2][0 + dy]) {
                 n++;
-    return n;
+            }
+            v0 = 1;
+        }
+        v1++;
+    }
 }

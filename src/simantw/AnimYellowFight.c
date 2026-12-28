@@ -1,7 +1,7 @@
 // 6:7e56 OPEN flags=/AM /G2 /Oxaz /Gs
 // OPEN: DIFFERENT size differs: the object's function "_AnimYellowFight" is 524 bytes, declared 545
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=89 size=21 slots=34 regs_local=15 regs_eval=1 bytes=397 (patch 0005)
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=59 size=21 slots=33 regs_local=2 regs_eval=2 bytes=398 (patch 0005)
 extern unsigned char MapA[][64];
 extern int MePlane, MeLocX, MeLocY, MeType, MeDir;
 extern int MeLocX;
@@ -22,100 +22,85 @@ extern void __far myServiceSong(void);
 extern int __far mySongIsDone(void);
 extern int __far win_IsWinInFront(int win);
 
-void __far AnimYellowFight(int a1, int a2, int a3, int a4, int a5, int a6)
+void AnimYellowFight(int param_1, int param_2, int param_3, short param_4, int param_5, int param_6)
 {
-    int v1;
-    char v2;
-    unsigned v3;
-    int v4;
-    int v5;
-    int l18;
-    int lc;
-    int la;
-    char l8;
-    unsigned l6;
-    int l4;
+    int v2;
+    char v0;
+    int uVar1;
+    char cVar2;
+    unsigned uVar3;
+    int iVar4;
+    int local_18;
+    int local_c;
+    int local_a;
+    int local_4;
+    unsigned local_6;
+    int uVar5;
 
     SetMyLife(MePlane, MeLocX, *(long *)&MeLocY, MeType, MeDir, 0xff);
     DoEditUpdateDraw();
-    v1 = MeType;
-    if (a6 == 0) {
-        la = 6;
-    } else {
-        v4 = win_IsWinInFront(0);
-        if (v4 == 0) {
-            la = 8;
-        } else {
-            la = (-(unsigned)(*(int *)0x85f4 == 0) & 0xffe0) + 0x40;
-        }
+    uVar1 = MeType;
+    local_a = param_6 == 0 ? 6 : (iVar4 = win_IsWinInFront(0)) != 0 ? *(int *)0x85f4 == 0 ? 65568 : 64 : 8;
+    if (param_6 == 10) {
+        v0 = ((unsigned char *)MapA)[0x40 * param_2 + param_3];
+        local_a = 0x20;
     }
-    if (a6 == 10) {
-        l8 = ((unsigned char *)MapA)[a2 * 0x40 + a3];
-        la = 0x20;
+    if (param_6 == 2) {
+        local_18 = 3;
     }
-    if (a6 == 2) {
-        l18 = 3;
-    }
-    l6 = MacTickCount();
-    lc = 0;
-    if (0 < la) {
-        do {
-            v3 = MacTickCount();
-            if (l4 <= l4) {
-                if (l4 < l4) {
-                    goto LAB_1028_7f2d;
+    local_6 = MacTickCount();
+    local_c = 0;
+    while (local_c < local_a) {
+        if (local_4 <= local_4) {
+            if (local_4 < local_4) {
+                goto LAB_1028_7f2d;
+            }
+            do {
+                if (local_6 < MacTickCount()) {
+                    break;
                 }
-                do {
-                    if (l6 < v3) {
-                        break;
-                    }
 LAB_1028_7f2d:
-                    do {
-                        myDelay(1, 0);
-                        v3 = MacTickCount();
-                    } while (l4 < l4);
-                } while (l4 <= l4);
+                do {
+                    myDelay(1, 0);
+                    uVar3 = MacTickCount();
+                } while ((unsigned char)local_4 < local_4);
+            } while (local_4 <= local_4);
+        }
+        local_6 = (uVar3 = MacTickCount()) + 6;
+        v2 = local_4 + (unsigned)(0xfff9 < uVar3);
+        local_4 = 0;
+        iVar4 = SRand2();
+        myServiceSong();
+        if ((param_6 == 0) && (SRand2(), SRand2() != 0)) {
+            myBeginSound(0x25, 13000, 0x7e);
+        }
+        if (param_6 == 10) {
+            myBeginSound(0x31, 22000, 0x7f);
+            cVar2 = (iVar4 = SRand2()) != 0 ? v0 + -3 : v0;
+            ((unsigned char *)MapA)[param_2 * 0x40 + param_3] = cVar2;
+        }
+        iVar4 = mySongIsDone();
+        if ((param_6 != 0) && (param_6 < 10) && (*(int *)0x85f4 != 0) && (iVar4, iVar4 != 0)) {
+            break;
+        }
+        if (param_6 == 2) {
+            SetMap(param_1, param_2, param_3, local_18 + 0x38);
+            if (local_18 < 5) {
+                local_18 = local_18 + 1;
+            } else if (3 < local_18) {
+                local_18 = -1 + local_18;
             }
-            v3 = MacTickCount();
-            l6 = v3 + 6;
-            l4 = l4 + (unsigned)(0xfff9 < v3);
-            myServiceSong();
-            if ((a6 == 0) && (v4 = SRand2(), v4 != 0)) {
-                myBeginSound(0x25, 13000, 0x7e);
-            }
-            if (a6 == 10) {
-                myBeginSound(0x31, 22000, 0x7f);
-                v4 = SRand2();
-                v2 = l8;
-                if (v4 != 0) {
-                    v2 = l8 + -3;
-                }
-                ((unsigned char *)MapA)[a2 * 0x40 + a3] = v2;
-            }
-            if ((a6 != 0) && (a6 < 10) && (*(int *)0x85f4 != 0) && (v4 = mySongIsDone(), v4 != 0)) {
-                break;
-            }
-            if (a6 == 2) {
-                SetMap(a1, a2, a3, l18 + 0x38);
-                if (l18 < 5) {
-                    l18 = l18 + 1;
-                } else if (3 < l18) {
-                    l18 = l18 + -1;
-                }
-            }
-            v5 = SRand8();
-            MoveMyLife(a1, a2, a3, a5, v5);
-            DoEditUpdateDraw();
-            lc = lc + 1;
-        } while (lc < la);
+        }
+        uVar5 = SRand8();
+        MoveMyLife(param_1, param_2, param_3, param_5, uVar5);
+        DoEditUpdateDraw(), local_c = local_c + 1;
     }
-    if (a6 == 10) {
-        ((unsigned char *)MapA)[a3 + a2 * 0x40] = l8;
+    if (param_6 == 10) {
+        ((unsigned char *)MapA)[param_3 + (param_2 << 6)] = v0;
     }
-    ClearMyLife(a1, a2, a3, a5, MeDir);
-    MePlane = a1;
-    MeLocX = a2;
-    *(long *)&MeLocY = a3;
-    MeType = v1;
-    MeDir = a4;
+    ClearMyLife(param_1, param_2, param_3, param_5, MeDir);
+    *(long *)&MeLocY = param_3;
+    MePlane = param_1;
+    MeType = uVar1;
+    MeDir = param_4;
 }

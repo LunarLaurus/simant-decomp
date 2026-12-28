@@ -1,7 +1,7 @@
 // 3:198a OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DrawEditGraphs" is 380 bytes, declared 379
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=61 size=1 slots=28 regs_local=12 regs_eval=6 bytes=258 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_DrawEditGraphs" is 378 bytes, declared 379
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=58 size=1 slots=20 regs_local=13 regs_eval=6 bytes=262 (patch 0005)
 struct rect { int left, top, right, bottom; };
 extern int __far BlkWarnHealth;
 extern int __far MeWarnHealth;
@@ -16,62 +16,59 @@ extern int __far _aFlmul();
 extern void __far win_GetObjRect(int obj, struct rect __far *r);
 extern void __far win_SetColorFromObjNum(int num);
 
-void __far DrawEditGraphs(void)
+void DrawEditGraphs(void)
 {
-    int v1;
-    int v2;
-    int *v3;
-    long v4;
-    int v5;
-    int v6;
-    unsigned char l16[2];
-    int l14;
-    int l10;
-    long *lc;
-    int l6;
-    int l4;
+    int uVar1;
+    int iVar2;
+    int *puVar3;
+    long uVar4;
+    long *local_c;
+    unsigned char local_16[2];
+    int local_14;
+    int local_10;
+    int uVar6;
+    int local_6;
+    int local_4;
 
     if ((displayType != 10) && (displayType != 9)) {
-        lc = (long *)0x8e00;
-        v3 = (int *)0x8dfa;
+        local_c = (long *)0x8e00;
+        puVar3 = (int *)0x8dfa;
         do {
-            v4 = _aFldiv(0, *(int *)*lc, 100, 0);
-            v1 = *v3;
-            win_SetColorFromObjNum(v1);
-            win_GetObjRect(v1, l16);
-            l4 = l14;
-            v6 = 1;
-            v5 = 0;
-            l6 = -(l14 - l10);
-            v4 = _aFlmul(l6, l6 >> 0xf, v4);
-            v2 = _aFldiv(v4, v5, v6);
-            l14 = -(v2 - l10);
-            if (l14 < l10) {
-                GRectFill(l16);
-                if (((displayType & 1) != 0) && (v3 == (int *)0x8dfa)) {
+            uVar1 = *puVar3;
+            uVar4 = _aFldiv(0, *(int *)*local_c, 100, 0);
+            win_SetColorFromObjNum(0);
+            win_GetObjRect(uVar1, local_16);
+            local_6 = -(local_14 - local_10);
+            uVar6 = 1;
+            local_4 = local_14;
+            uVar4 = _aFlmul(local_6, local_6 >> 0xf, uVar4);
+            iVar2 = _aFldiv(uVar4, 0, uVar6);
+            if ((local_14 = -(iVar2 - local_10)) < local_10) {
+                GRectFill(local_16);
+                if (((displayType & 1) != 0) && (puVar3 == (int *)0x8dfa)) {
                     GSetAttrib(0, 0, 0);
-                    GRectOutline(l16);
-                    win_SetColorFromObjNum(v1);
+                    GRectOutline(local_16);
+                    win_SetColorFromObjNum(uVar1);
                 }
             }
-            if (l4 < l14) {
-                l10 = l14;
-                l14 = l4;
-                GRectFill(l16);
+            if (local_4 < local_14) {
+                local_10 = local_14;
+                local_14 = local_4;
+                GRectFill(local_16);
             }
-            if (v3 == (int *)0x8dfa) {
-                l14 = (100 - MeWarnHealth) * l6 / 100 + l4;
-                l10 = l14 + 1;
+            if (puVar3 == (int *)0x8dfa) {
+                local_14 = local_6 * (100 - MeWarnHealth) / 100 + local_4;
+                local_10 = local_14 + 1;
                 ConvColor(0xf);
-                GRectFill(l16);
+                GRectFill(local_16);
             }
-            if (v3 == (int *)0x8dfc) {
-                l14 = (100 - BlkWarnHealth) * l6 / 100 + l4;
-                l10 = l14 + 1;
-                GRectInv(l16);
+            if (puVar3 == (int *)0x8dfc) {
+                local_14 = (100 - BlkWarnHealth) * local_6 / 100 + local_4;
+                local_10 = local_14 + 1;
+                GRectInv(local_16);
             }
-            lc = lc + 1;
-            v3 = v3 + 1;
-        } while (v3 < (int *)0x8e00);
+            local_c += 1;
+            puVar3 = puVar3 + 1;
+        } while (puVar3 < (int *)0x8e00);
     }
 }

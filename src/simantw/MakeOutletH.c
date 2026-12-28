@@ -1,10 +1,7 @@
 // 5:3d44 OPEN flags=/AM /G2 /Ox /Gs size=257
-// Builds a level wall outlet in the yard map. Parameter, local and table names are guesses. The table is
-// initialised game data: it is declared here without its contents.
-// run length in a local; tried indexed, row pointer and helper loops.
-// OPEN: DIFFERENT size differs: the object's function "_MakeOutletH" is 250 bytes, declared 257
-// OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=26 size=7 slots=7 regs_local=15 regs_eval=2 bytes=222 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_MakeOutletH" is 248 bytes, declared 257
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=25 size=9 slots=7 regs_local=15 regs_eval=2 bytes=217 (patch 0005)
 extern unsigned char MapA[][64];
 extern void __far TileFrame1(int left, int right, int top, int bottom);
 extern void *__cdecl memset(void *to, int c, unsigned n);
@@ -26,12 +23,12 @@ static __inline void Stamp(int x, int y)
             MapA[x + i][y + j] = PlugH[j][i];
 }
 
-int MakeOutletH(int x, int y)
+int MakeOutletH(int x, short y)
 {
-    Fill(x, y, 12 + (char)x, y + 8);
+    Fill(x, y, 12 + (char)(unsigned int)x, y + 8);
     TileFrame1(x, x + 12, y, 8 + y);
-    Stamp(x + 2, 2 + y);
     Stamp(x + 7, y + 2);
-    *(*(MapA + (x + 6)) + (y + 4)) = 0x65;
+    Stamp(x + 2, 2 + y);
+    *(*(MapA + x + 6) + y + 4) = 0x65;
     return 1;
 }

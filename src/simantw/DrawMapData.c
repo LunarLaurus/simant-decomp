@@ -1,7 +1,7 @@
 // 3:cb60 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DrawMapData" is 426 bytes, declared 397
-// OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=65 size=29 slots=29 regs_local=8 regs_eval=2 bytes=239 (patch 0005)
+// OPEN: DIFFERENT byte 384 (3:cce0): _GInvBox is at 2:1966, the program calls offset 83cc
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=60 size=0 slots=24 regs_local=10 regs_eval=1 bytes=202 (patch 0005)
 extern int __far BlkWarnHealth;
 extern int BpopT;
 extern int HealthB;
@@ -9,7 +9,7 @@ extern int HealthR;
 extern int MeHealth;
 extern int __far MeWarnHealth;
 extern int RpopT;
-static int g_1048_bcea;
+static int DAT_1048_bcea;
 extern void __far GInvBox();
 extern void __far MSClipEnd();
 extern void __far MSClipStart();
@@ -20,56 +20,44 @@ extern void __far win_GetObjRect();
 extern int __far win_IsWinOpen();
 extern void __far win_PrintfAtObj();
 
-void __far DrawMapData(void)
-
+int DrawMapData(void)
 {
-  int v1;
-  int v2;
-  int v3;
-  long v4;
-  int la;
-  int l8;
-  int l6;
-  int l4;
-  
-  v2 = 1;
-  if (1 < BpopT) {
-    v2 = BpopT;
-  }
-  if (v2 < RpopT) {
-    v2 = RpopT;
-  }
-  v3 = HealthR;
-  if (RpopT == 0) {
-    v3 = 0;
-  }
-  v1 = win_IsWinOpen((char *)"ver window handle is NULL.\n\r");
-  if (v1 != 0) {
-    MSClipStart(g_1048_bcea);
-    font_SetFont(3);
-    win_PrintfAtObj((char *)"ent ERROR: Client window handle is NULL.\n\r",0x19c4,
-                    (char *)".\n",BpopT);
-    win_PrintfAtObj((char *)"nt ERROR: Client window handle is NULL.\n\r",0x19c8,
-                    (char *)".\n",RpopT);
-    font_SetFont(0);
-    v4 = _aFldiv(0,MeHealth,100,0);
-    win_DrawHBar((char *)"t ERROR: Client window handle is NULL.\n\r",v4);
-    v4 = _aFldiv(0,HealthB,100,0);
-    win_DrawHBar((char *)" ERROR: Client window handle is NULL.\n\r",v4);
-    v4 = _aFldiv(0,BpopT,v2,v2 >> 0xf);
-    win_DrawHBar((char *)"RROR: Client window handle is NULL.\n\r",v4);
-    v4 = _aFldiv(0,v3,100,0);
-    win_DrawHBar((char *)"ERROR: Client window handle is NULL.\n\r",v4);
-    v4 = _aFldiv(0,RpopT,v2,v2 >> 0xf);
-    win_DrawHBar((char *)"ROR: Client window handle is NULL.\n\r",v4);
-    win_GetObjRect((char *)" ERROR: Client window handle is NULL.\n\r",&la);
-    v2 = ((l6 - la) * BlkWarnHealth) / 100 + la;
-    GInvBox(v2,l8,v2,l4);
-    win_GetObjRect((char *)"t ERROR: Client window handle is NULL.\n\r",&la);
-    la = ((l6 - la) * MeWarnHealth) / 100 + la;
-    GInvBox(la,l8,la,l4);
-    MSClipEnd();
-  }
-  return;
-}
+    long v1;
+    int v0;
+    int local_6;
+    long uVar4;
+    int local_a;
+    short local_8;
+    int iVar2;
+    int local_4;
 
+    iVar2 = 1;
+    if (1 < BpopT) {
+        iVar2 = BpopT;
+    }
+    if (iVar2 < RpopT) {
+        iVar2 = RpopT;
+    }
+    v0 = RpopT == 0 ? 0 : HealthR;
+    if (win_IsWinOpen((char *)"ver window handle is NULL.\n\r") != 0) {
+        MSClipStart(DAT_1048_bcea);
+        font_SetFont(3);
+        win_PrintfAtObj((char *)"ent ERROR: Client window handle is NULL.\n\r", 0x19c4, (char *)".\n", BpopT);
+        win_PrintfAtObj((char *)"nt ERROR: Client window handle is NULL.\n\r", 0x19c8, (char *)".\n", RpopT);
+        font_SetFont(0);
+        uVar4 = _aFldiv(0, MeHealth, 100, 0);
+        win_DrawHBar((char *)"t ERROR: Client window handle is NULL.\n\r", uVar4);
+        win_DrawHBar((char *)" ERROR: Client window handle is NULL.\n\r", uVar4 = _aFldiv(0, HealthB, 100, 0));
+        v1 = _aFldiv(0, BpopT, iVar2, iVar2 >> 0xf);
+        win_DrawHBar((char *)"RROR: Client window handle is NULL.\n\r", v1);
+        uVar4 = _aFldiv(0, v0, 100, 0);
+        uVar4 = _aFldiv(0, RpopT, iVar2, iVar2 >> 0xf);
+        win_DrawHBar((char *)"ERROR: Client window handle is NULL.\n\r", uVar4);
+        win_GetObjRect((char *)" ERROR: Client window handle is NULL.\n\r", &local_a);
+        iVar2 = (local_6 - local_a) * BlkWarnHealth / 100 + local_a;
+        GInvBox(iVar2, local_8, iVar2, local_4);
+        MSClipEnd();
+        GInvBox(local_a = 0 + (local_6 - local_a) * MeWarnHealth / 100, local_8, local_a, local_4);
+    }
+    return 0;
+}

@@ -1,60 +1,48 @@
 // 7:1f5c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GetMowDir" is 234 bytes, declared 225
-// OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=66 size=9 slots=6 regs_local=11 regs_eval=3 bytes=160 (patch 0005)
+// OPEN: DIFFERENT byte 149 (7:1ff1): _BoyMsgCnt is at 9:7d4a, the program has offset 3b7d
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=50 size=0 slots=5 regs_local=12 regs_eval=3 bytes=149 (patch 0005)
 extern int BoyHere;
 extern int __far BoyMessOn;
 extern int __far BoyMsgCnt;
 extern int __far BoyMsgOffset;
 extern int __far YardCycle;
-static int g_1048_c4f6;
+static int DAT_1048_c4f6;
 extern int __far MacTickCount();
 
-unsigned __far GetMowDir(int a1,int a2)
-
+unsigned __far GetMowDir(int param_1, int param_2)
 {
-  int *v1;
-  int v2;
-  int v3;
-  unsigned v4;
-  int v5;
-  int v6;
-  unsigned l6;
-  
-  l6 = 3;
-  do {
-    v5 = *(char *)(l6 + 0x25d4) + a1;
-    v6 = *(char *)(l6 + 0x25d8) + a2;
-    if ((((v5 < 0) || (v6 < 0)) || (0xb < v5)) || (0xf < v6)) {
-      v2 = 0;
+    int v0;
+    int *piVar1;
+    int bVar2;
+    int uVar3;
+    unsigned uVar4;
+    int iVar5;
+    unsigned local_6 = 3;
+
+    do {
+        iVar5 = *(char *)(local_6 + 0x25d4) + param_1;
+        v0 = *(char *)(local_6 + 0x25d8) + param_2;
+        bVar2 = ((iVar5 >= 0) && (v0 >= 0) && (0xb >= iVar5) && (0xf >= v0)) != 0;
+        if (bVar2 && (uVar4 = 1 << (v0 & 0x1f), (*(unsigned *)(iVar5 * 2 + -0x5f4a) & uVar4) != 0)) {
+            *piVar1 = *piVar1 - uVar4;
+            return local_6;
+        }
+    } while (-1 < --local_6);
+    if (10 < param_1) {
+        return 0;
     }
-    else {
-      v2 = 1;
+    if (param_2 >= 0xf) {
+        return 1;
     }
-    if ((v2) &&
-       (v4 = 1 << ((unsigned char)v6 & 0x1f), (*(unsigned *)(v5 * 2 + -0x5f4a) & v4) != 0)) {
-      v1 = (int *)(v5 * 2 + -0x5f4a);
-      *v1 = *v1 - v4;
-      return l6;
-    }
-    l6 = l6 - 1;
-  } while (-1 < (int)l6);
-  if (10 < a1) {
-    return 0;
-  }
-  if (a2 < 0xf) {
-    if (a2 < 1) {
-      v4 = MacTickCount();
-      v3 = g_1048_c4f6;
-      BoyMsgCnt = v4 + 300;
-      *(int *)0x7d4c = a2 + (unsigned)(0xfed3 < v4);
-      *(int __far *)&BoyMessOn = 1;
-      *(int __far *)&BoyMsgOffset = 6;
-      BoyHere = 4;
-      return 2;
+    if (param_2 < 1) {
+        uVar3 = DAT_1048_c4f6;
+        BoyMsgCnt = MacTickCount() + 300;
+        *(int *)0x7d4c = param_2 + (unsigned)(0xfed3 < MacTickCount());
+        *(int __far *)&BoyMessOn = 1;
+        *(int __far *)&BoyMsgOffset = 6;
+        BoyHere = 4;
+        return 2;
     }
     return *(unsigned char __far *)&YardCycle & 3;
-  }
-  return 1;
 }
-

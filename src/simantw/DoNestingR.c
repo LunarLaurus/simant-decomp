@@ -1,113 +1,104 @@
 // 6:690a OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoNestingR" is 546 bytes, declared 557
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=92 size=11 slots=29 regs_local=9 regs_eval=2 bytes=382 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_DoNestingR" is 538 bytes, declared 557
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=60 size=19 slots=20 regs_local=0 regs_eval=0 bytes=386 (patch 0005)
 extern int __far EatCountR;
 extern int __far FoodR;
 extern int HealthR;
-extern unsigned char LifeR[];
-extern unsigned char MapR[];
-extern int __far RlistM;
-extern int __far RlistS;
-extern int __far RlistT;
+extern unsigned char LifeR[][64];
+extern unsigned char MapR[][64];
+extern unsigned char __far RlistM[];
+extern unsigned char __far RlistS[];
+extern unsigned char __far RlistT[];
 extern int RpopT;
 extern int __far Tindex;
-static int g_1048_c386;
-static int g_1048_c3a4;
-static int g_1048_aca4;
-extern int __far FindInRList();
-extern int __far GetEnterDirR();
-extern int __far GetNewModeR();
-extern void __far PlaceEggR();
-extern int __far SRand1();
-extern int __far SRand4();
-extern int __far SRand8();
-extern int __far TryMoveDirR();
+static int DAT_1048_c386;
+static int DAT_1048_c3a4;
+static int DAT_1048_aca4;
+extern int __far FindInRList(int x, int y, int t);
+extern int __far GetEnterDirR(int x, int y, int from);
+extern int __far GetNewModeR(int caste);
+extern void __far PlaceEggR(int x, int y, int type);
+extern int __far SRand1(int range);
+extern int __far SRand4(void);
+extern int __far SRand8(void);
+extern int __far TryMoveDirR(int x, int y, int dir);
 
-void __far DoNestingR(int a1, int a2, unsigned char a3, int a4)
+void DoNestingR(int param_1, int param_2, unsigned char param_3, int param_4)
 {
-    char *v1;
-    unsigned char v2;
-    unsigned char v3;
-    int v4;
-    int v5;
-    int v6;
-    unsigned l4;
+    char *pcVar1;
+    unsigned char uVar3;
+    unsigned int bVar2;
+    int iVar4;
+    int iVar5;
+    int uVar6;
+    unsigned local_4;
 
-    l4 = a3 & 7;
-    if (a4 == 1) {
-        v5 = SRand4();
-        v6 = g_1048_c386;
-        if ((v5 == 0) && (v5 = a1 * 0x40 + a2, (unsigned char)((unsigned char *)MapR)[v5] < 0x10)) {
-            v4 = Tindex;
-            v1 = (char *)(v4 + 0x46e6);
-            *v1 = *v1 + '\b';
-            ((unsigned char *)LifeR)[v5] = *(unsigned char __far *)((char __far *)&RlistT + v4);
-            PlaceEggR(a1, a2, 0x82);
+    local_4 = param_3 & 7;
+    if (param_4 == 1) {
+        uVar6 = DAT_1048_c386;
+        iVar5 = SRand4();
+        if ((iVar5 == 0) && (iVar5 = param_1 * 0x40 + param_2, (unsigned char)((unsigned char *)MapR)[iVar5] < 0x10)) {
+            pcVar1 = (char *)((iVar4 = Tindex) + 0x46e6);
+            *((unsigned char *)LifeR + iVar5) = *(unsigned char __far *)((char __far *)&RlistT + iVar4);
+            *pcVar1 += '\b';
+            PlaceEggR(param_1, param_2, 0x82);
             *(unsigned char __far *)((char __far *)&RlistS + Tindex) = 0;
-            v3 = GetNewModeR(1);
-            *(unsigned char __far *)((char __far *)&RlistM + Tindex) = v3;
+            *(unsigned char __far *)((char __far *)&RlistM + Tindex) = uVar3 = GetNewModeR(1);
             return;
         }
-        v5 = SRand4();
-        if ((v5 != 0) && (l4 = GetEnterDirR(a1, a2, l4), -1 < (int)l4)) {
+        if (((iVar5 = SRand4()) != 0) && (local_4 = GetEnterDirR(param_1, param_2, local_4), -1 < (int)local_4)) {
             goto LAB_1028_6b0e;
         }
     } else {
-        if (a4 != 2) {
-            v3 = GetNewModeR(a4);
-            *(unsigned char __far *)((char __far *)&RlistM + Tindex) = v3;
+        if (param_4 != 2) {
+            *(unsigned char __far *)((char __far *)&RlistM + Tindex) = uVar3;
             goto LAB_1028_6b0e;
         }
-        v5 = SRand4();
-        if (v5 == 0) {
-            v5 = a1 * 0x40 + a2;
-            v2 = ((unsigned char *)LifeR)[v5];
-            if ((v2 == 0) || (7 < (v2 & 0x7f))) {
-                v4 = SRand1(100);
-                if (HealthR < v4) {
-                    v2 = ((unsigned char *)MapR)[v5];
-                    if ((0xf < v2) && (v2 < 0x14)) {
-                        if (v2 == 0x10) {
-                            v3 = SRand8();
-                            ((unsigned char *)MapR)[v5] = v3;
-                        } else {
-                            ((unsigned char *)MapR)[v5] = ((unsigned char *)MapR)[v5] + -1;
+        iVar5 = SRand4();
+        if (iVar5 == 0) {
+            iVar5 = param_1 * 0x40 + param_2;
+            if (((bVar2 = ((unsigned char *)LifeR)[param_1 * 0x40 + param_2]) == 0) || (7 < (bVar2 & 0x7f))) {
+                if (HealthR < SRand1(100)) {
+                    bVar2 = ((unsigned char *)MapR)[iVar5];
+                    if ((0xf < bVar2) && (0 < 0x14)) {
+                        if (bVar2 == 0x10) {
+                            uVar3 = SRand8();
+                            ((unsigned char *)MapR)[iVar5] = uVar3;
                         }
                         if (0 < FoodR) {
                             FoodR = FoodR + -1;
                         }
-                        v6 = g_1048_c3a4;
-                        v5 = RpopT + g_1048_aca4;
+                        uVar6 = DAT_1048_c3a4;
                         EatCountR = EatCountR + 5;
-                        if (((v5 >> 4) < EatCountR) && (*(int __far *)&EatCountR = 0, HealthR < 100)) {
+                        if ((((RpopT + DAT_1048_aca4) >> 4) < EatCountR) && (*(int __far *)&EatCountR = 0, HealthR < 100)) {
                             HealthR = HealthR + 1;
                         }
                     }
                 } else {
-                    v3 = GetNewModeR(2);
-                    *(unsigned char __far *)((char __far *)&RlistM + Tindex) = v3;
+                    uVar3 = GetNewModeR(2);
+                    *(unsigned char __far *)((char __far *)&RlistM + Tindex) = uVar3;
                 }
-            } else {
-                v5 = FindInRList(a1, a2, v2);
-                if (-1 < v5) {
-                    *(unsigned char __far *)((char __far *)&RlistT + v5) = 0;
-                    *(char __far *)((char __far *)&RlistT + Tindex) = *(char __far *)((char __far *)&RlistT + Tindex) + -8;
-                    return;
-                }
+            } else if (-1 < (iVar5 = FindInRList(param_1, param_2, bVar2))) {
+                *(unsigned char __far *)((char __far *)&RlistT + iVar5) = 0;
+                *(char __far *)((char __far *)&RlistT + Tindex) = *(char __far *)((char __far *)&RlistT + Tindex) + -8;
+                return;
             }
         }
-        v5 = SRand4();
-        if (v5 != 0) {
-            goto LAB_1028_6b0e;
+        iVar5 = SRand4();
+        if (iVar5 != 0) {
+            iVar5 = TryMoveDirR(param_1, param_2, local_4);
+            if (iVar5 == 0) {
+                uVar6 = SRand8();
+                TryMoveDirR(param_1, param_2, uVar6);
+            }
+            return;
         }
     }
-    l4 = SRand8();
+    local_4 = SRand8();
 LAB_1028_6b0e:
-    v5 = TryMoveDirR(a1, a2, l4);
-    if (v5 == 0) {
-        v6 = SRand8();
-        TryMoveDirR(a1, a2, v6);
+    iVar5 = TryMoveDirR(param_1, param_2, local_4);
+    if (iVar5 == 0) {
+        TryMoveDirR(param_1, param_2, SRand8());
     }
-    return;
 }

@@ -1,83 +1,80 @@
 // 6:1cb4 OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoReturnFoodAnt" is 392 bytes, declared 398
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=87 size=6 slots=19 regs_local=17 regs_eval=2 bytes=283 (patch 0005)
-extern int __far AlistS;
-extern int __far AlistT;
-extern int __far AlistX;
-extern int __far AlistY;
+// OPEN: DIFFERENT size differs: the object's function "_DoReturnFoodAnt" is 382 bytes, declared 398
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=61 size=16 slots=27 regs_local=0 regs_eval=3 bytes=299 (patch 0005)
+extern unsigned char __far AlistS[];
+extern unsigned char __far AlistT[];
+extern unsigned char __far AlistX[];
+extern unsigned char __far AlistY[];
 extern int __far Barrier;
-extern unsigned char LifeA[];
-extern unsigned char MapA[];
+extern unsigned char LifeA[][64];
+extern unsigned char MapA[][64];
 extern int __far TERRAINset;
-extern int __far GetNestDir();
-extern void __far GoInNest();
-extern int __far IsValidA();
-extern void __far JamScentBT();
-extern void __far JamScentRT();
-extern int __far SRand8();
+extern int __far GetNestDir(int x, int y, int dir, int nest);
+extern void __near GoInNest(int x, int y, int ant);
+extern int __far IsValidA(int x, int y);
+extern void __far JamScentBT(int x, int y, int strength);
+extern void __near JamScentRT(int x, int y, int strength);
+extern int __far SRand8(void);
 
-void __near DoReturnFoodAnt(int a1)
+void __near DoReturnFoodAnt(int param_1)
 {
-    unsigned char v1;
-    int v2;
-    unsigned v3;
-    int v4;
-    char *v5;
-    int v6;
-    unsigned v7;
-    unsigned char lc;
-    unsigned char la;
-    unsigned char l8;
-    unsigned char l6;
+    unsigned char __far *v0;
+    unsigned char bVar1;
+    int bVar2;
+    unsigned uVar3;
+    int iVar4;
+    char *pcVar5;
+    int iVar6;
+    unsigned uVar7;
+    short local_c;
+    unsigned char local_8;
+    unsigned char local_6;
 
-    v7 = *(unsigned __far *)((char __far *)&AlistX + a1) & 0xff;
-    v3 = (unsigned)*(unsigned char __far *)((char __far *)&AlistY + a1);
-    v1 = *(unsigned char __far *)((char __far *)&AlistT + a1);
-    v4 = IsValidA(v7, v3);
-    if (v4 != 0) {
+    uVar7 = *(unsigned __far *)((char __far *)&AlistX + param_1) & 0xff;
+    uVar3 = (unsigned)*(unsigned char __far *)((char __far *)&AlistY + param_1);
+    v0 = (unsigned char __far *)((char __far *)&AlistT + param_1);
+    bVar1 = *v0;
+    iVar4 = IsValidA(uVar7, uVar3);
+    if (iVar4 != 0) {
         if (TERRAINset == 0) {
-            if (((unsigned char *)MapA)[v7 * 0x40 + v3] == 'P') {
+            if (((unsigned char *)MapA)[0x40 * uVar7 + uVar3] == 'P') {
 LAB_1028_1d1f:
-                v2 = 1;
+                bVar2 = 1;
                 goto LAB_1028_1d22;
             }
-        } else if ((0x7f < (unsigned char)((unsigned char *)MapA)[v7 * 0x40 + v3]) && ((unsigned char)((unsigned char *)MapA)[v7 * 0x40 + v3] < 0x90)) {
+        } else if ((0x7f < (unsigned char)((unsigned char *)MapA)[uVar7 * 0x40 + uVar3]) && ((unsigned char)((unsigned char *)MapA)[uVar7 * 0x40 + uVar3] <= 143)) {
             goto LAB_1028_1d1f;
         }
     }
-    v2 = 0;
+    bVar2 = 0;
 LAB_1028_1d22:
-    if (v2) {
-        GoInNest(v7, v3, a1);
+    if (bVar2) {
+        GoInNest(uVar7, uVar3, param_1);
     } else {
-        lc = v1 & 0xf8;
-        v5 = (char *)GetNestDir(v7, v3, v1 & 7, (unsigned)v1);
-        v4 = (int)*v5 + v7;
-        v6 = (int)v5[8] + v3;
-        if (Barrier < (int)(unsigned)(unsigned char)((unsigned char *)MapA)[v4 * 0x40 + v6]) {
-            v4 = SRand8();
-            lc = *(unsigned char *)((v1 & 7) * 8 + v4 + 0x24) | lc;
-            *(unsigned char __far *)((char __far *)&AlistT + a1) = lc;
-            ((unsigned char *)LifeA)[v7 * 0x40 + v3] = lc;
+        local_c = bVar1 & 0xf8;
+        pcVar5 = (char *)GetNestDir(uVar7, uVar3, bVar1 & 7, (unsigned)bVar1);
+        iVar4 = (int)*pcVar5 + uVar7;
+        iVar6 = (int)pcVar5[8] + uVar3;
+        if (Barrier < (int)(unsigned)(unsigned char)((unsigned char *)MapA)[iVar4 * 0x40 + iVar6]) {
+            iVar4 = SRand8();
+            *(unsigned char __far *)((char __far *)&AlistT + param_1) = local_c |= *(unsigned char *)((bVar1 & 7) * 8 + iVar4 + 0x24);
+            ((unsigned char *)LifeA)[uVar7 * 0x40 + uVar3] = *(unsigned char __far *)((char __far *)&AlistT + param_1);
             return;
         }
-        l6 = (unsigned char)v5;
-        ((unsigned char *)LifeA)[v4 * 0x40 + v6] = l6 | lc;
-        *(unsigned char __far *)((char __far *)&AlistT + a1) = l6 | lc;
-        ((unsigned char *)LifeA)[v7 * 0x40 + v3] = 0;
-        l8 = (unsigned char)v4;
-        *(unsigned char __far *)((char __far *)&AlistX + a1) = l8;
-        la = (unsigned char)v6;
-        *(unsigned char __far *)((char __far *)&AlistY + a1) = la;
-        if (*(char __far *)((char __far *)&AlistS + a1) != '\0') {
-            *(char __far *)((char __far *)&AlistS + a1) = *(char __far *)((char __far *)&AlistS + a1) + -1;
-            if ((v1 & 0x80) == 0) {
-                JamScentBT(v4, v6, *(unsigned char __far *)((char __far *)&AlistS + a1));
+        local_6 = (unsigned char)pcVar5;
+        ((unsigned char *)LifeA)[iVar4 * 0x40 + iVar6] = local_6 | local_c;
+        ((unsigned char *)LifeA)[uVar7 * 0x40 + uVar3] = 0;
+        local_8 = (unsigned char)iVar4;
+        *(unsigned char __far *)((char __far *)&AlistX + param_1) = local_8;
+        *(unsigned char __far *)((char __far *)&AlistY + param_1) = iVar6;
+        if (*(char __far *)((char __far *)&AlistS + param_1) != '\0') {
+            *(char __far *)((char __far *)&AlistS + param_1) = *(char __far *)((char __far *)&AlistS + param_1) + -1;
+            if ((bVar1 & 0x80) != 0) {
+                JamScentRT(iVar4, iVar6, *(unsigned char __far *)((char __far *)&AlistS + param_1));
             } else {
-                JamScentRT(v4, v6, *(unsigned char __far *)((char __far *)&AlistS + a1));
+                JamScentBT(iVar4, iVar6, *(unsigned char __far *)((char __far *)&AlistS + param_1));
             }
         }
     }
-    return;
 }
