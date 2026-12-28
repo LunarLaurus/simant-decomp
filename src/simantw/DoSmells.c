@@ -1,8 +1,7 @@
 // 6:02fa OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoSmells" is 74 bytes, declared 79
-// OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=3 size=5 slots=0 regs_local=0 regs_eval=0 bytes=15 (patch 0005)
+// Spread one colony's upkeep over four quarters of the cycle.
 extern int __far Cycle;
+extern void __far CompactListA(void);
 extern void __far CompactListA(void);
 extern void __far CompactListB(void);
 extern void __far CompactListR(void);
@@ -20,7 +19,7 @@ void __near DoSmells(void)
 {
     switch ((Cycle & 0x60) >> 5) {
     case 0:
-    case 2:
+        CompactListA();
         FullCount();
         HistUpdate();
         SmoothAlarm();
@@ -30,6 +29,11 @@ void __near DoSmells(void)
         FillHolesBN();
         ColonySmellBT();
         ColonySmellBN();
+        break;
+    case 2:
+        FullCount();
+        HistUpdate();
+        SmoothAlarm();
         break;
     case 3:
         CompactListR();
