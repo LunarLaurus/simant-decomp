@@ -229,7 +229,7 @@ the listed function, so the decompiler's draft, the learned one and the nearest 
 
 ## The series on Reddington 0.98.0
 
-From 2026-12-28 the patches in `reddington/patches/` are one series, numbered 0001 to 0033, on upstream v0.98.0
+From 2026-12-28 the patches in `reddington/patches/` are one series, numbered 0001 to 0034, on upstream v0.98.0
 (`git am --3way reddington/patches/*.patch`). Numbers in the sections above keep their meaning. Upstream has its own
 `adopt` and `search --drafts` now, so ours are `adopt16` and `search --draft-dir`. 0026 adds `basedon` for a 16-bit
 program and lets its `search` write `search.csv`. 0030 makes the search try writing out a case that falls into the
@@ -258,3 +258,11 @@ Each line is the tool's own, run on `SIMANTW.EXE` with a function table made fro
 | `nearmiss` | runs; its default `--close` keeps 1 near miss, `--close 100000` keeps 452 (16-bit distances are larger) |
 
 `adopt16`, `twins`, `basedon`, `search`, `regress`, `open` and `libmap` work. There is no patch for the rows above yet.
+
+## A shift the program does in place was lost in the draft
+
+A function that starts with `x >>= 1;` decompiles with `x >> 1` wherever the parameter is read, and no rewrite put the
+assignment back.
+
+- Patch 0034: before the first search, every parameter that is only read as `p >> n` (or `p / n`, one `n`) is shifted
+  in place. Its tests fail without the fix.

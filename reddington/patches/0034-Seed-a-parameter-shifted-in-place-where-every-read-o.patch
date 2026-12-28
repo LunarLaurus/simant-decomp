@@ -1,0 +1,116 @@
+From cf84ee6da5e7e1d8aabeec03e0a8733592e0fbeb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 06:30:28 +0000
+Subject: [PATCH] Seed a parameter shifted in place where every read of it is
+ shifted
+
+---
+ internal/permute/decompiled.go | 39 ++++++++++++++++++++++++++++++++-
+ internal/permute/seed_test.go  | 40 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 78 insertions(+), 1 deletion(-)
+
+diff --git a/internal/permute/decompiled.go b/internal/permute/decompiled.go
+index c68a779..271e392 100644
+--- a/internal/permute/decompiled.go
++++ b/internal/permute/decompiled.go
+@@ -9,7 +9,7 @@ import (
+ // What a decompiler writes differs from what was compiled in ways random rewrites reach slowly or never. Each pass here
+ // undoes one everywhere at once; Search tries them before it guesses. A pattern found in one function's draft belongs
+ // here, so that every open function gets it.
+-var seedPasses = []func(*change) bool{splitEveryOr, everySwitch, everyByteTest, everyFall, everyOtherKeeper, everyChoiceOut}
++var seedPasses = []func(*change) bool{splitEveryOr, everySwitch, everyByteTest, everyFall, everyOtherKeeper, everyChoiceOut, everyHalving}
+ 
+ // equalsConstant reads "if (v == n)", one link of a chain on one value.
+ func equalsConstant(s *csrc.Stmt) (value, constant *csrc.Expr, ok bool) {
+@@ -272,3 +272,40 @@ func replaced(e, old, now *csrc.Expr) *csrc.Expr {
+ 	}
+ 	return n
+ }
++
++// everyHalving does in place what every read of a parameter does to it: where a parameter is only ever read as
++// "p >> n" or "p / n", with the one n, the function starts with "p >>= n" and reads p. A decompiler puts the
++// result where it is used and leaves no trace of the assignment.
++func everyHalving(c *change) bool {
++	body := c.f.Func.Body
++	decls := 0
++	for decls < len(body) && body[decls].Kind == csrc.Decl {
++		decls++
++	}
++	made := false
++	for _, v := range c.f.Func.Params {
++		var at []slot
++		var first *csrc.Expr
++		for _, s := range c.allSlots() {
++			e := *s.at
++			if e.Op != csrc.Binary || e.Text != ">>" && e.Text != "/" || e.Kids[1].Op != csrc.Number ||
++				e.Kids[0].Op != csrc.Name || e.Kids[0].Text != v.Name || first != nil && !e.Equal(first) {
++				continue
++			}
++			if s.in.stmt().Kind == csrc.Decl {
++				return made
++			}
++			first, at = e, append(at, s)
++		}
++		if first == nil || len(at) != c.mentions(v.Name) {
++			continue
++		}
++		step := csrc.Bin(first.Text+"=", csrc.N(v.Name), first.Kids[1])
++		for _, s := range at {
++			*s.at = csrc.N(v.Name)
++		}
++		c.f.Func.Body = slices.Insert(c.f.Func.Body, decls, &csrc.Stmt{Kind: csrc.Simple, E: step})
++		made = true
++	}
++	return made
++}
+diff --git a/internal/permute/seed_test.go b/internal/permute/seed_test.go
+index ddc6746..fc39786 100644
+--- a/internal/permute/seed_test.go
++++ b/internal/permute/seed_test.go
+@@ -193,3 +193,43 @@ func TestAChoiceStaysBesideACall(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// A parameter that is only ever read shifted was shifted in place by whoever wrote the function.
++func TestAParameterReadOnlyShiftedIsShiftedInPlace(t *testing.T) {
++	f, err := csrc.Parse("void f(int x, int y)\n{\n\tint n;\n\tif (t[x >> 1][y >> 1] <= n) {\n\t\tt[x >> 1][y >> 1] = n;\n\t}\n}\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	c := &change{f: f}
++	if !everyHalving(c) {
++		t.Fatal("nothing rewritten")
++	}
++	got := c.f.String()
++	for _, want := range []string{"x >>= 1;", "y >>= 1;", "t[x][y] <= n", "t[x][y] = n;"} {
++		if !strings.Contains(got, want) {
++			t.Errorf("no %q in:\n%s", want, got)
++		}
++	}
++	if strings.Index(got, "int n;") > strings.Index(got, "x >>= 1;") {
++		t.Errorf("a declaration follows a statement:\n%s", got)
++	}
++}
++
++// Doing it in place would change what another read of the parameter sees.
++func TestAParameterAlsoReadWholeStaysAsItIs(t *testing.T) {
++	for _, body := range []string{
++		"\ta = x >> 1;\n\tb = x;\n",
++		"\ta = x >> 1;\n\tb = x >> 2;\n",
++		"\ta = (unsigned)x >> 1;\n",
++		"\ta = x >> 1;\n\tx = 0;\n",
++		"\tint a = x >> 1;\n\tg(a);\n",
++	} {
++		f, err := csrc.Parse("void f(int x)\n{\n" + body + "}\n")
++		if err != nil {
++			t.Fatal(err)
++		}
++		if c := (&change{f: f}); everyHalving(c) {
++			t.Errorf("rewrote %q to %s", body, c.f.String())
++		}
++	}
++}
+-- 
+2.43.0
+
