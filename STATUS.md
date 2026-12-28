@@ -256,7 +256,7 @@ All patches are one series on Reddington v0.98.0 (see `reddington/GAPS.md`). Pat
 
 2026-12-28: 643 SIMANTW functions read SAME with the patched gate, 588 under the released one. Patch 0016 lets `twins`
 read 16-bit programs; on the current list it finds nothing left to copy.
-- 2026-12-28: 649 with the patched gate, 594 with the released one. Reddington patches are now one series of 29 on
+- 2026-12-28: 653 with the patched gate, 598 with the released one. Reddington patches are now one series of 29 on
   v0.98.0. New for 16-bit programs: `adopt16` drafts from Ghidra's C (and learns declarations from matched sources),
   `basedon` drafts from the closest matched source, `search --draft-dir` crosses them.
   44 unfinished sources also hold strictly nearer attempts found by the search.
