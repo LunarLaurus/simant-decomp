@@ -1,7 +1,7 @@
 // 7:d792 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_win_ClearObjToEOL" is 282 bytes, declared 290
+// OPEN: DIFFERENT size differs: the object's function "_win_ClearObjToEOL" is 276 bytes, declared 290
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=98 size=8 slots=27 regs_local=12 regs_eval=2 bytes=216 (patch 0005)
+// DISTANCE order=92 size=14 slots=25 regs_local=13 regs_eval=2 bytes=211 (patch 0005)
 extern int displayType;
 extern int __far lastStrPos;
 extern int ribbonBarHeight;
@@ -16,8 +16,8 @@ void __far win_ClearObjToEOL(unsigned a1)
 {
   int v1;
   int *v2;
-  long v3;
-  unsigned char v4;
+  int v3;
+  int v4;
   unsigned v5;
   int v6;
   int v7;

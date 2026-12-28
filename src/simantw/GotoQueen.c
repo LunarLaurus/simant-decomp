@@ -1,14 +1,14 @@
 // 1:a912 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GotoQueen" is 388 bytes, declared 420
+// OPEN: DIFFERENT size differs: the object's function "_GotoQueen" is 400 bytes, declared 420
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=41 size=32 slots=5 regs_local=0 regs_eval=0 bytes=233 (patch 0005)
+// DISTANCE order=41 size=20 slots=5 regs_local=0 regs_eval=0 bytes=230 (patch 0005)
 extern int __far AlistT;
 extern int __far AlistX;
 extern int __far AlistY;
 extern int __far BlistT;
 extern int __far BlistX;
 extern int __far BlistY;
-extern int MapPlane;
+extern long MapPlane;
 extern int __far RlistT;
 extern int __far RlistX;
 extern int __far RlistY;

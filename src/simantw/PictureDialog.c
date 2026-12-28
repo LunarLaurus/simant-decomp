@@ -1,13 +1,13 @@
 // 1:62bc OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_PictureDialog" is 524 bytes, declared 535
+// OPEN: DIFFERENT size differs: the object's function "_PictureDialog" is 530 bytes, declared 535
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=100 size=11 slots=48 regs_local=7 regs_eval=5 bytes=377 (patch 0005)
+// DISTANCE order=97 size=5 slots=46 regs_local=7 regs_eval=5 bytes=373 (patch 0005)
 #include "winapi.h"
 extern int rootWnd;
 static int g_1048_caba;
 static int g_1048_cab8;
 static int g_1048_cab4;
-static int g_1048_cab6;
+static long g_1048_cab6;
 static int g_1048_bce2;
 extern int __far DialogAbortOrCont();
 extern void __far DialogDone();
@@ -40,7 +40,7 @@ void __far PictureDialog(int *a1,int a2,int a3,int a4)
   int *v3;
   char *v4;
   int v5;
-  unsigned char l32 [12];
+  int l32 [12];
   int l26;
   int l22;
   int l20;

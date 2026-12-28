@@ -1,7 +1,7 @@
 // 5:1fe4 OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT size differs: the object's function "_DigTileB" is 568 bytes, declared 505
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=89 size=63 slots=20 regs_local=0 regs_eval=6 bytes=347 (patch 0005)
+// DISTANCE order=87 size=63 slots=18 regs_local=0 regs_eval=6 bytes=346 (patch 0005)
 extern unsigned char MapB[];
 extern unsigned char MapR[];
 extern int __far TileMassXB;
@@ -35,7 +35,7 @@ void __far DigTileB(unsigned a1, unsigned a2)
     unsigned v2;
     unsigned char v3;
     int v4;
-    int v5;
+    long v5;
     int v6;
 
     v6 = a1 * 0x40 + a2;

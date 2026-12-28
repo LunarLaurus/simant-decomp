@@ -1,17 +1,17 @@
 // 2:843a OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ExtractVariableLen" is 192 bytes, declared 222
+// OPEN: DIFFERENT size differs: the object's function "_ExtractVariableLen" is 200 bytes, declared 222
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=130 size=30 slots=20 regs_local=8 regs_eval=4 bytes=181 (patch 0005)
+// DISTANCE order=127 size=22 slots=24 regs_local=8 regs_eval=6 bytes=189 (patch 0005)
 void __far ExtractVariableLen(long *a1, unsigned char *a2, int a3, int *a4)
 {
     int v1;
     unsigned char v2;
-    unsigned char *v3;
-    unsigned char *v4;
+    int *v3;
+    int *v4;
     unsigned int v5;
     int v6;
     int v7;
-    int v8;
+    long v8;
     unsigned char abStack_d[7];
     unsigned char *l6;
     int l4;

@@ -1,7 +1,7 @@
 // 1:023a OPEN flags=/AM /G2 /Oswg /Gs
-// OPEN: DIFFERENT size differs: the object's function "_UpdateUserButtons" is 206 bytes, declared 303
+// OPEN: DIFFERENT size differs: the object's function "_UpdateUserButtons" is 208 bytes, declared 303
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=33 size=97 slots=1 regs_local=0 regs_eval=0 bytes=144 (patch 0005)
+// DISTANCE order=33 size=95 slots=1 regs_local=0 regs_eval=0 bytes=146 (patch 0005)
 extern int __far GamePaused;
 extern int __far OptionStates[];
 static int DAT_1048_bcea;
@@ -14,7 +14,7 @@ void __far UpdateUserButtons(void)
     int v2;
     int v1;
     int *v0;
-    int uVar3;
+    long uVar3;
     int iVar1;
     int iVar2;
 

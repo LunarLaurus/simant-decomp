@@ -1,7 +1,7 @@
 // 6:1cb4 OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT size differs: the object's function "_DoReturnFoodAnt" is 382 bytes, declared 398
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=61 size=16 slots=27 regs_local=0 regs_eval=3 bytes=299 (patch 0005)
+// DISTANCE order=56 size=16 slots=16 regs_local=0 regs_eval=3 bytes=299 (patch 0005)
 extern unsigned char __far AlistS[];
 extern unsigned char __far AlistT[];
 extern unsigned char __far AlistX[];
@@ -20,7 +20,7 @@ extern int __far SRand8(void);
 void __near DoReturnFoodAnt(int param_1)
 {
     unsigned char __far *v0;
-    unsigned char bVar1;
+    int bVar1;
     int bVar2;
     unsigned uVar3;
     int iVar4;

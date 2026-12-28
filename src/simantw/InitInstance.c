@@ -1,7 +1,7 @@
 // 1:3c8a OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_InitInstance" is 438 bytes, declared 325
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=111 size=113 slots=18 regs_local=5 regs_eval=2 bytes=218 (patch 0005)
+// DISTANCE order=109 size=113 slots=20 regs_local=5 regs_eval=2 bytes=217 (patch 0005)
 #include "winapi.h"
 extern HANDLE hInst;
 extern HWND mainRootWnd;
@@ -27,7 +27,7 @@ int __far InitInstance(int a1,unsigned a2)
   char *v11;
   int v12;
   unsigned char l12 [4];
-  int le;
+  long le;
   int lc;
   unsigned char la [4];
   int l6;

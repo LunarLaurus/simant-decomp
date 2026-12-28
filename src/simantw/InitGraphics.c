@@ -1,7 +1,7 @@
 // 2:010c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_InitGraphics" is 144 bytes, declared 275
+// OPEN: DIFFERENT size differs: the object's function "_InitGraphics" is 158 bytes, declared 275
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=87 size=131 slots=37 regs_local=1 regs_eval=3 bytes=87 (patch 0005)
+// DISTANCE order=83 size=117 slots=31 regs_local=0 regs_eval=3 bytes=101 (patch 0005)
 #include "winapi.h"
 extern int displayType;
 extern void __far WinPrintf();
@@ -12,7 +12,7 @@ void __far InitGraphics(void)
 
 {
   int v1;
-  unsigned char l24a [100];
+  int l24a [100];
   char *l1e6;
   char *l1e4;
   int l1e2;
@@ -36,7 +36,7 @@ void __far InitGraphics(void)
   char *l1be;
   char *l1bc;
   int l6;
-  int l4;
+  long l4;
   
   l1e6 = (char *)"hcega";
   l1e4 = (char *)".\n";

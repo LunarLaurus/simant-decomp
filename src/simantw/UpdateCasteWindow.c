@@ -1,7 +1,7 @@
 // 1:b7a4 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_UpdateCasteWindow" is 588 bytes, declared 547
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=139 size=41 slots=23 regs_local=12 regs_eval=7 bytes=399 (patch 0005)
+// DISTANCE order=139 size=41 slots=22 regs_local=16 regs_eval=6 bytes=401 (patch 0005)
 #include "winapi.h"
 struct rect { int left, top, right, bottom; };
 extern int __far casteAnimHandle;
@@ -45,7 +45,7 @@ void __far UpdateCasteWindow(void)
   int l10;
   int le;
   int l6;
-  int l4;
+  long l4;
   
   lRet1 = mem_Lock(casteBitmap);
   v1 = (int *)(int)lRet1;

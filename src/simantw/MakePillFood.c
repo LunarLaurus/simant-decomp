@@ -1,7 +1,7 @@
 // 7:57d2 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_MakePillFood" is 526 bytes, declared 560
+// OPEN: DIFFERENT size differs: the object's function "_MakePillFood" is 546 bytes, declared 560
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=70 size=34 slots=13 regs_local=26 regs_eval=0 bytes=425 (patch 0005)
+// DISTANCE order=69 size=14 slots=15 regs_local=25 regs_eval=0 bytes=416 (patch 0005)
 extern unsigned char MapA[];
 extern int __far PillDir;
 extern int __far PillarX;
@@ -12,7 +12,7 @@ void MakePillFood(void)
 {
     int v1;
     int v0;
-    int iVar2;
+    long iVar2;
     int iVar3;
     int local_4;
 

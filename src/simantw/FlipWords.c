@@ -1,11 +1,11 @@
 // 4:52ee OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_FlipWords" is 86 bytes, declared 96
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=25 size=10 slots=15 regs_local=2 regs_eval=0 bytes=78 (patch 0005)
+// DISTANCE order=21 size=10 slots=12 regs_local=1 regs_eval=0 bytes=76 (patch 0005)
 int FlipWords(char __far *data, long length)
 {
     int v0;
-    long n;
+    int n;
     int i = i;
     char c;
 

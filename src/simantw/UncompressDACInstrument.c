@@ -1,13 +1,13 @@
 // 2:768c OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_UncompressDACInstrument" is 128 bytes, declared 133
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=60 size=5 slots=24 regs_local=6 regs_eval=5 bytes=122 (patch 0005)
+// DISTANCE order=59 size=5 slots=21 regs_local=4 regs_eval=7 bytes=114 (patch 0005)
 int __far
 UncompressDACInstrument(int *a1,int a2,long a3,unsigned a4)
 
 {
-  char v1;
-  int *v2;
+  int v1;
+  long *v2;
   char *v3;
   unsigned char v4;
   int v5;

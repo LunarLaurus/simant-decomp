@@ -1,7 +1,7 @@
 // 5:1914 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DigMyTile" is 482 bytes, declared 498
+// OPEN: DIFFERENT size differs: the object's function "_DigMyTile" is 490 bytes, declared 498
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=120 size=16 slots=19 regs_local=27 regs_eval=1 bytes=340 (patch 0005)
+// DISTANCE order=120 size=8 slots=17 regs_local=27 regs_eval=0 bytes=349 (patch 0005)
 extern unsigned char MapB[];
 extern unsigned char MapR[];
 extern int __far TileMassXR;
@@ -30,7 +30,7 @@ void __far DigMyTile(int param_1, unsigned param_2, unsigned param_3)
     unsigned char uVar3;
     int iVar4;
     int uVar5;
-    int iVar6;
+    long iVar6;
 
     iVar4 = IsItDigable(param_1, param_2, param_3);
     if (iVar4 == 0) {

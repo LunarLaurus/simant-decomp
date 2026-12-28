@@ -1,7 +1,7 @@
 // 7:bb96 OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_win_DrawWindow" is 310 bytes, declared 257
+// OPEN: DIFFERENT size differs: the object's function "_win_DrawWindow" is 290 bytes, declared 257
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=114 size=53 slots=31 regs_local=10 regs_eval=5 bytes=231 (patch 0005)
+// DISTANCE order=99 size=33 slots=30 regs_local=12 regs_eval=5 bytes=221 (patch 0005)
 extern int updateRgn;
 extern unsigned char win_handles[];
 static int g_1048_c6ca;
@@ -15,15 +15,15 @@ void __far win_DrawWindow(int a1)
     int *v2;
     int v4;
     int v5;
-    int v6;
+    long v6;
     int *v7;
-    int *v8;
+    long *v8;
     int v9;
     int v10;
     int v11;
     char *v12;
-    int __far *l18;
-    long __far *lc;
+    long __far *l18;
+    int __far *lc;
     int l8;
 
     win_LockWinHigh(a1);

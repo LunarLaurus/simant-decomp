@@ -1,7 +1,7 @@
 // 4:47dd OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_XferTileColor" is 178 bytes, declared 143
+// OPEN: DIFFERENT size differs: the object's function "_XferTileColor" is 154 bytes, declared 143
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=94 size=35 slots=26 regs_local=7 regs_eval=4 bytes=140 (patch 0005)
+// DISTANCE order=87 size=11 slots=21 regs_local=10 regs_eval=5 bytes=132 (patch 0005)
 void __far
 XferTileColor(long a1,int a2,int a3,int a4,unsigned a5,int a6,
              int a7,int a8,long a9)
@@ -9,9 +9,9 @@ XferTileColor(long a1,int a2,int a3,int a4,unsigned a5,int a6,
 {
   unsigned char *v1;
   unsigned char *v2;
-  long v3;
+  int v3;
   int in_AX;
-  unsigned v4;
+  unsigned char v4;
   unsigned v5;
   int v6;
   char v7;

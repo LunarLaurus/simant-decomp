@@ -1,7 +1,7 @@
 // 2:56a8 OPEN flags=/AM /G2 /Oswg /Gs
-// OPEN: DIFFERENT size differs: the object's function "_RallocFindMem" is 432 bytes, declared 329
+// OPEN: DIFFERENT size differs: the object's function "_RallocFindMem" is 434 bytes, declared 329
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=114 size=103 slots=23 regs_local=0 regs_eval=0 bytes=231 (patch 0005)
+// DISTANCE order=113 size=105 slots=23 regs_local=0 regs_eval=3 bytes=231 (patch 0005)
 #include "winapi.h"
 static int g_1048_087e;
 static int g_1048_c350;
@@ -19,7 +19,7 @@ void __far RallocFindMem(int a1, int a2)
     char *v2;
     unsigned long v3;
     long v4;
-    int v5;
+    long v5;
     int v6;
 
     v1 = ((long)a2 << 16) | (unsigned)a1;

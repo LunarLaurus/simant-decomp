@@ -1,9 +1,9 @@
 // 3:c09a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_YardArea" is 246 bytes, declared 255
+// OPEN: DIFFERENT size differs: the object's function "_YardArea" is 252 bytes, declared 255
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=36 size=9 slots=3 regs_local=5 regs_eval=0 bytes=174 (patch 0005)
+// DISTANCE order=36 size=3 slots=3 regs_local=6 regs_eval=0 bytes=163 (patch 0005)
 extern int __far CurYardPnt;
-extern int __far YMapPnt;
+extern long __far YMapPnt;
 extern int __far mapTileRect;
 extern int patchRgn;
 static int DAT_1048_1896;

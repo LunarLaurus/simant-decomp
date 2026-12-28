@@ -1,7 +1,7 @@
 // 4:486c OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_XferTileMono" is 184 bytes, declared 142
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=96 size=42 slots=28 regs_local=8 regs_eval=4 bytes=138 (patch 0005)
+// DISTANCE order=96 size=42 slots=28 regs_local=6 regs_eval=5 bytes=139 (patch 0005)
 void __far
 XferTileMono(long a1,int a2,int a3,int a4,unsigned a5,int a6,
             int a7,int a8,long a9)
@@ -9,7 +9,7 @@ XferTileMono(long a1,int a2,int a3,int a4,unsigned a5,int a6,
 {
   unsigned char *v1;
   unsigned char *v2;
-  long v3;
+  int v3;
   int in_AX;
   int v4;
   unsigned v5;

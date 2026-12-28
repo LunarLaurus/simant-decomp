@@ -1,7 +1,7 @@
 // 5:9342 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_TileCanBeMovedOn" is 354 bytes, declared 349
+// OPEN: DIFFERENT size differs: the object's function "_TileCanBeMovedOn" is 350 bytes, declared 349
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=115 size=5 slots=13 regs_local=13 regs_eval=6 bytes=314 (patch 0005)
+// DISTANCE order=99 size=1 slots=6 regs_local=5 regs_eval=5 bytes=313 (patch 0005)
 extern unsigned char MapA[][64];
 extern unsigned char MapB[][64];
 extern unsigned char MapR[][64];
@@ -14,7 +14,7 @@ TileCanBeMovedOn(int a1,int a2,int a3,int a4,int a5,int a6,int a7
                 )
 
 {
-  char v1;
+  int v1;
   int v2;
   int v3;
   int l4;

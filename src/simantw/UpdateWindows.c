@@ -1,7 +1,7 @@
 // 1:2224 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_UpdateWindows" is 562 bytes, declared 540
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=108 size=22 slots=11 regs_local=0 regs_eval=1 bytes=346 (patch 0005)
+// DISTANCE order=106 size=22 slots=11 regs_local=0 regs_eval=1 bytes=345 (patch 0005)
 extern int __far GameSpeed;
 extern int __far UDMapFlip;
 extern int __far UDcntr;
@@ -42,7 +42,7 @@ void UpdateWindows(void)
     unsigned uVar2;
     int __far *local_6;
     int in_DX;
-    unsigned char __far *local_a;
+    int __far *local_a;
     int uVar3;
 
     local_6 = (int __far *)&GameSpeed;

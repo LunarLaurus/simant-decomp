@@ -1,7 +1,7 @@
 // 3:9dbe OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoLoadInitializations" is 508 bytes, declared 481
+// OPEN: DIFFERENT size differs: the object's function "_DoLoadInitializations" is 526 bytes, declared 481
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=112 size=27 slots=10 regs_local=9 regs_eval=3 bytes=333 (patch 0005)
+// DISTANCE order=108 size=45 slots=5 regs_local=4 regs_eval=3 bytes=298 (patch 0005)
 extern int __far AMapPnt;
 extern int __far AlistT;
 extern int __far AlistX;
@@ -43,7 +43,7 @@ extern void __far UpdateLayQueenModeDisplay();
 void __far DoLoadInitializations(void)
 {
     int v1;
-    int v2;
+    long v2;
     int v3;
     int *v4;
     char *v5;

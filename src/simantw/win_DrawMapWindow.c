@@ -1,7 +1,7 @@
 // 3:ce46 OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_win_DrawMapWindow" is 736 bytes, declared 712
+// OPEN: DIFFERENT size differs: the object's function "_win_DrawMapWindow" is 734 bytes, declared 712
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=134 size=24 slots=23 regs_local=5 regs_eval=2 bytes=506 (patch 0005)
+// DISTANCE order=133 size=22 slots=23 regs_local=5 regs_eval=2 bytes=481 (patch 0005)
 extern int __far MapMode;
 extern int __far MapPnt;
 extern int displayType;
@@ -37,7 +37,7 @@ void __far win_DrawMapWindow(unsigned char a1)
     int v4;
     int in_DX;
     char *v5;
-    long v6;
+    int v6;
     char *v7;
     int __far *le;
     int l6;

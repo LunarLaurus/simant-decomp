@@ -1,7 +1,7 @@
 // 3:c222 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT byte 423 (3:c3c9): _SetMapModeAnt is at 1:9e82, the program calls offset c95e
+// OPEN: DIFFERENT size differs: the object's function "_ProcMapEvent" is 458 bytes, declared 434
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=13 size=0 slots=3 regs_local=0 regs_eval=0 bytes=253 (patch 0005)
+// DISTANCE order=12 size=24 slots=2 regs_local=0 regs_eval=0 bytes=255 (patch 0005)
 #include "winapi.h"
 extern int __far LessonTemp;
 extern int __far SpidOn;
@@ -32,7 +32,7 @@ void __far ProcMapEvent(int a1, int a2)
 {
     int v2;
     int __far *le;
-    int la[2];
+    long la[2];
     int l6;
 
     switch (*(int *)(0xc + a1)) {

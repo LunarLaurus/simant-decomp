@@ -1,7 +1,7 @@
 // 3:de76 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_RibbonToolsMenu" is 656 bytes, declared 649
+// OPEN: DIFFERENT size differs: the object's function "_RibbonToolsMenu" is 658 bytes, declared 649
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=67 size=7 slots=28 regs_local=3 regs_eval=4 bytes=439 (patch 0005)
+// DISTANCE order=64 size=9 slots=28 regs_local=3 regs_eval=4 bytes=439 (patch 0005)
 #include "winapi.h"
 struct rect { int left, top, right, bottom; };
 extern int __far CurExpTool;
@@ -16,7 +16,7 @@ extern int MeType;
 extern char displayType;
 extern HWND win_hwnd[];
 static int g_1048_bca8;
-static int g_1048_cf24;
+static long g_1048_cf24;
 static int g_1048_cf22;
 extern void __far ClearMyLife(int plane, int x, int y, int type, int dir);
 extern int __far DoExpMenu();

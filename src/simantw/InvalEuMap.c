@@ -1,14 +1,14 @@
 // 3:004c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_InvalEuMap" is 140 bytes, declared 168
+// OPEN: DIFFERENT size differs: the object's function "_InvalEuMap" is 136 bytes, declared 168
 // OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=40 size=28 slots=8 regs_local=8 regs_eval=0 bytes=71 (patch 0005)
+// DISTANCE order=38 size=32 slots=8 regs_local=9 regs_eval=0 bytes=67 (patch 0005)
 extern int editWidth, editHeight;
 static int __far *tileCache;
 
 void InvalEuMap(int left, int top, int right, int bottom)
 {
     int v0;
-    unsigned char x;
+    int x;
     int y;
 
     if (left < 0) {

@@ -1,7 +1,7 @@
 // 7:316e OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_FollowBoyDir" is 270 bytes, declared 311
+// OPEN: DIFFERENT size differs: the object's function "_FollowBoyDir" is 284 bytes, declared 311
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=61 size=41 slots=7 regs_local=2 regs_eval=1 bytes=178 (patch 0005)
+// DISTANCE order=61 size=27 slots=10 regs_local=3 regs_eval=2 bytes=192 (patch 0005)
 extern int __far BoyIsMowing;
 extern int __far BoyPx;
 extern int __far BoyPy;
@@ -20,7 +20,7 @@ int __far FollowBoyDir(void)
 {
     int v0;
     unsigned uVar5;
-    int iVar2;
+    long iVar2;
     unsigned uVar4;
     int uVar1;
     int in_DX;

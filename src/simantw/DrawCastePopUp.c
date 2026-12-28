@@ -1,7 +1,7 @@
 // 1:5d9e OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DrawCastePopUp" is 822 bytes, declared 814
+// OPEN: DIFFERENT size differs: the object's function "_DrawCastePopUp" is 830 bytes, declared 814
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=148 size=8 slots=79 regs_local=30 regs_eval=13 bytes=572 (patch 0005)
+// DISTANCE order=141 size=16 slots=77 regs_local=30 regs_eval=13 bytes=583 (patch 0005)
 #include "winapi.h"
 extern int CastePopB[];
 extern int CastePopR[];
@@ -9,7 +9,7 @@ extern int __far GamePaused;
 extern int __far LessonTemp;
 extern int _foreColor;
 extern int rootWnd;
-static int g_1048_cf24;
+static long g_1048_cf24;
 static int g_1048_cf22;
 static int g_1048_cef8;
 static int *g_1048_cef6;
@@ -51,13 +51,13 @@ void __far DrawCastePopUp(void)
     int v11;
     int v12;
     unsigned char l52[30];
-    int l34;
+    long l34;
     int l32;
     int l30;
-    int l2e;
-    unsigned char l2c[4];
+    long l2e;
+    int l2c[4];
     int l28;
-    unsigned char l24[4];
+    int l24[4];
     int l1c;
     int l1a;
     int l16;

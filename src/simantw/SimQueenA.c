@@ -1,7 +1,7 @@
 // 6:0a74 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT byte 119 (6:0aeb): _FindInAList is at 5:2c42, the program calls offset 76ff
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=42 size=0 slots=7 regs_local=2 regs_eval=2 bytes=116 (patch 0005)
+// DISTANCE order=38 size=0 slots=6 regs_local=6 regs_eval=4 bytes=115 (patch 0005)
 extern int __far AlistT;
 extern int __far AlistX;
 extern int __far AlistY;
@@ -10,10 +10,10 @@ extern int __far FindInAList();
 
 void __near SimQueenA(int param_1)
 {
-    unsigned char bVar1;
+    int bVar1;
     int iVar3;
     unsigned uVar4;
-    int iVar5;
+    long iVar5;
     unsigned uVar6;
 
     bVar1 = *(unsigned char __far *)((char __far *)&AlistT + param_1);

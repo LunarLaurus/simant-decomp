@@ -1,7 +1,7 @@
 // 1:036a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_SetUserButton" is 306 bytes, declared 345
+// OPEN: DIFFERENT size differs: the object's function "_SetUserButton" is 300 bytes, declared 345
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=92 size=39 slots=6 regs_local=4 regs_eval=0 bytes=208 (patch 0005)
+// DISTANCE order=19 size=45 slots=2 regs_local=5 regs_eval=0 bytes=230 (patch 0005)
 extern int __far GamePaused;
 extern int __far OptionStates[];
 extern int showTrails;
@@ -16,7 +16,7 @@ void __far SetUserButton(int a1,int a2)
 {
   int v1;
   int in_DX;
-  int v2;
+  long v2;
   
   win_SetButtonBitmaps(a1,a2 + 0x3889,a2 + 0x3857);
   win_LockWin(a1);

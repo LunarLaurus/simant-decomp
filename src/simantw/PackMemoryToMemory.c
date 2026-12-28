@@ -1,9 +1,9 @@
 // 7:a3bd OPEN flags=/AM /G2 /Oswg /Gs
-// OPEN: DIFFERENT size differs: the object's function "_PackMemoryToMemory" is 74 bytes, declared 78
+// OPEN: DIFFERENT size differs: the object's function "_PackMemoryToMemory" is 76 bytes, declared 78
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=15 size=4 slots=0 regs_local=0 regs_eval=1 bytes=34 (patch 0005)
+// DISTANCE order=15 size=2 slots=0 regs_local=0 regs_eval=2 bytes=33 (patch 0005)
 static int g_1048_cc28;
-static int g_1048_cc2a;
+static long g_1048_cc2a;
 static int g_1048_cc34;
 static int g_1048_cc2c;
 static int g_1048_cc2e;

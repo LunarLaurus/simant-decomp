@@ -1,9 +1,9 @@
 // 4:6d57 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_MaskMono2Tandy" is 288 bytes, declared 174
+// OPEN: DIFFERENT size differs: the object's function "_MaskMono2Tandy" is 280 bytes, declared 174
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=143 size=114 slots=34 regs_local=9 regs_eval=6 bytes=150 (patch 0005)
+// DISTANCE order=135 size=106 slots=34 regs_local=12 regs_eval=4 bytes=152 (patch 0005)
 static int g_1048_1d75;
-static unsigned int g_1048_1d74;
+static unsigned char g_1048_1d74;
 static int g_1048_1d76;
 
 void __far MaskMono2Tandy(long a1,int *a2)
@@ -13,7 +13,7 @@ void __far MaskMono2Tandy(long a1,int *a2)
   unsigned char v2;
   unsigned char v3;
   int in_AX;
-  unsigned v4;
+  unsigned char v4;
   int v5;
   char v7;
   unsigned v6;

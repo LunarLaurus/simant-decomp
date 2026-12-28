@@ -1,7 +1,7 @@
 // 1:92c0 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_EditMessage" is 484 bytes, declared 351
+// OPEN: DIFFERENT size differs: the object's function "_EditMessage" is 462 bytes, declared 351
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=149 size=133 slots=31 regs_local=10 regs_eval=4 bytes=292 (patch 0005)
+// DISTANCE order=136 size=111 slots=19 regs_local=10 regs_eval=6 bytes=283 (patch 0005)
 extern char __far * __far editMessage;
 extern int editMessageRemoveTime;
 extern char __far * __far mapMessage;
@@ -27,7 +27,7 @@ void __far EditMessage(int a1,int a2,unsigned a3,int a4,int a5)
   int v2;
   int v3;
   int v4;
-  long v5;
+  int v5;
   
   v1 = g_1048_c0c8;
   if (((a5 != 0) ||

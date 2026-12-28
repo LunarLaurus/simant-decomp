@@ -1,7 +1,7 @@
 // 3:d226 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DrawMapFoot" is 474 bytes, declared 484
+// OPEN: DIFFERENT byte 446 (3:d3e4): _multiplier is in segment 9, but this access goes through DS, which holds a value the gate cannot follow
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=66 size=10 slots=31 regs_local=40 regs_eval=5 bytes=344 (patch 0005)
+// DISTANCE order=65 size=0 slots=31 regs_local=43 regs_eval=5 bytes=332 (patch 0005)
 extern int __far BoyDir;
 extern int BoyHere;
 extern int __far FootHere;
@@ -25,13 +25,13 @@ void DrawMapFoot(void)
 {
     int v4;
     unsigned short v3;
-    int v2;
+    long v2;
     int v0;
-    int v1;
+    long v1;
     unsigned int iVar1;
     int in_DX;
     int local_4;
-    unsigned char *puVar4;
+    int *puVar4;
     char *pcVar5;
     int local_c;
     int local_18;

@@ -1,7 +1,7 @@
 // 3:69c0 OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: DIFFERENT size differs: the object's function "_win_DrawExamineWindow" is 408 bytes, declared 395
+// OPEN: DIFFERENT size differs: the object's function "_win_DrawExamineWindow" is 402 bytes, declared 395
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=73 size=13 slots=5 regs_local=14 regs_eval=1 bytes=275 (patch 0005)
+// DISTANCE order=68 size=7 slots=8 regs_local=14 regs_eval=1 bytes=277 (patch 0005)
 extern int __far AlistM;
 extern int __far BlistM;
 extern int __far CasteStr;
@@ -27,13 +27,13 @@ void __far win_DrawExamineWindow(unsigned char param_1)
     int *v1;
     long __far v0;
     int uVar1;
-    unsigned char bVar2;
+    int bVar2;
     int iVar3;
     int iVar4;
     int iVar5;
     unsigned uVar6;
     unsigned char uVar7;
-    unsigned local_4;
+    unsigned char local_4;
 
     if ((param_1 & 2) == 0) {
         return;

@@ -1,7 +1,7 @@
 // 5:53f6 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_SFoundAnt" is 258 bytes, declared 319
+// OPEN: DIFFERENT size differs: the object's function "_SFoundAnt" is 260 bytes, declared 319
 // OPEN: first draft by reddington-x86gate adopt16, edited by hand so that it compiles. Names and types are guesses, and the meaning is not checked.
-// DISTANCE order=79 size=61 slots=16 regs_local=10 regs_eval=0 bytes=206 (patch 0005)
+// DISTANCE order=70 size=59 slots=13 regs_local=10 regs_eval=0 bytes=209 (patch 0005)
 extern unsigned char LifeA[][64];
 extern int __far ListIndexA;
 extern int MeLocX;
@@ -22,7 +22,7 @@ int __far SFoundAnt(void)
 
 {
   long lRet1;
-  char v1;
+  int v1;
   int v2;
   unsigned v3;
   int in_DX;

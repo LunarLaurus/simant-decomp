@@ -1,7 +1,7 @@
 // 7:40c6 OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT size differs: the object's function "_InitAntLions" is 342 bytes, declared 347
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=49 size=5 slots=24 regs_local=13 regs_eval=0 bytes=229 (patch 0005)
+// DISTANCE order=49 size=5 slots=12 regs_local=13 regs_eval=0 bytes=228 (patch 0005)
 extern int __far AntsEatenByLions;
 extern int __far InitialLions;
 extern int __far LionIndex;
@@ -20,7 +20,7 @@ int InitAntLions(int param_1)
     char cVar1;
     char cVar2;
     int iVar3;
-    int iVar4;
+    long iVar4;
     int iVar5;
     int iVar6;
     char *pcVar7;

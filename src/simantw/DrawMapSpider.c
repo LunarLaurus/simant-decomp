@@ -1,7 +1,7 @@
 // 3:d10e OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DrawMapSpider" is 266 bytes, declared 280
+// OPEN: DIFFERENT size differs: the object's function "_DrawMapSpider" is 278 bytes, declared 280
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=52 size=14 slots=18 regs_local=12 regs_eval=14 bytes=201 (patch 0005)
+// DISTANCE order=52 size=2 slots=14 regs_local=12 regs_eval=14 bytes=210 (patch 0005)
 extern int __far lastMapMapBuf;
 extern int mapBuf;
 extern int __far mapTileRect;
@@ -19,10 +19,10 @@ void __far DrawMapSpider(int param_1, int param_2, unsigned short param_3)
     int v3;
     int __far *v0;
     int in_DX;
-    unsigned char *puVar4;
+    int *puVar4;
     int local_12;
-    int local_a;
-    int local_6;
+    long local_a;
+    long local_6;
     int local_8;
 
     DrawBitMapToBuffer(local_6 = mem_Lock(mapBuf), in_DX, param_1 * 4, param_2 * 4, mapYsize * 64, mapXsize << 7, 0x44c + param_3, &local_a);

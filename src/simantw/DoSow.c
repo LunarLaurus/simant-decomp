@@ -1,7 +1,7 @@
 // 7:3f8a OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_DoSow" is 304 bytes, declared 315
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=34 size=11 slots=10 regs_local=1 regs_eval=13 bytes=210 (patch 0005)
+// DISTANCE order=33 size=11 slots=8 regs_local=1 regs_eval=14 bytes=210 (patch 0005)
 extern unsigned char LifeA[];
 extern unsigned char MapA[];
 extern int __far SowDir;
@@ -25,7 +25,7 @@ unsigned char DoSow(void)
     int *piVar7;
     int v0;
     int bVar1;
-    char cVar3;
+    int cVar3;
     int iVar4;
     int v1;
     int __far *local_c;

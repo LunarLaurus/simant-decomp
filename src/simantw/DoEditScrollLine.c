@@ -1,7 +1,7 @@
 // 3:5b2c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoEditScrollLine" is 326 bytes, declared 322
+// OPEN: DIFFERENT size differs: the object's function "_DoEditScrollLine" is 336 bytes, declared 322
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=46 size=4 slots=6 regs_local=4 regs_eval=0 bytes=170 (patch 0005)
+// DISTANCE order=45 size=14 slots=6 regs_local=3 regs_eval=0 bytes=158 (patch 0005)
 #include "winapi.h"
 extern char displayType;
 extern HANDLE editBuf;
@@ -34,7 +34,7 @@ void __far DoEditScrollLine(unsigned char a1)
   long lRet1;
   int v1;
   int v2;
-  int in_DX;
+  long in_DX;
   
   if ((displayType & 1) == 0) {
     lRet1 = mem_Lock(editBuf);

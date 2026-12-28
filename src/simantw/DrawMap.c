@@ -1,7 +1,7 @@
 // 3:cd3e OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DrawMap" is 196 bytes, declared 264
+// OPEN: DIFFERENT size differs: the object's function "_DrawMap" is 212 bytes, declared 264
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=60 size=68 slots=20 regs_local=0 regs_eval=4 bytes=96 (patch 0005)
+// DISTANCE order=60 size=52 slots=16 regs_local=0 regs_eval=8 bytes=106 (patch 0005)
 #include "winapi.h"
 extern int __far mapCursorRect;
 static int g_1048_bca8;
@@ -14,7 +14,7 @@ void __far DrawMap(void)
 
 {
   int v1;
-  int la;
+  long la;
   int l8;
   int l6;
   int l4;

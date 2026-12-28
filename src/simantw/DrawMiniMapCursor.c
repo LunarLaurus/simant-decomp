@@ -1,12 +1,12 @@
 // 3:e85a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DrawMiniMapCursor" is 142 bytes, declared 155
+// OPEN: DIFFERENT size differs: the object's function "_DrawMiniMapCursor" is 146 bytes, declared 155
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=12 size=13 slots=0 regs_local=2 regs_eval=1 bytes=62 (patch 0005)
+// DISTANCE order=9 size=9 slots=0 regs_local=0 regs_eval=1 bytes=67 (patch 0005)
 #include "winapi.h"
 struct point { int x; int y; };
 struct rect { int left; int top; int right; int bottom; };
 extern struct point __far MapPnt;
-extern int __far miniXSize, miniYSize, miniJust;
+extern long __far miniXSize, miniYSize, miniJust;
 extern struct rect __far miniMapRect;
 extern struct rect __far miniMapCursorRect;
 extern int editWidth, editHeight;

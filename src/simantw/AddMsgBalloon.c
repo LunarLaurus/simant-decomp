@@ -1,7 +1,7 @@
 // 3:4b98 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_AddMsgBalloon" is 232 bytes, declared 276
+// OPEN: DIFFERENT size differs: the object's function "_AddMsgBalloon" is 236 bytes, declared 276
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=91 size=44 slots=17 regs_local=9 regs_eval=1 bytes=181 (patch 0005)
+// DISTANCE order=90 size=40 slots=17 regs_local=9 regs_eval=1 bytes=185 (patch 0005)
 extern int __far CurBalloonCnt;
 extern int __far CurBalloonFlags;
 extern int __far CurBalloonMsgs;
@@ -17,7 +17,7 @@ static int __far DAT_1040_7d30;
 
 unsigned short AddMsgBalloon(int param_1, int param_2, int param_3, int param_4, int param_5, int param_6)
 {
-    int v1;
+    long v1;
     int v0;
     int bVar1;
 

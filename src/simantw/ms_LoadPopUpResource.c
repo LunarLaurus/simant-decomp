@@ -1,7 +1,7 @@
 // 2:4cce OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ms_LoadPopUpResource" is 444 bytes, declared 359
+// OPEN: DIFFERENT size differs: the object's function "_ms_LoadPopUpResource" is 438 bytes, declared 359
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=134 size=85 slots=48 regs_local=17 regs_eval=7 bytes=309 (patch 0005)
+// DISTANCE order=130 size=79 slots=50 regs_local=18 regs_eval=7 bytes=308 (patch 0005)
 #include "winapi.h"
 extern int __far __cdecl WinPrintf(const char __far *format, ...);
 extern int __far db_LoadObject(int id, int type, int kind);
@@ -14,9 +14,9 @@ int * __far ms_LoadPopUpResource(int a1,int *a2)
 {
   long lRet1;
   long lRet2;
-  unsigned char *v1;
+  int *v1;
   unsigned char *v2;
-  unsigned char v3;
+  int v3;
   int v4;
   int v5;
   unsigned v6;

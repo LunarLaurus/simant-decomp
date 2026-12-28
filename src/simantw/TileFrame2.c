@@ -1,12 +1,12 @@
 // 5:3aa2 OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: DIFFERENT size differs: the object's function "_TileFrame2" is 342 bytes, declared 350
+// OPEN: DIFFERENT size differs: the object's function "_TileFrame2" is 346 bytes, declared 350
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=147 size=8 slots=31 regs_local=30 regs_eval=4 bytes=304 (patch 0005)
+// DISTANCE order=147 size=4 slots=31 regs_local=30 regs_eval=4 bytes=302 (patch 0005)
 extern unsigned char MapA[];
 
 void __far TileFrame2(int a1, int a2, int a3, int a4)
 {
-    unsigned char *v1;
+    int *v1;
     unsigned int v2;
     int v3;
     unsigned char *v4;

@@ -2,7 +2,7 @@
 // STAND-IN: unnamed direction tables, four steps each.
 // OPEN: DIFFERENT byte 25 (5:0ec3): the module's _BSS starts at 10:22be by one use and 26c2 by another
 // OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=8 size=0 slots=10 regs_local=2 regs_eval=0 bytes=34 (patch 0005)
+// DISTANCE order=6 size=0 slots=10 regs_local=2 regs_eval=0 bytes=33 (patch 0005)
 extern unsigned char MapA[][64];
 extern int __far FoodA;
 extern int __far DROPdir;
@@ -12,7 +12,7 @@ static unsigned char dropY[4];
 void FoodFall(int x, int y)
 {
     int v1;
-    int v0;
+    long v0;
     int drop;
     int v;
 

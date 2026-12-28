@@ -1,11 +1,11 @@
 // 6:6386 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_SimQueenR" is 592 bytes, declared 639
+// OPEN: DIFFERENT size differs: the object's function "_SimQueenR" is 598 bytes, declared 639
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=126 size=47 slots=24 regs_local=10 regs_eval=4 bytes=375 (patch 0005)
+// DISTANCE order=125 size=41 slots=26 regs_local=12 regs_eval=5 bytes=382 (patch 0005)
 extern int __far Cycle;
 extern int __far EatCountR;
 extern int HealthR;
-extern int __far LastRedEgg;
+extern long __far LastRedEgg;
 extern unsigned char LifeR[][64];
 extern int __far RedQueens;
 extern unsigned char __far RlistT[];
@@ -32,7 +32,7 @@ void __far SimQueenR(int a1,int a2,int a3,int a4)
   unsigned int v5;
   char *v6;
   unsigned v7;
-  int v8;
+  long v8;
   
   if (a3 == 0xc) {
     v5 = SRand64();

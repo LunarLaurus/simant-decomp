@@ -1,7 +1,7 @@
 // 3:a51e OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ProcYardEvent" is 446 bytes, declared 432
+// OPEN: DIFFERENT size differs: the object's function "_ProcYardEvent" is 444 bytes, declared 432
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=146 size=14 slots=4 regs_local=2 regs_eval=3 bytes=264 (patch 0005)
+// DISTANCE order=142 size=12 slots=3 regs_local=2 regs_eval=3 bytes=277 (patch 0005)
 extern int __far CurGameType;
 extern int __far FlyAwayB;
 extern int __far LayDownQueenMode;
@@ -30,7 +30,7 @@ void __far ProcYardEvent(int a1,int a2)
 
 {
   int v1;
-  int v2;
+  long v2;
   int v3;
   unsigned v4;
   

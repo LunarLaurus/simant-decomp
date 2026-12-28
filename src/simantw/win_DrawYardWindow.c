@@ -1,7 +1,7 @@
 // 3:a9e0 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_win_DrawYardWindow" is 532 bytes, declared 558
+// OPEN: DIFFERENT size differs: the object's function "_win_DrawYardWindow" is 530 bytes, declared 558
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=145 size=26 slots=51 regs_local=3 regs_eval=5 bytes=375 (patch 0005)
+// DISTANCE order=141 size=28 slots=43 regs_local=2 regs_eval=6 bytes=364 (patch 0005)
 #include "winapi.h"
 struct rect { int left, top, right, bottom; };
 extern int __far ColonyUpdateFlag;
@@ -29,14 +29,14 @@ extern void __far win_GetObjRect(int obj, struct rect __far *r);
 void __far win_DrawYardWindow(int a1)
 
 {
-  long lRet1;
+  int lRet1;
   int v1;
-  int l16;
+  long l16;
   int l14;
   int l10;
   int le;
   int lc;
-  unsigned char la [2];
+  int la [2];
   int l8;
   int l6;
   int l4;

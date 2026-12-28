@@ -1,7 +1,7 @@
 // 1:673a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_SpiderDialog" is 704 bytes, declared 537
+// OPEN: DIFFERENT size differs: the object's function "_SpiderDialog" is 700 bytes, declared 537
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=129 size=167 slots=60 regs_local=10 regs_eval=7 bytes=384 (patch 0005)
+// DISTANCE order=123 size=163 slots=54 regs_local=20 regs_eval=7 bytes=374 (patch 0005)
 #include "winapi.h"
 struct rect { int left, top, right, bottom; };
 extern int __far AnTab;
@@ -45,12 +45,12 @@ void __far SpiderDialog(void)
   long lRet6;
   long lRet7;
   int *v1;
-  unsigned v2;
+  unsigned char v2;
   int v3;
   int *v4;
   int in_DX;
   int *v5;
-  int *v6;
+  long *v6;
   int v7;
   int v8;
   int v9;
@@ -58,7 +58,7 @@ void __far SpiderDialog(void)
   int l12;
   int lc;
   int la;
-  int __far *l8;
+  long __far *l8;
   int l4;
   
   win_LockWin((char *)"p - yard");

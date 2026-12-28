@@ -1,7 +1,7 @@
 // 1:d6dc OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_NewGame" is 738 bytes, declared 691
+// OPEN: DIFFERENT size differs: the object's function "_NewGame" is 740 bytes, declared 691
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=134 size=47 slots=13 regs_local=0 regs_eval=1 bytes=479 (patch 0005)
+// DISTANCE order=131 size=49 slots=13 regs_local=0 regs_eval=0 bytes=479 (patch 0005)
 extern int __far CurExpTool;
 extern int __far CurGameTool;
 extern int __far CurGameType;
@@ -21,7 +21,7 @@ extern int __far gGameNeedsSaving;
 static int g_1048_bccc;
 static int g_1048_bcca;
 static int g_1048_bca8;
-static int g_1048_cf24;
+static long g_1048_cf24;
 static int g_1048_cf22;
 extern int __far CenterEdit();
 extern void __far ClearBookmarks();

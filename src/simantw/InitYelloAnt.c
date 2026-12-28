@@ -1,7 +1,7 @@
 // 7:6492 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_InitYelloAnt" is 298 bytes, declared 315
+// OPEN: DIFFERENT size differs: the object's function "_InitYelloAnt" is 302 bytes, declared 315
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=32 size=17 slots=11 regs_local=10 regs_eval=0 bytes=160 (patch 0005)
+// DISTANCE order=28 size=13 slots=9 regs_local=8 regs_eval=0 bytes=169 (patch 0005)
 extern int __far CurGameType;
 extern int ELayerMode;
 extern unsigned char MapA[][64];
@@ -28,7 +28,7 @@ void __far InitYelloAnt(void)
     int v2;
     int v1;
     int v0;
-    int local_6;
+    long local_6;
     int iVar4;
     int uVar6;
     int local_8;

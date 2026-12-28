@@ -1,7 +1,7 @@
 // 7:14a8 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoSimYard" is 312 bytes, declared 262
+// OPEN: DIFFERENT size differs: the object's function "_DoSimYard" is 310 bytes, declared 262
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=40 size=50 slots=0 regs_local=0 regs_eval=0 bytes=182 (patch 0005)
+// DISTANCE order=40 size=48 slots=0 regs_local=0 regs_eval=0 bytes=180 (patch 0005)
 extern int __far BoyMessOn;
 extern int __far BoyMsgCnt;
 extern int __far BoyMsgOffset;
@@ -27,7 +27,7 @@ extern void __far SimKidOutside();
 void __far DoSimYard(void)
 
 {
-  long lRet1;
+  int lRet1;
   int uVar1;
   int iVar2;
   unsigned uVar3;

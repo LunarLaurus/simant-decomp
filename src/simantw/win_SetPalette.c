@@ -1,7 +1,7 @@
 // 7:c3e4 OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT size differs: the object's function "_win_SetPalette" is 468 bytes, declared 546
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=127 size=78 slots=37 regs_local=14 regs_eval=13 bytes=378 (patch 0005)
+// DISTANCE order=127 size=78 slots=35 regs_local=14 regs_eval=13 bytes=378 (patch 0005)
 extern int displayType;
 extern int __far egargb;
 extern int paletteH;
@@ -19,7 +19,7 @@ void __far win_SetPalette(int a1)
     unsigned char v1;
     int v2;
     unsigned char *v3;
-    int v4;
+    long v4;
     unsigned v5;
     unsigned char *v6;
     unsigned char *v7;
