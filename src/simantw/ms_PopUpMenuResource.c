@@ -1,7 +1,7 @@
 // 2:514c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ms_PopUpMenuResource" is 348 bytes, declared 320
+// OPEN: DIFFERENT size differs: the object's function "_ms_PopUpMenuResource" is 338 bytes, declared 320
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=112 size=28 slots=46 regs_local=10 regs_eval=6 bytes=254 (patch 0005)
+// DISTANCE order=112 size=18 slots=46 regs_local=10 regs_eval=6 bytes=254 (patch 0005)
 #include "winapi.h"
 extern int __far popUpMenuId;
 extern int rootWnd;
@@ -10,7 +10,7 @@ extern int __far MyGetTopWindow();
 extern void __far mem_free();
 extern int __far ms_LoadPopUpResource();
 
-int __far ms_PopUpMenuResource(int a1, int a2, int a3, char *a4)
+void __far ms_PopUpMenuResource(int a1, int a2, int a3, char *a4)
 {
     int v1;
     int v2;

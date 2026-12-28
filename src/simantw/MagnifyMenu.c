@@ -1,7 +1,7 @@
 // 3:6b4c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_MagnifyMenu" is 498 bytes, declared 471
+// OPEN: DIFFERENT size differs: the object's function "_MagnifyMenu" is 484 bytes, declared 471
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=93 size=27 slots=56 regs_local=13 regs_eval=7 bytes=329 (patch 0005)
+// DISTANCE order=86 size=13 slots=55 regs_local=13 regs_eval=7 bytes=334 (patch 0005)
 #include "winapi.h"
 extern unsigned char LifeA[];
 extern unsigned char LifeB[];
@@ -32,7 +32,7 @@ extern int __far win_IsWinInFront();
 extern int __far win_IsWinOpen();
 extern void __far win_Open();
 
-unsigned __far MagnifyMenu(int a1,int a2,int a3)
+void __far MagnifyMenu(int a1,int a2,int a3)
 
 {
   int v1;

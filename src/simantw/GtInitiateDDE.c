@@ -1,14 +1,14 @@
 // 4:7e26 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GtInitiateDDE" is 240 bytes, declared 195
+// OPEN: DIFFERENT size differs: the object's function "_GtInitiateDDE" is 232 bytes, declared 195
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=70 size=45 slots=5 regs_local=0 regs_eval=1 bytes=116 (patch 0005)
+// DISTANCE order=61 size=37 slots=5 regs_local=0 regs_eval=1 bytes=109 (patch 0005)
 #include "winapi.h"
 static int g_1048_206a;
 static int g_1048_2066;
 static int g_1048_2068;
 extern int __far __cdecl DebugWinPrintf(const char __far *format, ...);
 
-int __far GtInitiateDDE(int a1,int a2)
+void __far GtInitiateDDE(int a1,int a2)
 
 {
   int v1;

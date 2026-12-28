@@ -1,8 +1,8 @@
 // 4:48fa OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_XferLifeTileColor" is 246 bytes, declared 189
+// OPEN: DIFFERENT size differs: the object's function "_XferLifeTileColor" is 230 bytes, declared 189
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=122 size=57 slots=28 regs_local=7 regs_eval=10 bytes=184 (patch 0005)
-int __far
+// DISTANCE order=117 size=41 slots=23 regs_local=7 regs_eval=10 bytes=183 (patch 0005)
+void __far
 XferLifeTileColor(long a1,int a2,int a3,int a4,unsigned a5,int a6,
                  int a7,int a8,long a9)
 

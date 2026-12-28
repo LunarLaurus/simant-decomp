@@ -1,14 +1,14 @@
 // 6:8682 OPEN flags=/AM /G2 /Os /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GetMyDis" is 420 bytes, declared 421
+// OPEN: DIFFERENT size differs: the object's function "_GetMyDis" is 354 bytes, declared 421
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=103 size=1 slots=13 regs_local=0 regs_eval=0 bytes=291 (patch 0005)
+// DISTANCE order=100 size=67 slots=6 regs_local=0 regs_eval=0 bytes=237 (patch 0005)
 extern int __far LastNewExitB;
 extern int __far LastNewExitR;
 extern int __far LastNewHoleB;
 extern int __far LastNewHoleR;
 extern int __far GetDis();
 
-int __far GetMyDis(int param_1, int param_2, int param_3, int param_4, int param_5, int param_6)
+void __far GetMyDis(int param_1, int param_2, int param_3, int param_4, int param_5, int param_6)
 {
     int v2;
     int v1;

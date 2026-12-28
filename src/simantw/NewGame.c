@@ -1,7 +1,7 @@
 // 1:d6dc OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_NewGame" is 748 bytes, declared 691
+// OPEN: DIFFERENT size differs: the object's function "_NewGame" is 738 bytes, declared 691
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=139 size=57 slots=13 regs_local=0 regs_eval=1 bytes=484 (patch 0005)
+// DISTANCE order=134 size=47 slots=13 regs_local=0 regs_eval=1 bytes=479 (patch 0005)
 extern int __far CurExpTool;
 extern int __far CurGameTool;
 extern int __far CurGameType;
@@ -56,7 +56,7 @@ extern void __far win_SetButtonBitmaps();
 extern void __far win_SetObjSelectedState();
 extern void __far win_Zoom();
 
-int __far NewGame(int a1)
+unsigned char __far NewGame(int a1)
 {
     int v1;
     int v2;

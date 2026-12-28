@@ -1,9 +1,9 @@
 // 1:3dd0 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_InitApplication" is 196 bytes, declared 315
+// OPEN: DIFFERENT size differs: the object's function "_InitApplication" is 180 bytes, declared 315
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=106 size=119 slots=49 regs_local=1 regs_eval=4 bytes=128 (patch 0005)
+// DISTANCE order=104 size=135 slots=49 regs_local=0 regs_eval=4 bytes=112 (patch 0005)
 #include "winapi.h"
-unsigned __far InitApplication(int a1)
+void __far InitApplication(int a1)
 
 {
   unsigned v1;

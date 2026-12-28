@@ -1,13 +1,13 @@
 // 5:0d86 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DropFoodA" is 276 bytes, declared 292
+// OPEN: DIFFERENT size differs: the object's function "_DropFoodA" is 280 bytes, declared 292
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=109 size=16 slots=23 regs_local=5 regs_eval=3 bytes=245 (patch 0005)
+// DISTANCE order=109 size=12 slots=23 regs_local=5 regs_eval=4 bytes=249 (patch 0005)
 extern int __far DROPdir;
 extern int __far FoodA;
 extern unsigned char MapA[][64];
 extern int __far TERRAINset;
 
-int __far DropFoodA(int a1,int a2)
+long __far DropFoodA(int a1,int a2)
 
 {
   char v1;

@@ -1,7 +1,7 @@
 // 7:bd5a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_win_DrawBitMap" is 188 bytes, declared 214
+// OPEN: DIFFERENT size differs: the object's function "_win_DrawBitMap" is 178 bytes, declared 214
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=65 size=26 slots=6 regs_local=2 regs_eval=2 bytes=131 (patch 0005)
+// DISTANCE order=62 size=36 slots=6 regs_local=2 regs_eval=2 bytes=121 (patch 0005)
 extern void __far GPutImg();
 extern void __far GPutPacked();
 extern void __far GPutPic();
@@ -11,7 +11,7 @@ extern void __far db_ReleaseObject();
 extern int __far mem_Lock();
 extern void __far mem_Unlock();
 
-int __far win_DrawBitMap(int param_1, int param_2, int param_3)
+void __far win_DrawBitMap(int param_1, int param_2, int param_3)
 {
     int *v3;
     int v2;

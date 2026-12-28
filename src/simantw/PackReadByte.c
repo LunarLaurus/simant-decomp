@@ -1,7 +1,7 @@
 // 7:a26a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_PackReadByte" is 98 bytes, declared 187
+// OPEN: DIFFERENT size differs: the object's function "_PackReadByte" is 102 bytes, declared 187
 // OPEN: first draft by reddington-x86gate adopt16, edited by hand so that it compiles. Names and types are guesses, and the meaning is not checked.
-// DISTANCE order=65 size=89 slots=9 regs_local=2 regs_eval=5 bytes=67 (patch 0005)
+// DISTANCE order=65 size=85 slots=9 regs_local=2 regs_eval=6 bytes=71 (patch 0005)
 static int g_1048_cc36;
 static int g_1048_cc34;
 static int g_1048_cc38;
@@ -10,7 +10,7 @@ static int g_1048_cc3e;
 static int g_1048_cc30;
 static int *g_1048_cc2c;
 
-int __far PackReadByte(void)
+long __far PackReadByte(void)
 
 {
   char *v1;
