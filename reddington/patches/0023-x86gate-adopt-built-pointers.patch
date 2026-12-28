@@ -1,0 +1,103 @@
+From 441b550fc32156f77b91f4c5eb24c569a7de675e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:46:22 +0000
+Subject: [PATCH] x86gate: adopt types every pointer it assembles
+
+---
+ internal/adapters/x86/ghidrac/ghidrac.go      | 17 ++++++++--
+ internal/adapters/x86/ghidrac/ghidrac_test.go | 32 +++++++++++++++++++
+ 2 files changed, 46 insertions(+), 3 deletions(-)
+
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+index 3fb07ee..ecda863 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac.go
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -80,16 +80,17 @@ func HeaderNames(header, text string) map[string]Declaration {
+ 
+ var (
+ 	header   = regexp.MustCompile(`^// ([0-9a-f]+:[0-9a-f]{4})`)
+-	unused   = regexp.MustCompile(`(?m)^ *undefined2 unaff_\w+;\n`)
++	unused   = regexp.MustCompile(`(?m)^ *[\w ]+[ *]+unaff_[CDES]S;\n`)
+ 	selector = regexp.MustCompile(`,unaff_[CDES]S\b`)
+ 	farPair  = regexp.MustCompile(`\b(\w+) = \((\w+) \*\)CONCAT22\([^,()]+,\(\w+ \*\)(0x[0-9a-f]+|[0-9]+)\);`)
+ 	plus     = regexp.MustCompile(`\*\((\w+) \*\)\((\w+) \+ (-?0x[0-9a-f]+)\)`)
+-	joined   = regexp.MustCompile(`\bCONCAT22\(([^()]+|\([^()]*\)),([^()]+|\([^()]*\))\)`)
++	joined   = regexp.MustCompile(`\bCONCAT22\(((?:[^(),]|\([^()]*\))+),((?:[^(),]|\([^()]*\))+)\)`)
+ 	widened  = regexp.MustCompile(`\bZEXT24\(([^()]+|\([^()]*\))\)`)
+ 	call     = regexp.MustCompile(`\b([A-Z][A-Z0-9_]+)\(`)
+ 	codeVar  = regexp.MustCompile(`(?m)^( +)code \*(\w+);$`)
+ 	stacked  = regexp.MustCompile(`\(\(long\)\(unaff_SS\) << 16 \| \(unsigned\)\(([^()]+)\)\)`)
+ 	register = regexp.MustCompile(`\bunaff_[CDES]S\b`)
++	farBuilt = regexp.MustCompile(`(?m)\b(\w+) = \(([\w ]+?) \*\)CONCAT22\(`)
+ 	part     = regexp.MustCompile(`\b(\w+)\._([0-9]+)_([124])_`)
+ 	absolute = regexp.MustCompile(`\*\((\w+) \*\)0x([0-9a-f]+)`)
+ 	labelled = regexp.MustCompile(`\bDAT_([0-9a-f]{4})_([0-9a-f]{4})\b`)
+@@ -198,6 +199,16 @@ func farLocals(body string) string {
+ 	return body
+ }
+ 
++// builtPointers gives a local its far pointer type where Ghidra assembles the address from parts it does not know.
++func builtPointers(body string) string {
++	for _, m := range farBuilt.FindAllStringSubmatch(body, -1) {
++		body = strings.ReplaceAll(body, m[0], m[1]+" = ("+m[2]+" __far *)CONCAT22(")
++		declared := regexp.MustCompile(`(?m)^( +)(?:undefined4|long) ` + regexp.QuoteMeta(m[1]) + `;$`)
++		body = declared.ReplaceAllString(body, "${1}"+m[2]+" __far *"+m[1]+";")
++	}
++	return body
++}
++
+ // Adopt returns the draft of one function's export, under a header naming flags.
+ func (p Program) Adopt(export, flags string) string {
+ 	address := ""
+@@ -208,7 +219,7 @@ func (p Program) Adopt(export, flags string) string {
+ 	body := strings.TrimLeft(warning.ReplaceAllString(conventions.Replace(unused.ReplaceAllString(export, "")), ""), "\n")
+ 	body = selector.ReplaceAllString(body, "")
+ 	body = part.ReplaceAllStringFunc(body, parts)
+-	body = p.farPointers(body)
++	body = builtPointers(p.farPointers(body))
+ 	body = text.ReplaceAllStringFunc(body, func(s string) string {
+ 		m := text.FindStringSubmatch(s)
+ 		more, _ := strconv.ParseInt(m[3], 0, 32)
+diff --git a/internal/adapters/x86/ghidrac/ghidrac_test.go b/internal/adapters/x86/ghidrac/ghidrac_test.go
+index 61c4ef5..c537c1f 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac_test.go
++++ b/internal/adapters/x86/ghidrac/ghidrac_test.go
+@@ -312,3 +312,35 @@ void __far Pick(void)
+ 		t.Errorf("%s", got)
+ 	}
+ }
++
++const assembled = `// 1:0010
++
++void __cdecl16far Pick(int param_1)
++
++{
++  char *unaff_SS;
++  undefined4 local_8;
++  
++  local_8 = (char *)CONCAT22(param_1,(char *)stuff);
++  *local_8 = 0;
++  return;
++}
++`
++
++func TestAdoptTypesEveryPointerItAssembles(t *testing.T) {
++	got := Program{Code: map[string]bool{"Pick": true}, DGroup: 3}.Adopt(assembled, "/Ox")
++	want := `// 1:0010 OPEN flags=/Ox
++void __far Pick(int param_1)
++
++{
++  char __far *local_8;
++  
++  local_8 = (char __far *)((long)(param_1) << 16 | (unsigned)((char *)stuff));
++  *local_8 = 0;
++  return;
++}
++`
++	if got != want {
++		t.Errorf("%s", got)
++	}
++}
+-- 
+2.43.0
+

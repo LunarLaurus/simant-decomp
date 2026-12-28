@@ -217,4 +217,4 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 ## Ghidra drafts lost far data, Windows prototypes and segments
 
 - Patches: `0019-x86gate-adopt-far-data.patch`, `0021-x86gate-adopt-headers.patch` (`--system-header`; the headers stay
-  outside the repository) and `0022-x86gate-adopt-leftovers.patch`, applied in number order.
+  outside the repository) `0022-x86gate-adopt-leftovers.patch` and `0023-x86gate-adopt-built-pointers.patch`, applied in number order.
