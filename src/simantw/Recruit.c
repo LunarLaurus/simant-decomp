@@ -1,7 +1,4 @@
-// 7:06d2 OPEN flags=/AM /G2 /Ox /Gs size=184
-// OPEN: DIFFERENT size differs: the object's function "_Recruit" is 180 bytes, declared 184
-// OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=8 size=4 slots=1 regs_local=0 regs_eval=0 bytes=128 (patch 0005)
+// 7:06d2 MATCH flags=/AM /G2 /Ox /Gs size=184
 extern unsigned char __based(__segname("SEG8")) AlistT[];
 extern unsigned char __based(__segname("SEG8")) AlistM[];
 extern unsigned char __based(__segname("SEG8")) AlistS[];
@@ -13,26 +10,35 @@ extern int __far ListIndexB;
 
 void Recruit(int n)
 {
+    int left = n;
     int i;
     int t;
 
     i = ListIndexA;
-    while ((i > 0) && (n > 0)) {
-        if ((t = AlistT[--i]) && !(t & 0x80)) {
+    while (i > 0 && left > 0) {
+        i--;
+        t = AlistT[i];
+        if (t != 0 && !(t & 0x80)) {
             int job = (t & 0x78) >> 3;
-            if (((job == 2) || (job == 6)) && (AlistM[i] != 6)) {
+
+            if ((job == 2 || job == 6) && AlistM[i] != 6) {
                 AlistM[i] = 6;
+                AlistS[i] = 0;
+                left--;
             }
         }
     }
     i = ListIndexB;
-    while ((i > 0) && (n > 0)) {
-        if ((t = BlistT[--i]) && !(t & 0x80)) {
+    while (i > 0 && left > 0) {
+        i--;
+        t = BlistT[i];
+        if (t != 0 && !(t & 0x80)) {
             int job = (t & 0x78) >> 3;
-            if (((job == 2) || (job == 6)) && (BlistM[i] != 6)) {
-                BlistS[i] = 0;
+
+            if ((job == 2 || job == 6) && BlistM[i] != 6) {
                 BlistM[i] = 6;
-                n--;
+                BlistS[i] = 0;
+                left--;
             }
         }
     }

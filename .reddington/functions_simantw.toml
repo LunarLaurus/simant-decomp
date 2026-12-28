@@ -5396,3 +5396,21 @@ address = "6:0c1e"
 size = 91
 flags = "/AM /G2 /Ox /Gs"
 based_externs = true
+
+[[function]]
+name = "Recruit"
+symbol = "_Recruit"
+source = "src/simantw/Recruit.c"
+address = "7:06d2"
+size = 184
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
+
+[[function]]
+name = "RecruitRed"
+symbol = "_RecruitRed"
+source = "src/simantw/RecruitRed.c"
+address = "7:0866"
+size = 115
+flags = "/AM /G2 /Ox /Gs"
+based_externs = true
