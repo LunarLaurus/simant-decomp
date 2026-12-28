@@ -1,0 +1,45 @@
+From f69a47a28161a4ceea961c98be81c667846df02a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 09:17:05 +0000
+Subject: [PATCH] asm16: write a register TEST in the order MASM encodes the
+ program's
+
+---
+ internal/adapters/x86/asm16/asm16.go      | 4 ++--
+ internal/adapters/x86/asm16/asm16_test.go | 8 ++++++++
+ 2 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/internal/adapters/x86/asm16/asm16.go b/internal/adapters/x86/asm16/asm16.go
+index 350b896..0497fa8 100644
+--- a/internal/adapters/x86/asm16/asm16.go
++++ b/internal/adapters/x86/asm16/asm16.go
+@@ -396,8 +396,8 @@ func (w *writer) instruction(in x86asm.Inst, pc int) (string, error) {
+ 			args[1] = "word ptr " + args[1]
+ 		}
+ 	}
+-	// MASM puts the first register of an exchange in the reg field, as this program's bytes have it.
+-	if in.Op == x86asm.XCHG && len(args) == 2 {
++	// MASM puts the first register of an exchange or a test in the reg field, as this program's bytes have it.
++	if (in.Op == x86asm.XCHG || in.Op == x86asm.TEST) && len(args) == 2 {
+ 		if _, a := in.Args[0].(x86asm.Reg); a {
+ 			if _, b := in.Args[1].(x86asm.Reg); b {
+ 				args[0], args[1] = args[1], args[0]
+diff --git a/internal/adapters/x86/asm16/asm16_test.go b/internal/adapters/x86/asm16/asm16_test.go
+index 1df6afc..7e2acff 100644
+--- a/internal/adapters/x86/asm16/asm16_test.go
++++ b/internal/adapters/x86/asm16/asm16_test.go
+@@ -104,3 +104,11 @@ func TestALongImmediateStaysLongAndTheSizeStopsAtTheCode(t *testing.T) {
+ 		t.Errorf("%v %d\n%s", err, size, got)
+ 	}
+ }
++
++// TEST of two registers takes them in MASM's order too.
++func TestARegisterTestKeepsItsEncoding(t *testing.T) {
++	got, _, err := Source(Function{Name: "f", Segment: 1, Offset: 0x100, Code: []byte{0x84, 0xe0, 0xcb}}, Program{DGroup: 2})
++	if err != nil || !strings.Contains(got, "\ttest ah,al\n") {
++		t.Errorf("%v\n%s", err, got)
++	}
++}
+-- 
+2.43.0
+
