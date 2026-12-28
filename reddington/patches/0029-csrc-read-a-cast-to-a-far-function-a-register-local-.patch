@@ -1,0 +1,100 @@
+From 8ff8fa3413ed28e5a81e006a9ccb6670fe62ae3c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 03:10:55 +0000
+Subject: [PATCH] csrc: read a cast to a far function, a register local and
+ sizeof without brackets
+
+---
+ internal/csrc/parse.go        | 21 ++++++++++++++++++---
+ internal/csrc/sixteen_test.go | 25 +++++++++++++++++++++++++
+ 2 files changed, 43 insertions(+), 3 deletions(-)
+
+diff --git a/internal/csrc/parse.go b/internal/csrc/parse.go
+index da3afd0..65d4ed4 100644
+--- a/internal/csrc/parse.go
++++ b/internal/csrc/parse.go
+@@ -390,8 +390,8 @@ func (p *parser) typeName(pointerToFunction bool) string {
+ 		from := p.at
+ 		p.at++
+ 		conv := ""
+-		if conventions[p.cur().text] {
+-			conv = p.name() + " "
++		for conventions[p.cur().text] || isDistance(p.cur().text) {
++			conv += p.name() + " "
+ 		}
+ 		if !p.accept("*") {
+ 			p.at = from
+@@ -542,6 +542,15 @@ func (p *parser) statement() []*Stmt {
+ 		p.at += 2
+ 		return one(&Stmt{Kind: Label, Label: t.text})
+ 	}
++	// register is a storage class of a local: it stays in front of the type.
++	if t.kind == 'n' && t.text == "register" && p.isType(p.peek(1)) {
++		p.at++
++		out := p.declaration()
++		for _, s := range out {
++			s.Type = "register " + s.Type
++		}
++		return out
++	}
+ 	if t.kind == 'n' {
+ 		switch t.text {
+ 		case "if":
+@@ -601,7 +610,7 @@ func (p *parser) statement() []*Stmt {
+ 				return one(&Stmt{Kind: Break})
+ 			}
+ 			return one(&Stmt{Kind: Continue})
+-		case "static", "extern", "register", "try", "throw", "class", "typedef", "__asm", "_asm", "asm":
++		case "static", "extern", "try", "throw", "class", "typedef", "__asm", "_asm", "asm":
+ 			p.fail("%q inside the function", t.text)
+ 		}
+ 		if p.isType(t) && p.peek(1).text != "::" && p.peek(1).text != "(" && !usesAValue(p.peek(1).text) {
+@@ -746,6 +755,12 @@ func (p *parser) postfix() *Expr {
+ 	var e *Expr
+ 	t := p.cur()
+ 	switch {
++	case t.text == "sizeof" && t.kind == 'n' && p.peek(1).text != "(":
++		// sizeof of an expression needs no brackets; they are written again.
++		p.at++
++		from := p.at
++		p.unary()
++		e = &Expr{Op: Sizeof, Text: p.src[p.toks[from].start:p.toks[p.at-1].end]}
+ 	case t.text == "sizeof" && t.kind == 'n':
+ 		p.at++
+ 		p.want("(")
+diff --git a/internal/csrc/sixteen_test.go b/internal/csrc/sixteen_test.go
+index dafa78d..666e05c 100644
+--- a/internal/csrc/sixteen_test.go
++++ b/internal/csrc/sixteen_test.go
+@@ -44,3 +44,28 @@ func TestAVariableNamedLikeAStructTagIsNotACast(t *testing.T) {
+ 		t.Errorf("written back as\n%s", text)
+ 	}
+ }
++
++func TestSixteenBitSpellingsTheSearchMustRead(t *testing.T) {
++	for name, src := range map[string]string{
++		"a cast to a far function": "void __far F(void)\n{\n\tg = (void (__far *)())h(1);\n\t(*(void (__far *)())g)();\n}\n",
++		"a cast to a far struct":   "void __far F(void)\n{\n\tg = (struct entry __far *)(h + 1);\n}\n",
++		"a register local":         "int __far F(void)\n{\n\tregister int n = g;\n\treturn n;\n}\n",
++		"sizeof without brackets":  "void __far F(char __far *p)\n{\n\tcopy(p, sizeof *p);\n}\n",
++	} {
++		f, err := Parse(src)
++		if err != nil {
++			t.Errorf("%s: %v", name, err)
++			continue
++		}
++		text := f.String()
++		again, err := Parse(text)
++		if err != nil || again.String() != text {
++			t.Errorf("%s, reading it again: %v\n%s", name, err, text)
++		}
++		for _, want := range []string{"(void (__far *)())", "(struct entry __far *)", "register int n", "sizeof(*p)"} {
++			if strings.Contains(src, strings.Replace(want, "sizeof(*p)", "sizeof *p", 1)) && !strings.Contains(text, want) {
++				t.Errorf("%s: %q is missing from\n%s", name, want, text)
++			}
++		}
++	}
++}
+-- 
+2.43.0
+
