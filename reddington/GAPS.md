@@ -361,3 +361,10 @@ SAME on the patched gate only (the released gate has the DS gap), so both count:
 
 C 7.0 loads first the operand of a commutative expression whose global is declared first. `EggBalloons` was two bytes
 off until `editWidth` was declared before `MapPnt`. Patch 0052 adds the search rewrite `move-global`.
+
+## Functions that look like inline assembly (no patch)
+
+`XferTileColor`, `XferLifeTileColor`, `XferTileMono` and `XferLifeTileMono` are written by hand (`pusha`, DS saved by
+hand, segment steps through `__AHINCR`). As assembly they agree with the program except for `add ax,imm8`: MASM 5.10
+writes `05 iw`, the program has `83 C0 ib`, which C 7.0 writes. So they were very likely `__asm` blocks in C. This
+project does not allow inline assembly, so they stay OPEN with the assembly attempt kept.
