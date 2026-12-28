@@ -1,4 +1,4 @@
-// 7:72de OPEN flags=/AM /G2 /Ox /Gs
+// 7:741c MATCH flags=/AM /G2 /Ox /Ow /Gs size=306
 // One step of the map view diagonally. The names inside are guesses.
 struct point {
     int x;
@@ -13,13 +13,12 @@ extern int MapPlane;
 extern int __far EditColumns;
 extern int __far EditRows;
 extern int __far vScrollMax;
-extern int __far hScrollMax;
 extern void __far ScrollDownS(void);
 extern void __far ScrollRightS(void);
 extern void __far UpdateEdit(void);
 extern void __far DrawEdit(void);
 
-int __far goStepSE(int step)
+int __far goStepSW(int step)
 {
     int scrolled = 0;
 
@@ -31,9 +30,9 @@ int __far goStepSE(int step)
             ScrollDownS();
         scrolled = 1;
     }
-    MapPnt.x++;
-    if (MapPnt.x > hScrollMax) {
-        MapPnt.x = hScrollMax;
+    MapPnt.x--;
+    if (MapPnt.x < 0) {
+        MapPnt.x = 0;
     } else {
         if (step == 1)
             ScrollRightS();

@@ -1,4 +1,4 @@
-// 7:71b2 OPEN flags=/AM /G2 /Ox /Gs
+// 7:71b2 MATCH flags=/AM /G2 /Ox /Ow /Gs size=300
 // One step of the map view diagonally. The names inside are guesses.
 struct point {
     int x;

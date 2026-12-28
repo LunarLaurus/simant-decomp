@@ -5272,3 +5272,11 @@ source = "src/simantw/goStepNW.c"
 address = "7:754e"
 size = 295
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "goStepNE"
+symbol = "_goStepNE"
+source = "src/simantw/goStepNE.c"
+address = "7:71b2"
+size = 300
+flags = "/AM /G2 /Ox /Ow /Gs"
