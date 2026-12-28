@@ -5494,3 +5494,11 @@ source = "src/simantw/DigMyTile.c"
 address = "5:1914"
 size = 498
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "CreateNewHole"
+symbol = "_CreateNewHole"
+source = "src/simantw/CreateNewHole.c"
+address = "5:171a"
+size = 506
+flags = "/AM /G2 /Ox /Gs"

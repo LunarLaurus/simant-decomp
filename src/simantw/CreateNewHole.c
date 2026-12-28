@@ -1,107 +1,80 @@
-// 5:171a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_CreateNewHole" is 520 bytes, declared 506
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=132 size=14 slots=10 regs_local=5 regs_eval=7 bytes=386 (patch 0005)
-extern int __far HoleMapB;
-extern int __far HoleMapR;
-extern int __far LastNewExitB;
-extern int __far LastNewExitR;
-extern int __far LastNewHoleB;
-extern int __far LastNewHoleR;
-extern unsigned char MapA[];
+// 5:171a MATCH flags=/AM /G2 /Ox /Gs size=506
+#include "winapi.h"
+extern unsigned char MapA[][64];
 extern int __far TERRAINset;
+extern char __far Dx8[];
+extern char __far Dy8[];
+extern unsigned char __far HoleMapR[];
+extern POINT __far LastNewHoleR;
+extern POINT __far LastNewExitR;
+extern unsigned char __far HoleMapB[];
+extern POINT __far LastNewHoleB;
+extern POINT __far LastNewExitB;
+extern void __far DigTileB(int x, int y);
+extern unsigned char MapR[][64];
+extern long __far TileTotXR;
+extern long __far TileTotYR;
+extern int __far TilesDugR;
 extern int __far TileMassXR;
 extern int __far TileMassYR;
-extern int __far TileTotXR;
-extern int __far TileTotYR;
-extern int __far TilesDugR;
-static int DAT_1048_c404;
-static int DAT_1048_c406;
-static int DAT_1048_58e9;
-static int DAT_1048_c40a;
-static int DAT_1048_c40c;
-static int DAT_1048_c40e;
-static int DAT_1048_c414;
-static int DAT_1048_c416;
-extern void __far DigTileB();
-extern void __far FixExitMapR();
-extern int __far IsItDirt();
-extern int __far SRand8();
-extern void __far SmoothEdgesR();
-extern int __far _aFldiv();
+extern int __far IsItDirt(int tile);
+extern int __far SRand8(void);
+extern void __far SmoothEdgesR(int x, int y);
+extern void __far FixExitMapR(int x, int y);
+static char holeEdge[8] = { 25, 26, 28, 31, 30, 29, 27, 24 };
 
-void __far CreateNewHole(int param_1, unsigned param_2)
+/* DigTileR's body, repeated here as the program repeats it. */
+static __inline void DigRed(int x, int y)
 {
-    unsigned *puVar1;
-    unsigned uVar2;
-    unsigned char uVar3;
-    int iVar4;
-    int uVar5;
-    char *pcVar6;
-    int iVar7;
+    if (IsItDirt(MapR[x][y])) {
+        MapR[x][y] = SRand8();
+        TileTotXR += x;
+        TileTotYR += y;
+        TilesDugR++;
+        if (TilesDugR > 0) {
+            TileMassXR = TileTotXR / TilesDugR;
+            TileMassYR = TileTotYR / TilesDugR;
+        }
+    }
+    SmoothEdgesR(x, y - 1);
+    SmoothEdgesR(x + 1, y);
+    SmoothEdgesR(x, y + 1);
+    SmoothEdgesR(x - 1, y);
+    FixExitMapR(x, y);
+}
 
-    if ((0 < param_1) && (param_1 < 0x7f) && (0 < (int)param_2) && ((int)param_2 < 0x3f)) {
-        if (TERRAINset == 0) {
-            ((unsigned char *)MapA)[param_1 * 0x40 + param_2] = 0x50;
-            pcVar6 = (char *)0x0;
-            do {
-                iVar7 = (int)pcVar6[8] + param_2;
-                iVar4 = *pcVar6 + param_1;
-                if ((-1 < iVar4) && (iVar4 < 0x80) && ((-1 < iVar7) && ((iVar7 < 0x40) && ((unsigned char)((unsigned char *)MapA)[iVar4 * 0x40 + iVar7] < 0x50)))) {
-                    ((unsigned char *)MapA)[iVar4 * 0x40 + iVar7] = pcVar6[0x230c];
-                }
-                pcVar6 = pcVar6 + 1;
-            } while ((int)pcVar6 < 8);
+void __far CreateNewHole(int x, int y)
+{
+    int j;
+    int nx;
+    int ny;
+
+    if (x >= 1 && x < 127 && y >= 1 && y < 63) {
+        if (TERRAINset) {
+            MapA[x][y] = 0x59;
         } else {
-            ((unsigned char *)MapA)[param_1 * 0x40 + param_2] = 0x59;
-        }
-        if (param_1 < 0x40) {
-            *(unsigned char __far *)((char __far *)&HoleMapB + param_2) = (char)param_1;
-            DigTileB(param_2, 1);
-            uVar5 = DAT_1048_c404;
-            LastNewHoleB = param_1;
-            *(unsigned *)0x835c = param_2;
-            uVar5 = DAT_1048_c406;
-            *(unsigned __far *)&LastNewExitB = param_2;
-            *(int *)0x8354 = 0;
-            return;
-        }
-        *(unsigned char __far *)((char __far *)&HoleMapR + param_2) = (char)param_1;
-        iVar4 = IsItDirt(((unsigned char *)&DAT_1048_58e9)[param_2 * 0x40]);
-        if (iVar4 != 0) {
-            uVar3 = SRand8();
-            ((unsigned char *)&DAT_1048_58e9)[param_2 * 0x40] = uVar3;
-            uVar5 = DAT_1048_c40a;
-            puVar1 = (unsigned *)0x9ddc;
-            uVar2 = *puVar1;
-            *puVar1 = *puVar1 + param_2;
-            *(int *)0x9dde = *(int *)0x9dde + ((int)param_2 >> 0xf) + (unsigned)CARRY2(uVar2, param_2);
-            uVar5 = DAT_1048_c40c;
-            puVar1 = (unsigned *)0x9de2;
-            uVar2 = *puVar1;
-            *puVar1 = *puVar1 + 1;
-            *(int *)0x9de4 = *(int *)0x9de4 + (unsigned)(0xfffe < uVar2);
-            uVar5 = DAT_1048_c40e;
-            TilesDugR = TilesDugR + 1;
-            iVar4 = TilesDugR;
-            if (0 < iVar4) {
-                uVar5 = _aFldiv(*(int __far *)&TileTotXR, *(int *)0x9dde, iVar4, iVar4 >> 0xf);
-                *(int __far *)&TileMassXR = uVar5;
-                uVar5 = _aFldiv(*(int __far *)&TileTotYR, *(int *)0x9de4, iVar4, iVar4 >> 0xf);
-                *(int __far *)&TileMassYR = uVar5;
+            MapA[x][y] = 0x50;
+            for (j = 0; j < 8; j++) {
+                nx = x + Dx8[j];
+                ny = y + Dy8[j];
+                if (nx >= 0 && nx <= 127 && ny >= 0 && ny <= 63 && MapA[nx][ny] < 0x50)
+                    MapA[nx][ny] = holeEdge[j];
             }
         }
-        SmoothEdgesR(param_2, 0);
-        SmoothEdgesR(param_2 + 1, 1);
-        SmoothEdgesR(param_2, 2);
-        SmoothEdgesR(param_2 - 1, 1);
-        FixExitMapR(param_2, 1);
-        uVar5 = DAT_1048_c414;
-        LastNewHoleR = param_1;
-        *(unsigned *)0x8360 = param_2;
-        uVar5 = DAT_1048_c416;
-        *(unsigned __far *)&LastNewExitR = param_2;
-        *(int *)0x8358 = 0;
+        if (x < 64) {
+            HoleMapB[y] = x;
+            DigTileB(y, 1);
+            LastNewHoleB.x = x;
+            LastNewHoleB.y = y;
+            LastNewExitB.x = y;
+            LastNewExitB.y = 0;
+        } else {
+            HoleMapR[y] = x;
+            DigRed(y, 1);
+            LastNewHoleR.x = x;
+            LastNewHoleR.y = y;
+            LastNewExitR.x = y;
+            LastNewExitR.y = 0;
+        }
     }
-    return;
 }

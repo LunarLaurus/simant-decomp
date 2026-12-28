@@ -1,107 +1,81 @@
-// 5:1b06 OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_MakeNewHoleB" is 438 bytes, declared 436
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=199 size=2 slots=20 regs_local=17 regs_eval=0 bytes=362 (patch 0005)
-extern int __far HoleMapB;
-extern int __far LastNewExitB;
-extern int __far LastNewHoleB;
-extern unsigned char MapA[];
+// 5:1b06 OPEN flags=/AM /G2 /Ox /Gs
+// OPEN: DIFFERENT size differs: the object's function "_MakeNewHoleB" is 430 bytes, declared 436
+// OPEN: the tile chain is written in place; an inline function is further. The program keeps the random number
+// OPEN: in memory and the loop counter in DI; ours differs in register choice.
+// DISTANCE order=57 size=6 slots=9 regs_local=15 regs_eval=8 bytes=351 (patch 0005)
+#include "winapi.h"
+extern unsigned char MapA[][64];
 extern int __far TERRAINset;
-static int __far g_1038_835c;
-static int __far g_1038_8354;
-extern void __far DigTileB();
-extern int __far IsClear3x3();
-extern int __far SRand1();
+extern char __far Dx8[];
+extern char __far Dy8[];
+extern unsigned char __far HoleMapB[];
+extern POINT __far LastNewHoleB;
+extern POINT __far LastNewExitB;
+extern int __far IsClear3x3(int which, int x, int y);
+extern int __far SRand1(int range);
+extern void __far DigTileB(int x, int y);
+static char holeEdge[8] = { 25, 26, 28, 31, 30, 29, 27, 24 };
 
-void __far MakeNewHoleB(int a1)
+void __far MakeNewHoleB(int x)
 {
-    unsigned char v1;
-    char *v2;
-    int v3;
-    unsigned v4;
-    int v5;
-    int v6;
-    char *v7;
-    int l8;
-    unsigned char l4;
+    int i;
+    int j;
+    int r;
+    int t;
+    int y;
+    int nx;
+    int ny;
+    int tile;
 
-    v3 = SRand1(0x1f);
-    if (TERRAINset == 0) {
-        v6 = 0;
-        while (1) {
-            l8 = (v3 + v6) % 0x20 + 2;
-            v5 = IsClear3x3(1, l8, a1);
-            if (v5 != 0) {
+    r = SRand1(31);
+    if (TERRAINset) {
+        for (i = 0; i < 34; i++) {
+            y = (r + i) % 32 + 2;
+            tile = MapA[y][x];
+            if (tile == 0)
+                t = 0x86;
+            else if (tile == 2 || tile == 3)
+                t = 0x8a;
+            else if (tile < 0x5e)
+                t = 0;
+            else if (tile < 0x62)
+                t = tile + 0x22;
+            else if (tile == 0x66)
+                t = 0x85;
+            else if (tile == 0x68)
+                t = 0x84;
+            else
+                t = 0;
+            if (t) {
+                MapA[y][x] = t;
+                LastNewHoleB.x = y;
+                LastNewHoleB.y = x;
+                LastNewExitB.x = x;
+                LastNewExitB.y = 0;
                 break;
             }
-            v6 = v6 + 1;
-            v2 = (char *)".\n";
-            if (0x21 < v6) {
-                goto LAB_1020_1c97;
+        }
+    } else {
+        for (i = 0; i < 34; i++) {
+            y = (r + i) % 32 + 2;
+            if (IsClear3x3(1, y, x)) {
+                MapA[y][x] = 0x50;
+                LastNewHoleB.x = y;
+                LastNewHoleB.y = x;
+                LastNewExitB.x = x;
+                LastNewExitB.y = 0;
+                for (j = 0; j < 8; j++) {
+                    nx = y + Dx8[j];
+                    ny = x + Dy8[j];
+                    if (nx >= 0 && nx <= 127 && ny >= 0 && ny <= 63 && MapA[nx][ny] < 0x50)
+                        MapA[nx][ny] = holeEdge[j];
+                }
+                break;
             }
         }
-        ((unsigned char *)MapA)[l8 * 0x40 + a1] = 0x50;
-        g_1038_835c = a1;
-        LastNewExitB = a1;
-        g_1038_8354 = 0;
-        v7 = (char *)0x0;
-        LastNewHoleB = l8;
-        do {
-            v5 = v7[8] + a1;
-            v3 = *v7 + l8;
-            if ((-1 < v3) && (v3 < 0x80) && (-1 < v5) && ((v5 < 0x40) && ((unsigned char)((unsigned char *)MapA)[v3 * 0x40 + v5] < 0x50))) {
-                ((unsigned char *)MapA)[v3 * 0x40 + v5] = v7[0x230c];
-            }
-            v7 = v7 + 1;
-            v2 = 0;
-        } while ((int)v7 < 8);
-LAB_1020_1c97:
-        if (v6 == 0x22) {
-            return;
-        }
-        goto LAB_1020_1c9c;
     }
-    v6 = 0;
-    do {
-        l8 = (v3 + v6) % 0x20 + 2;
-        v1 = ((unsigned char *)MapA)[l8 * 0x40 + a1];
-        v4 = (unsigned)v1;
-        if (v4 == 0) {
-            v5 = 0x86;
-        } else if ((v4 == 2) || (v4 == 3)) {
-            v5 = 0x8a;
-        } else if (v1 < 0x5e) {
-LAB_1020_1b68:
-            v5 = 0;
-        } else if (v1 < 0x62) {
-            v5 = v4 + 0x22;
-        } else if (v4 == 0x66) {
-            v5 = 0x85;
-        } else {
-            if (v4 != 0x68) {
-                goto LAB_1020_1b68;
-            }
-            v5 = 0x84;
-        }
-        if (v5 != 0) {
-            l4 = (unsigned char)v5;
-            ((unsigned char *)MapA)[l8 * 0x40 + a1] = l4;
-            g_1038_835c = a1;
-            LastNewExitB = a1;
-            g_1038_8354 = 0;
-            LastNewHoleB = l8;
-            goto LAB_1020_1bd0;
-        }
-        v6 = v6 + 1;
-        if (0x21 < v6) {
-LAB_1020_1bd0:
-            if (v6 == 0x22) {
-                return;
-            }
-LAB_1020_1c9c:
-            *(unsigned char __far *)((char __far *)&HoleMapB + a1) = (unsigned char)l8;
-            DigTileB(a1, 1);
-            return;
-        }
-    } while (1);
+    if (i == 34)
+        return;
+    HoleMapB[x] = y;
+    DigTileB(x, 1);
 }
