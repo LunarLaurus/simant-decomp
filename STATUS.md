@@ -260,3 +260,4 @@ read 16-bit programs; on the current list it finds nothing left to copy.
   v0.98.0. New for 16-bit programs: `adopt16` drafts from Ghidra's C (and learns declarations from matched sources),
   `basedon` drafts from the closest matched source, `search --draft-dir` crosses them.
   44 unfinished sources also hold strictly nearer attempts found by the search.
+- 2026-12-28, later: 654 with the patched gate, 599 with the released one, on a series of 34 patches.
