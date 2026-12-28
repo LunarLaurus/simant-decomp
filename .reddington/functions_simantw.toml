@@ -5192,3 +5192,11 @@ source = "src/simantw/InvertPatch.c"
 address = "3:be04"
 size = 159
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DropFoodB"
+symbol = "_DropFoodB"
+source = "src/simantw/DropFoodB.c"
+address = "6:3c3c"
+size = 100
+flags = "/AM /G2 /Ox /Gs"
