@@ -1,0 +1,262 @@
+From 7b441f8ddece95042b7329e09c57c742c4252cf6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 12:14:17 +0000
+Subject: [PATCH] similar --runs: read 16-bit programs too
+
+---
+ cmd/reddington-x86gate/similar.go            |  9 ++++
+ cmd/reddington-x86gate/similarruns.go        | 48 ++++++++++++++++----
+ cmd/reddington-x86gate/twins16.go            | 21 +++++----
+ docs/X86.md                                  |  2 +-
+ internal/adapters/x86/similar/runs16.go      | 43 ++++++++++++++++++
+ internal/adapters/x86/similar/runs16_test.go | 26 +++++++++++
+ 6 files changed, 131 insertions(+), 18 deletions(-)
+ create mode 100644 internal/adapters/x86/similar/runs16.go
+ create mode 100644 internal/adapters/x86/similar/runs16_test.go
+
+diff --git a/cmd/reddington-x86gate/similar.go b/cmd/reddington-x86gate/similar.go
+index ea368c4..a8d8701 100644
+--- a/cmd/reddington-x86gate/similar.go
++++ b/cmd/reddington-x86gate/similar.go
+@@ -34,6 +34,15 @@ func runSimilar(args []string, stdout, stderr io.Writer) int {
+ 	if err := set.Parse(args); err != nil {
+ 		return usageError(stderr, "similar: "+err.Error())
+ 	}
++	if *least > 0 && *target != "" && gate.Segmented(*target) {
++		if *list == "" || *out == "" {
++			return usageError(stderr, "similar: --runs needs --target, --functions and --out")
++		}
++		if err := runRuns16(*target, *list, *out, *least, stdout); err != nil {
++			return usageError(stderr, "similar: "+err.Error())
++		}
++		return 0
++	}
+ 	if *target == "" || *table == "" || (*list == "" && len(*libs) == 0) || *out == "" || *keep < 1 {
+ 		return usageError(stderr, "similar needs --target, --table, --functions (or --lib) and --out, and --keep of 1 or more")
+ 	}
+diff --git a/cmd/reddington-x86gate/similarruns.go b/cmd/reddington-x86gate/similarruns.go
+index a7ad133..fd43fed 100644
+--- a/cmd/reddington-x86gate/similarruns.go
++++ b/cmd/reddington-x86gate/similarruns.go
+@@ -9,23 +9,54 @@ import (
+ 	"strings"
+ 
+ 	"reddington/internal/adapters/x86/gate"
++	"reddington/internal/adapters/x86/ne"
+ 	"reddington/internal/adapters/x86/pe"
+ 	"reddington/internal/adapters/x86/similar"
+ )
+ 
+-var headerState = regexp.MustCompile(`(?m)^// (0x[0-9a-fA-F]+) (MATCH|OPEN) flags=(.*?) size=\d+`)
++var headerState = regexp.MustCompile(`(?m)^// (0x[0-9a-fA-F]+|[0-9a-fA-F]+:[0-9a-fA-F]+) (MATCH|OPEN)\b`)
+ 
+ // runRuns writes, for every listed function whose source says OPEN, the stretches of instructions that another listed
+ // function with the same switches has too: parts of its source may be taken from that one's.
+ func runRuns(img *pe.Image, list, out string, least int, stdout io.Writer) error {
+-	fns, err := gate.LoadFunctions(list, "")
++	return writeRuns(list, out, least, stdout, func(f gate.Function) ([]similar.Line, bool, error) {
++		raw, err := img.ReadAt(f.Address, f.Size)
++		if err != nil {
++			return nil, false, err
++		}
++		lines, ok := similar.Lines(raw, f.Address, img.Contains)
++		return lines, ok, nil
++	}, func(a uint32) string { return fmt.Sprintf("0x%08x", a) })
++}
++
++// runRuns16 is runRuns for a 16-bit program, whose addresses are segment:offset.
++func runRuns16(target, list, out string, least int, stdout io.Writer) error {
++	data, err := os.ReadFile(target) //nolint:gosec // G304: the program the operator names
++	if err != nil {
++		return err
++	}
++	img, err := ne.Parse(data)
+ 	if err != nil {
+ 		return err
+ 	}
+-	type info struct {
+-		state, flags, source string
+-		size                 int
++	p := program16{img: img}
++	return writeRuns(list, out, least, stdout, func(f gate.Function) ([]similar.Line, bool, error) {
++		raw, err := img.ReadAt(f.Address, f.Size)
++		if err != nil {
++			return nil, false, err
++		}
++		lines, ok := similar.Lines16(raw, f.Address, p.fixed(f.Address))
++		return lines, ok, nil
++	}, func(a uint32) string { return fmt.Sprintf("%x:%04x", a>>16, a&0xffff) })
++}
++
++func writeRuns(list, out string, least int, stdout io.Writer, decode func(gate.Function) ([]similar.Line, bool, error),
++	address func(uint32) string) error {
++	fns, err := gate.LoadFunctions(list, "")
++	if err != nil {
++		return err
+ 	}
++	type info struct{ state, flags, source string }
+ 	known := map[uint32]info{}
+ 	code := map[uint32][]similar.Line{}
+ 	var order []uint32
+@@ -41,15 +72,14 @@ func runRuns(img *pe.Image, list, out string, least int, stdout io.Writer) error
+ 		if m == nil {
+ 			continue
+ 		}
+-		raw, err := img.ReadAt(f.Address, f.Size)
++		lines, ok, err := decode(f)
+ 		if err != nil {
+ 			return err
+ 		}
+-		lines, ok := similar.Lines(raw, f.Address, img.Contains)
+ 		if !ok {
+ 			continue
+ 		}
+-		known[f.Address] = info{string(m[2]), string(m[3]), f.Source, f.Size}
++		known[f.Address] = info{string(m[2]), f.Flags, f.Source}
+ 		code[f.Address] = lines
+ 		order = append(order, f.Address)
+ 	}
+@@ -73,7 +103,7 @@ func runRuns(img *pe.Image, list, out string, least int, stdout io.Writer) error
+ 				level = "exact"
+ 			}
+ 			d := known[r.Donor]
+-			fmt.Fprintf(&b, "0x%08x,%d,%d,%d,0x%08x,%d,%s,%s,%s\n", a, r.At, r.At+r.Bytes, r.Count, r.Donor, r.DonorAt, d.state,
++			fmt.Fprintf(&b, "%s,%d,%d,%d,%s,%d,%s,%s,%s\n", address(a), r.At, r.At+r.Bytes, r.Count, address(r.Donor), r.DonorAt, d.state,
+ 				level, csvField(d.source))
+ 			runs++
+ 		}
+diff --git a/cmd/reddington-x86gate/twins16.go b/cmd/reddington-x86gate/twins16.go
+index 5afa1aa..1b0578a 100644
+--- a/cmd/reddington-x86gate/twins16.go
++++ b/cmd/reddington-x86gate/twins16.go
+@@ -25,20 +25,25 @@ type program16 struct {
+ 	names map[uint32]string
+ }
+ 
+-// shape reads the function at address and wildcards its addresses.
+-func (p program16) shape(address uint32, size int) (string, []twins.Ref, bool) {
+-	code, err := p.img.ReadAt(address, size)
+-	if err != nil {
+-		return "", nil, false
+-	}
++// fixed says what the loader writes at a site of the function at address.
++func (p program16) fixed(address uint32) twins.Fixed {
+ 	seg := p.img.Segments[address>>16-1]
+-	shape, refs, ok := twins.Mask16(code, address, func(site int) (uint32, bool) {
++	return func(site int) (uint32, bool) {
+ 		r, found := seg.Relocs[uint16(int(address&0xffff)+site)] //nolint:gosec // G115: inside the segment
+ 		if !found {
+ 			return 0, false
+ 		}
+ 		return uint32(r.Segment)<<16 | uint32(r.Offset), true
+-	})
++	}
++}
++
++// shape reads the function at address and wildcards its addresses.
++func (p program16) shape(address uint32, size int) (string, []twins.Ref, bool) {
++	code, err := p.img.ReadAt(address, size)
++	if err != nil {
++		return "", nil, false
++	}
++	shape, refs, ok := twins.Mask16(code, address, p.fixed(address))
+ 	return string(shape), refs, ok
+ }
+ 
+diff --git a/docs/X86.md b/docs/X86.md
+index 173097a..ed253fb 100644
+--- a/docs/X86.md
++++ b/docs/X86.md
+@@ -621,7 +621,7 @@ more and 214 one of 0.75 or more, in 5 seconds. True Love (37 matched) has none
+ `--runs N` looks inside the functions instead: for every listed function whose source says `OPEN`, the stretches of at
+ least N instructions that another listed function with the same switches has too, whole functions aside. It writes
+ `address,at,end,instructions,donor,donor_at,donor_state,level,source` (offsets in bytes). `exact` agrees with registers
+-and stack offsets; `loose` without them. A stretch of a matched donor is source known to give such code.
++and stack offsets; `loose` without them. A stretch of a matched donor is source known to give such code. A 16-bit (NE) program works the same without --table, with segment:offset addresses.
+ 
+ `--lib A.OBJ [--lib B.LIB ...]` takes the examples from compiled objects or libraries instead of the matched list,
+ for source recovered elsewhere; the `source` column is then `member:symbol`.
+diff --git a/internal/adapters/x86/similar/runs16.go b/internal/adapters/x86/similar/runs16.go
+new file mode 100644
+index 0000000..42a0496
+--- /dev/null
++++ b/internal/adapters/x86/similar/runs16.go
+@@ -0,0 +1,43 @@
++package similar
++
++import (
++	"regexp"
++
++	"golang.org/x/arch/x86/x86asm"
++
++	"reddington/internal/adapters/x86/twins"
++)
++
++var (
++	stackSlot16 = regexp.MustCompile(`\[bp([+-](0x)?[0-9a-f]+)?\]`)
++	register16  = regexp.MustCompile(`\b([abcd][xlh]|[sd]i|[sb]p)\b`)
++	address16   = regexp.MustCompile(`0x[0-9a-f]{3,8}`)
++)
++
++// Lines16 is Lines for a 16-bit function at segment:offset va; fixed says what the loader writes where.
++func Lines16(code []byte, va uint32, fixed twins.Fixed) ([]Line, bool) {
++	shape, _, ok := twins.Mask16(code, va, fixed)
++	if !ok {
++		return nil, false
++	}
++	var out []Line
++	for at := 0; at < len(code); {
++		inst, err := x86asm.Decode(code[at:], 16)
++		if err != nil || inst.Len == 0 || inst.Op == 0 {
++			return nil, false
++		}
++		text := x86asm.IntelSyntax(inst, 0, nil)
++		exact := string(shape[at : at+inst.Len])
++		if _, rel := inst.Args[0].(x86asm.Rel); rel {
++			text = jumpBy.ReplaceAllString(text, " L")
++			exact = text
++		}
++		if exact != text && string(code[at:at+inst.Len]) != exact { // an address was masked
++			text = address16.ReplaceAllString(text, "A")
++		}
++		text = stackSlot16.ReplaceAllString(text, "[S]")
++		out = append(out, Line{At: at, Len: inst.Len, Exact: exact, Loose: register16.ReplaceAllString(text, "R")})
++		at += inst.Len
++	}
++	return out, true
++}
+diff --git a/internal/adapters/x86/similar/runs16_test.go b/internal/adapters/x86/similar/runs16_test.go
+new file mode 100644
+index 0000000..7b295a4
+--- /dev/null
++++ b/internal/adapters/x86/similar/runs16_test.go
+@@ -0,0 +1,26 @@
++package similar
++
++import "testing"
++
++func TestARunIsFoundInsideAnother16BitFunction(t *testing.T) {
++	lines := func(site int, code ...byte) []Line {
++		l, ok := Lines16(code, 0x10000, func(at int) (uint32, bool) { return 0x20000, site >= 0 && at == site })
++		if !ok {
++			t.Fatal("does not decode")
++		}
++		return l
++	}
++	// mov ax,[bp+4]; inc ax; mov bx,[0x1234]; dec ax
++	shared := []byte{0x8b, 0x46, 0x04, 0x40, 0x8b, 0x1e, 0x34, 0x12, 0x48}
++	// the same with cx, another stack offset and another global
++	other := []byte{0x8b, 0x4e, 0x08, 0x41, 0x8b, 0x1e, 0x78, 0x56, 0x49}
++	target := lines(-1, append(append([]byte{0x90}, shared...), 0xcb)...)
++	got := Runs(1, target, map[uint32][]Line{2: lines(-1, append([]byte{0x50, 0x50}, other...)...)}, 3)
++	if len(got) != 1 || got[0].At != 1 || got[0].DonorAt != 2 || got[0].Count != 4 || got[0].Bytes != 9 || got[0].Exact {
++		t.Fatalf("got %+v", got)
++	}
++	got = Runs(1, target, map[uint32][]Line{3: lines(-1, shared...)}, 3)
++	if len(got) != 1 || !got[0].Exact || got[0].Count != 4 {
++		t.Fatalf("got %+v", got)
++	}
++}
+-- 
+2.43.0
+

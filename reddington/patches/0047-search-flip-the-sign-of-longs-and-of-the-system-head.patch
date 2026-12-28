@@ -1,12 +1,14 @@
-From c3aa64e61ecc6783d7b1f7e8eb3ab8653c2b8a78 Mon Sep 17 00:00:00 2001
+From 9b385c21b893e133ba2080eec4b3530f10ab2631 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 10:54:21 +0000
 Subject: [PATCH] search: flip the sign of longs and of the system headers'
  type names
 
 ---
- internal/permute/rewrites.go | 12 ++++++++++--
- 1 file changed, 10 insertions(+), 2 deletions(-)
+ internal/permute/rewrites.go  | 12 ++++++++++--
+ internal/permute/sign_test.go | 17 +++++++++++++++++
+ 2 files changed, 27 insertions(+), 2 deletions(-)
+ create mode 100644 internal/permute/sign_test.go
 
 diff --git a/internal/permute/rewrites.go b/internal/permute/rewrites.go
 index 43947bc..d3278ad 100644
@@ -41,6 +43,29 @@ index 43947bc..d3278ad 100644
  	if strings.HasPrefix(ty, "unsigned ") {
  		return strings.TrimPrefix(ty, "unsigned ")
  	}
+diff --git a/internal/permute/sign_test.go b/internal/permute/sign_test.go
+new file mode 100644
+index 0000000..633a8f3
+--- /dev/null
++++ b/internal/permute/sign_test.go
+@@ -0,0 +1,17 @@
++package permute
++
++import "testing"
++
++func TestLongsAndTheSystemTypeNamesHaveAnotherSign(t *testing.T) {
++	for in, want := range map[string]string{
++		"long": "unsigned long", "unsigned long": "long", "DWORD": "long", "LONG": "unsigned long",
++		"WORD": "int", "UINT": "int", "BYTE": "char", "int": "unsigned int",
++	} {
++		if !plain(in) {
++			t.Errorf("%s is not taken as a plain type", in)
++		}
++		if got := otherSign(in); got != want {
++			t.Errorf("%s: %s", in, got)
++		}
++	}
++}
 -- 
 2.43.0
 

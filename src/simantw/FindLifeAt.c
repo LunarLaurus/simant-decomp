@@ -1,7 +1,7 @@
 // 5:8a96 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_FindLifeAt" is 480 bytes, declared 473
-// OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=186 size=7 slots=52 regs_local=16 regs_eval=12 bytes=431 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_FindLifeAt" is 506 bytes, declared 473
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
+// DISTANCE order=184 size=33 slots=40 regs_local=18 regs_eval=12 bytes=431 (patch 0005)
 extern unsigned char LifeA[][64];
 extern unsigned char LifeB[][64];
 extern unsigned char LifeR[][64];
@@ -11,7 +11,7 @@ extern int __far ListIndexR;
 extern int __far FindLifeIndex(int list, int x, int y, int low, int high, unsigned char mask);
 extern void __far GetAntIndex();
 
-unsigned __far FindLifeAt(int *a1,int a2,unsigned a3,unsigned a4)
+int __far FindLifeAt(int __far *a1, int a2, int a3, int a4)
 
 {
   int v1;
@@ -27,13 +27,13 @@ unsigned __far FindLifeAt(int *a1,int a2,unsigned a3,unsigned a4)
   
   l4 = 0xffff;
   if (a2 < 2) {
-    if ((int)a3 < 0) goto LAB_1020_8ac7;
+    if ((int)a3 < 0) goto LAB_1020_88d3;
     v4 = SBORROW2(a3,0x7f);
     v1 = a3 - 0x7f;
     v3 = a3 == 0x7f;
-LAB_1020_8ab4:
+LAB_1020_88c0:
     if (((!v3 && v4 == v1 < 0) || ((int)a4 < 0)) || (0x3f < (int)a4))
-    goto LAB_1020_8ac7;
+    goto LAB_1020_88d3;
     v3 = 1;
   }
   else {
@@ -41,14 +41,14 @@ LAB_1020_8ab4:
       v4 = SBORROW2(a3,0x3f);
       v1 = a3 - 0x3f;
       v3 = v1 == 0;
-      goto LAB_1020_8ab4;
+      goto LAB_1020_88c0;
     }
-LAB_1020_8ac7:
+LAB_1020_88d3:
     v3 = 0;
   }
   if (v3) {
     if (a2 < 0) {
-LAB_1020_8af4:
+LAB_1020_8900:
       l14 = 0xffff;
     }
     else {
@@ -59,7 +59,7 @@ LAB_1020_8af4:
         v2 = ((unsigned char *)LifeB)[a4 + a3 * 0x40];
       }
       else {
-        if (a2 != 3) goto LAB_1020_8af4;
+        if (a2 != 3) goto LAB_1020_8900;
         v2 = ((unsigned char *)LifeR)[a4 + a3 * 0x40];
       }
       l14 = (unsigned)v2;
@@ -71,7 +71,13 @@ LAB_1020_8af4:
   else {
     l14 = 0xffff;
   }
-  if (-1 < (int)l14) {
+  if (((l14 & 0x7f) == 0) || (7 < (l14 & 0x7f))) {
+    v3 = 0;
+  }
+  else {
+    v3 = 1;
+  }
+  if (v3) {
     if ((l14 == 0xff) || (l14 == 0xfe)) {
       v3 = 1;
     }
@@ -102,16 +108,16 @@ LAB_1020_8af4:
         if (v1 < 0) break;
       } while (((*(unsigned char *)(la + v1) != a3) || (*(unsigned char *)(le + v1) != a4))
               || (*(unsigned char *)(l12 + v1) != l14));
-      goto LAB_1020_8c54;
+      goto LAB_1020_8a7a;
     }
   }
-  v1 = FindLifeIndex(a2,a3,a4,1,0x7f,0x7f);
+  v1 = FindLifeIndex(a2,a3,a4,1,7,0x7f);
   if (v1 < 0) {
     *a1 = -1;
     return 0xffff;
   }
   GetAntIndex(a2,v1,l1c);
-LAB_1020_8c54:
+LAB_1020_8a7a:
   *a1 = v1;
   return l14;
 }

@@ -348,3 +348,11 @@ written as `switchD_...::`, `join_` and `unique0x` variables, and string labels 
 
 `changeType` knew `int`, `char` and `short` only. It now takes `long`, `unsigned long` and the system headers' names
 (`DWORD`, `LONG`, `WORD`, `UINT`, `BYTE`). Found on `WaitHundredths`, which is `SAME` once its `DWORD` is a `long`.
+
+## Shared stretches inside functions were not reused (patches 0048, 0049, 0050)
+
+`twins` takes identical bodies only. Patch 0048 (from the True Love project, its patch 0058) adds `similar --runs N`,
+which lists the stretches of instructions that open functions share with others. Patch 0049 makes it read 16-bit
+programs. Patch 0050 writes, with `--symbols`, a first try for a target whose runs with one donor cover half of it:
+the donor's source with the target's name and the names the paired addresses show. `goStepDown` and `goStepRight` now read
+SAME on the patched gate only (the released gate has the DS gap), so both stay OPEN.
