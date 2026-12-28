@@ -1,59 +1,76 @@
 // 4:48fa OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_XferLifeTileColor" is 154 bytes, declared 189
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=105 size=35 slots=21 regs_local=11 regs_eval=6 bytes=140 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_XferLifeTileColor" is 230 bytes, declared 189
+// OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
+// DISTANCE order=116 size=41 slots=23 regs_local=7 regs_eval=10 bytes=187 (patch 0005)
 void __far
 XferLifeTileColor(long a1,int a2,int a3,int a4,unsigned a5,int a6,
-             int a7,int a8,long a9)
+                 int a7,int a8,long a9)
 
 {
-  unsigned char *v1;
-  unsigned char *v2;
-  int v3;
+  int *v1;
+  char v2;
+  long v3;
   int in_AX;
-  unsigned char v4;
-  unsigned v5;
-  int v6;
-  char v7;
-  unsigned char *v8;
-  unsigned v9;
-  unsigned char *v10;
-  int v11;
-  int v12;
+  unsigned v4;
+  int v5;
+  unsigned char v6;
+  unsigned char v7;
+  int v8;
+  char v9;
+  char *v10;
+  unsigned v11;
+  unsigned char *v12;
+  int v13;
+  int v14;
   
   v4 = (a7 * a5 * 4 + 0x1f >> 5) * 4;
-  v11 = (int)((unsigned long)a1 >> 0x10);
+  v13 = (int)((unsigned long)a1 >> 0x10);
   v3 = (unsigned long)(unsigned)(((a6 - a3) + -1) * a4) * (unsigned long)v4;
-  v9 = (int)a1 + (int)v3;
-  for (v6 = (int)((unsigned long)v3 >> 0x10); v6 != 0; v6 = v6 + -1) {
-    v11 = v11 + 0xa8;
+  v11 = (int)a1 + (int)v3;
+  for (v8 = (int)((unsigned long)v3 >> 0x10); v8 != 0; v8 = v8 + -1) {
+    v13 = v13 + 0xa8;
   }
   v5 = a2 * a5 >> 1;
-  v10 = (unsigned char *)(v9 + v5);
-  if (((unsigned)(v9) + (unsigned)(v5) < (unsigned)(v9))) {
-    v11 = v11 + 0xa8;
+  v12 = (unsigned char *)(v11 + v5);
+  if (((unsigned)(v11) + (unsigned)(v5) < (unsigned)(v11))) {
+    v13 = v13 + 0xa8;
   }
-  v8 = (unsigned char *)((int)a9 + a8 * 0x80);
+  v10 = (char *)((int)a9 + a8 * 0x80);
   v4 = v4 - (a5 >> 1);
-  v9 = ((unsigned)(unsigned char)((char)a4) << 8 | (unsigned char)((char)(a5 >> 1)));
+  v9 = (char)a4;
   while( 1 ) {
-    for (v5 = v9 & 0xff; v5 != 0; v5 = v5 - 1) {
-      v2 = v10;
+    v11 = a5 >> 1 & 0xff;
+    do {
+      v1 = v10;
       v10 = v10 + 1;
-      v1 = v8;
-      v8 = v8 + 1;
-      *v2 = *v1;
+      v2 = *v1;
+      if (v2 != -0x23) {
+        v5 = ((unsigned)(unsigned char)(v2) << 8 | (unsigned char)(v2)) & 0xff0f;
+        if ((char)v5 == '\r') {
+          v11 = v11 | 0xf00;
+          v5 = (unsigned)((unsigned char)(v5 >> 8) & 0xf0) << 8;
+        }
+        v6 = (unsigned char)(v5 >> 8);
+        v5 = ((unsigned)(unsigned char)(v6) << 8 | (unsigned char)(v6)) & 0xfff0;
+        if ((char)v5 == -0x30) {
+          v11 = v11 | 0xf000;
+          v5 = (unsigned)((unsigned char)(v5 >> 8) & 0xf) << 8;
+        }
+        *v12 = *v12 & (unsigned char)(v11 >> 8) | (unsigned char)(v5 >> 8);
+      }
+      v12 = v12 + 1;
+      v7 = (char)v11 - 1;
+      v11 = (unsigned)v7;
+    } while (v7 != 0);
+    if (v12 == (unsigned char *)0x0) {
+      v13 = v13 + 0xa8;
     }
-    if (v10 == (unsigned char *)0x0) {
-      v11 = v11 + 0xa8;
-    }
-    v7 = (char)(v9 >> 8) + -1;
-    v9 = ((unsigned)(unsigned char)(v7) << 8 | (unsigned char)((char)v9));
-    if (v7 == '\0') break;
-    v12 = CARRY2((unsigned)v10,v4);
-    v10 = v10 + v4;
-    if (v12) {
-      v11 = v11 + 0xa8;
+    v9 = v9 + -1;
+    if (v9 == '\0') break;
+    v14 = CARRY2((unsigned)v12,v4);
+    v12 = v12 + v4;
+    if (v14) {
+      v13 = v13 + 0xa8;
     }
   }
   return in_AX;
