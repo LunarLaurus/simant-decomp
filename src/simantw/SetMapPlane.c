@@ -1,8 +1,6 @@
-// 1:a5ca OPEN flags=/AM /G2 /Oxaz /Gs
-// The point type and the names inside are guesses.
-// OPEN: DIFFERENT size differs: the object's function "_SetMapPlane" is 280 bytes, declared 277
-// OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=3 size=3 slots=0 regs_local=0 regs_eval=0 bytes=151 (patch 0005)
+// 1:a5ca MATCH flags=/AM /G2 /Oxaz /Gs size=277
+// Show another map plane. The point type and the names inside are guesses.
+// Found by reddington-x86gate search.
 typedef struct { int x; int y; } POINT;
 extern int MapPlane;
 extern int OldMapPlane;
@@ -29,12 +27,15 @@ void SetMapPlane(int plane)
 
     if (plane) {
         InvalEuMap(0, 0, EditColumns, EditRows);
-        MapPlane = plane;
     } else {
         OldMapPlane = MapPlane;
-        MapPlane = plane;
     }
-    hScrollMax = (plane == 1 ? 0x80 : 0x40) - EditColumns;
+    MapPlane = plane;
+    if (plane == 1) {
+        hScrollMax = 0x80 - EditColumns;
+    } else {
+        hScrollMax = 0x40 - EditColumns;
+    }
     CurEditMode = MapPlane2EditTab[MapPlane];
     switch (MapPlane) {
     case 3:
