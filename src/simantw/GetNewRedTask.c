@@ -1,14 +1,14 @@
 // 6:9940 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GetNewRedTask" is 220 bytes, declared 215
+// OPEN: DIFFERENT size differs: the object's function "_GetNewRedTask" is 216 bytes, declared 215
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=34 size=5 slots=0 regs_local=3 regs_eval=3 bytes=114 (patch 0005)
-extern int __far LastFoodDrop;
+// DISTANCE order=33 size=1 slots=5 regs_local=3 regs_eval=0 bytes=129 (patch 0005)
+#include "winapi.h"
+extern POINT __far LastFoodDrop;
 extern int MeLocX;
 extern int MePlane;
 extern int __far RedDestX;
 extern int __far RedDestY;
 extern int __far RedTask;
-static int __far DAT_1038_836c;
 static int DAT_1048_aca2;
 static int DAT_1048_aca4;
 extern void __far RecruitRed(int count);
@@ -26,14 +26,14 @@ void __far GetNewRedTask(void)
         RecruitRed(*(int *)0x9e7a);
         return;
     }
-    RedDestX = LastFoodDrop;
-    RedDestY = DAT_1038_836c;
-    if (LastFoodDrop >= 0x1f) {
-        RedDestX = LastFoodDrop + -5;
-    } else if (DAT_1038_836c < 0x14) {
-        RedDestY = DAT_1038_836c + 5;
-    } else if (0x28 < DAT_1038_836c) {
-        RedDestY = DAT_1038_836c + -5;
+    RedDestX = LastFoodDrop.x;
+    RedDestY = LastFoodDrop.y;
+    if (LastFoodDrop.x >= 0x1f) {
+        RedDestX = LastFoodDrop.x + -5;
+    } else if (LastFoodDrop.y < 0x14) {
+        RedDestY = LastFoodDrop.y + 5;
+    } else if (0x28 < LastFoodDrop.y) {
+        RedDestY = LastFoodDrop.y + -5;
     }
     v1 = (int *)&DAT_1048_aca2;
     iVar1 = *v1 + *(int *)&DAT_1048_aca4;

@@ -1,10 +1,11 @@
 // 5:1d02 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_MakeNewHoleR" is 702 bytes, declared 651
+// OPEN: DIFFERENT size differs: the object's function "_MakeNewHoleR" is 704 bytes, declared 651
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=262 size=51 slots=23 regs_local=20 regs_eval=6 bytes=513 (patch 0005)
+// DISTANCE order=261 size=53 slots=23 regs_local=26 regs_eval=1 bytes=526 (patch 0005)
+#include "winapi.h"
 extern int __far HoleMapR;
-extern int __far LastNewExitR;
-extern int __far LastNewHoleR;
+extern POINT __far LastNewExitR;
+extern POINT __far LastNewHoleR;
 extern unsigned char MapA[];
 extern int __far TERRAINset;
 extern int __far TileMassXR;
@@ -12,8 +13,6 @@ extern int __far TileMassYR;
 extern int __far TileTotXR;
 extern int __far TileTotYR;
 extern int __far TilesDugR;
-static int __far DAT_1038_8360;
-static int __far DAT_1038_8358;
 static int DAT_1048_58e9;
 static int DAT_1048_c40a;
 static int DAT_1048_c40c;
@@ -60,11 +59,11 @@ void __far MakeNewHoleR(unsigned param_1)
             }
         }
         ((unsigned char *)MapA)[iVar9 * -0x40 + param_1] = 0x50;
-        DAT_1038_8360 = param_1;
-        LastNewExitR = param_1;
-        DAT_1038_8358 = 0;
+        LastNewHoleR.y = param_1;
+        LastNewExitR.x = param_1;
+        LastNewExitR.y = 0;
         pcVar11 = (char *)0x0;
-        LastNewHoleR = local_8;
+        LastNewHoleR.x = local_8;
         do {
             iVar7 = (int)pcVar11[8] + param_1;
             iVar5 = *pcVar11 + local_8;
@@ -105,10 +104,10 @@ LAB_1020_1d64:
         if (iVar10 != 0) {
             local_4 = (unsigned char)iVar10;
             ((unsigned char *)MapA)[local_8 * 0x40 + param_1] = local_4;
-            DAT_1038_8360 = param_1;
-            LastNewExitR = param_1;
-            DAT_1038_8358 = 0;
-            LastNewHoleR = local_8;
+            LastNewHoleR.y = param_1;
+            LastNewExitR.x = param_1;
+            LastNewExitR.y = 0;
+            LastNewHoleR.x = local_8;
             goto LAB_1020_1dcf;
         }
         local_a = local_a + 1;

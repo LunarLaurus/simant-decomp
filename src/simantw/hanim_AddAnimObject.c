@@ -1,11 +1,11 @@
 // 2:6410 OPEN flags=/AM /G2 /Ox /Ow /Gs
-// OPEN: DIFFERENT size differs: the object's function "_hanim_AddAnimObject" is 622 bytes, declared 650
+// OPEN: DIFFERENT size differs: the object's function "_hanim_AddAnimObject" is 618 bytes, declared 650
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=226 size=28 slots=48 regs_local=25 regs_eval=14 bytes=562 (patch 0005)
+// DISTANCE order=225 size=32 slots=48 regs_local=25 regs_eval=14 bytes=569 (patch 0005)
+#include "winapi.h"
 extern int displayType;
-extern int __far lastAddedPtr;
+extern POINT __far lastAddedPtr;
 extern int __far yardBalloonPtr;
-static int __far DAT_1040_7c40;
 extern void __far gr_BitMapSize();
 extern int __far mem_Alloc();
 extern long __far mem_Lock();
@@ -104,8 +104,8 @@ LAB_1008_64b6:
   }
   puVar1 = local_6;
   *local_18 = *local_18 + 1;
-  DAT_1040_7c40 = (int)local_6;
-  lastAddedPtr = puVar6;
+  lastAddedPtr.y = (int)local_6;
+  lastAddedPtr.x = puVar6;
   puVar6[3] = 1;
   *puVar6 = 1;
   puVar6[4] = 0;

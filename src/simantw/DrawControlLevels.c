@@ -1,12 +1,12 @@
 // 1:c7c4 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DrawControlLevels" is 582 bytes, declared 538
+// OPEN: DIFFERENT size differs: the object's function "_DrawControlLevels" is 566 bytes, declared 538
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=182 size=44 slots=52 regs_local=8 regs_eval=14 bytes=434 (patch 0005)
+// DISTANCE order=174 size=28 slots=52 regs_local=9 regs_eval=12 bytes=428 (patch 0005)
+#include "winapi.h"
 extern int CastePopB;
-extern int __far ModePopB;
+extern POINT __far ModePopB;
 extern unsigned char casteColors[];
 extern unsigned char modeColors[];
-static int __far DAT_1040_9e72;
 static int __far DAT_1040_9e74;
 extern int __far ConvColor();
 extern void __far GRectFill();
@@ -60,10 +60,10 @@ void __far DrawControlLevels(char *param_1,int param_2,int param_3)
   if (param_1 == (char *)"s)(%#x)\n") {
     puVar2 = (unsigned *)0x9c74;
     local_18 = (unsigned char *)modeColors;
-    local_10 = DAT_1040_9e72 + DAT_1040_9e74 + ModePopB;
-    local_e = ((int)DAT_1040_9e72 >> 0xf) + ((int)DAT_1040_9e74 >> 0xf) +
-              (unsigned)((unsigned)(DAT_1040_9e72) + (unsigned)(DAT_1040_9e74) < (unsigned)(DAT_1040_9e72)) + ((int)ModePopB >> 0xf) +
-              (unsigned)((unsigned)(DAT_1040_9e72 + DAT_1040_9e74) + (unsigned)(ModePopB) < (unsigned)(DAT_1040_9e72 + DAT_1040_9e74));
+    local_10 = ModePopB.y + DAT_1040_9e74 + ModePopB.x;
+    local_e = ((int)ModePopB.y >> 0xf) + ((int)DAT_1040_9e74 >> 0xf) +
+              (unsigned)((unsigned)(ModePopB.y) + (unsigned)(DAT_1040_9e74) < (unsigned)(ModePopB.y)) + ((int)ModePopB.x >> 0xf) +
+              (unsigned)((unsigned)(ModePopB.y + DAT_1040_9e74) + (unsigned)(ModePopB.x) < (unsigned)(ModePopB.y + DAT_1040_9e74));
   }
   else {
     puVar2 = (unsigned *)0x9b64;
