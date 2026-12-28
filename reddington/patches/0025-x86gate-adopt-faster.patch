@@ -1,0 +1,38 @@
+From b283612e6be03629f78afc0e313c8cc8b660ed06 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:09:18 +0000
+Subject: [PATCH] x86gate: adopt only looks up the names a body holds
+
+---
+ internal/adapters/x86/ghidrac/ghidrac.go | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+index 7176d0a..6e19245 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac.go
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -255,6 +255,10 @@ func (p Program) Adopt(export, flags string) string {
+ 	// A name whose address is taken and converted is an array of what it was converted to; one read as an int is an int.
+ 	arrays := map[string]string{}
+ 	for n := range data {
++		// Most names are not in this body, and each costs compiled expressions.
++		if !strings.Contains(body, n) {
++			continue
++		}
+ 		q := regexp.QuoteMeta(n)
+ 		body = regexp.MustCompile(`\*\(int \*\)&`+q+`\b`).ReplaceAllString(body, n)
+ 		// An array only when the address is all that is ever taken of it: not read through, and never named bare.
+@@ -275,6 +279,10 @@ func (p Program) Adopt(export, flags string) string {
+ 		return w
+ 	})
+ 	for n, segment := range data {
++		// Most names are not in this body, and each costs compiled expressions.
++		if !strings.Contains(body, n) {
++			continue
++		}
+ 		if segment != p.DGroup {
+ 			q := regexp.QuoteMeta(n)
+ 			body = regexp.MustCompile(`\((\w+) \*\)(&?`+q+`\b)`).ReplaceAllString(body, "(${1} __far *)${2}")
+-- 
+2.43.0
+
