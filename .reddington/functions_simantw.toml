@@ -5256,3 +5256,11 @@ source = "src/simantw/SetMapPlane.c"
 address = "1:a5ca"
 size = 277
 flags = "/AM /G2 /Oxaz /Gs"
+
+[[function]]
+name = "gr_FastMaskTileNoMask"
+symbol = "_gr_FastMaskTileNoMask"
+source = "src/simantw/gr_FastMaskTileNoMask.c"
+address = "2:460a"
+size = 36
+flags = "/AM /G2 /Ox /Gs"
