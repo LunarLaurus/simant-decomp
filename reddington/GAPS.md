@@ -195,6 +195,8 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Also in this group: `goStepRight` and `goStepDown`, adapted from the matched `goStepLeft`. Kit gate line:
   `DIFFERENT byte 34 (7:6f20): _MapPnt is in segment 9, but this access goes through DS, which holds DGROUP (segment 10)`.
   Patched gate: `SAME 181 bytes`.
+- And `goStepSE` (318 bytes) and `goStepSW` (306 bytes), for the same reason, with `/Ow`. `goStepNW` and `goStepNE`
+  match on the released gate.
 
 ## A compile failure showed only the compiler's banner
 
