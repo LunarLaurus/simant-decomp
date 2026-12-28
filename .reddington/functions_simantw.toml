@@ -5526,3 +5526,19 @@ source = "src/simantw/DoUserButtonUpdate.c"
 address = "1:01b6"
 size = 131
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetExitDirB"
+symbol = "_GetExitDirB"
+source = "src/simantw/GetExitDirB.c"
+address = "5:119c"
+size = 164
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "GetExitDirR"
+symbol = "_GetExitDirR"
+source = "src/simantw/GetExitDirR.c"
+address = "5:1240"
+size = 164
+flags = "/AM /G2 /Ox /Gs"

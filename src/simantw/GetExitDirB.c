@@ -1,39 +1,38 @@
-// 5:119c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GetExitDirB" is 100 bytes, declared 164
-// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=36 size=64 slots=7 regs_local=2 regs_eval=2 bytes=52 (patch 0005)
-extern unsigned char MapB[];
-extern int __far SRand2();
+// 5:119c MATCH flags=/AM /G2 /Ox /Gs size=164
+extern unsigned char MapB[][64];
+extern unsigned char __far ExitMapB[][64];
+extern char __far Dx8[8];
+extern char __far Dy8[8];
+extern int __far SRand2(void);
 
-char *__far GetExitDirB(int param_1, unsigned int param_2, unsigned param_3)
+int __far GetExitDirB(int x, int y, int dir)
 {
-    int v3;
-    int v0;
-    long v2;
-    int v1;
-    unsigned int bVar2;
-    unsigned int iVar3;
-    int iVar5;
-    char *pcVar4;
-    char *local_a;
+    int i;
+    int nx;
+    int ny;
+    int back;
+    int best;
+    int result;
+    int v;
 
-    if (param_2 == 1) {
-        if (((unsigned char *)MapB)[0x40 * param_1] == '\x18') {
-            return (char *)0x1;
-        }
-        v3 = SRand2() * 4 + 3;
-        return (char *)v3;
+    if (y == 1) {
+        if (MapB[x][0] == 0x18)
+            return 1;
+        return SRand2() * 4 + 3;
     }
-    pcVar4 = (char *)0x0;
-    bVar2 = 0;
-    do {
-        iVar5 = *(pcVar4 + 8) + param_2;
-        bVar2 = *(unsigned char *)((iVar3 = *pcVar4 + param_1) * 0x40 + 0 + 0x3a4);
-        v0 = 4;
-        v2 = param_3 ^ v0;
-        if ((iVar3 > -1) && (iVar3 < (v1 = 0x40)) && (-1 < iVar5) && ((iVar5 < v1) && (bVar2, bVar2 > 0) && ((char *)v2 != pcVar4))) {
-            local_a = pcVar4 + 1;
+    back = dir ^ 4;
+    result = 0;
+    best = 0;
+    for (i = 0; i < 8; i++) {
+        ny = y + Dy8[i];
+        nx = x + Dx8[i];
+        if (nx >= 0 && nx <= 63 && ny >= 0 && ny <= 63) {
+            v = ExitMapB[nx][ny];
+            if (v > best && i != back) {
+                best = v;
+                result = i + 1;
+            }
         }
-    } while ((int)++pcVar4 < 8);
-    return local_a;
+    }
+    return result;
 }
