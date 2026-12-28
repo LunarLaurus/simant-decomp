@@ -1,0 +1,76 @@
+// 5:3aa2 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_TileFrame2" is 342 bytes, declared 350
+// OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
+// DISTANCE order=147 size=8 slots=33 regs_local=27 regs_eval=3 bytes=298 (patch 0005)
+extern unsigned char MapA[];
+
+void __far TileFrame2(int a1, int a2, int a3, int a4)
+{
+    unsigned char *v1;
+    int v2;
+    int v3;
+    unsigned char *v4;
+    int l8;
+
+    if (a1 <= a2) {
+        v2 = a1 << 6;
+        l8 = a2 - a1 + 1;
+        do {
+            v4 = (unsigned char *)MapA + a3 + v2;
+            for (v3 = 1; v3 != 0; v3 = v3 + -1) {
+                v1 = v4;
+                v4 = v4 + 1;
+                *v1 = 0x51;
+            }
+            v2 = v2 + 0x40;
+            l8 = l8 + -1;
+        } while (l8 != 0);
+    }
+    if (a1 <= a2) {
+        v2 = a1 << 6;
+        l8 = a2 - a1 + 1;
+        do {
+            v4 = (unsigned char *)MapA + a4 + v2;
+            for (v3 = 1; v3 != 0; v3 = v3 + -1) {
+                v1 = v4;
+                v4 = v4 + 1;
+                *v1 = 0x54;
+            }
+            v2 = v2 + 0x40;
+            l8 = l8 + -1;
+        } while (l8 != 0);
+    }
+    v2 = a1 << 6;
+    l8 = 1;
+    do {
+        if (a3 <= a4) {
+            v4 = (unsigned char *)MapA + a3 + v2;
+            for (v3 = 1 - (a3 - a4); v3 != 0; v3 = v3 + -1) {
+                v1 = v4;
+                v4 = v4 + 1;
+                *v1 = 0x5b;
+            }
+        }
+        v2 = v2 + 0x40;
+        l8 = l8 + -1;
+    } while (l8 != 0);
+    v2 = a2 << 6;
+    l8 = 1;
+    do {
+        if (a3 <= a4) {
+            v4 = (unsigned char *)MapA + a3 + v2;
+            for (v3 = 1 - (a3 - a4); v3 != 0; v3 = v3 + -1) {
+                v1 = v4;
+                v4 = v4 + 1;
+                *v1 = 0x5a;
+            }
+        }
+        v2 = v2 + 0x40;
+        l8 = l8 + -1;
+    } while (l8 != 0);
+    ((unsigned char *)MapA)[a3 + a1 * 0x40] = 0x56;
+    ((unsigned char *)MapA)[a3 + a2 * 0x40] = 0x58;
+    ((unsigned char *)MapA)[a4 + a1 * 0x40] = 0x57;
+    ((unsigned char *)MapA)[a4 + a2 * 0x40] = 0x59;
+    return;
+}
