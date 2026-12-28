@@ -266,3 +266,7 @@ read 16-bit programs; on the current list it finds nothing left to copy.
   `SRand256`, `BlockMove`), listed apart in `.reddington/functions_simantw_asm.toml` and counted apart from C matches.
 - 2026-12-28: patch 0037 (`asm16`) writes these sources from the program and 0038 checks DGROUP's selector and
   imported constants. 34 assembly matches, on a series of 38 patches. Now 44 assembly matches on 54 patches. `FlipWord` moved from C to assembly.
+- 2026-12-28, evening: 720 of 1,137 SIMANTW functions read SAME (676 C, 44 assembly), 74,802 of 316,647 bytes
+  (23.6 percent). Lessons: far byte arrays in other segments are `__based`; some counts are copied to a local first;
+  an inline helper's group argument is an int compared as a char; a "static of the module" refusal can name a public
+  global the source should use.
