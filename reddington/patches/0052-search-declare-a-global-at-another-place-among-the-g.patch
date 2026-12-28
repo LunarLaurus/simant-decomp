@@ -1,0 +1,98 @@
+From 5c1bae7c05184fecef3ec9a46ea2876d49871071 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 12:48:22 +0000
+Subject: [PATCH] search: declare a global at another place among the globals
+
+---
+ docs/GENERATORS.md                |  1 +
+ internal/permute/rewrites.go      | 29 +++++++++++++++++++++++++++++
+ internal/permute/rewrites_test.go |  4 +++-
+ internal/permute/table.go         |  1 +
+ 4 files changed, 34 insertions(+), 1 deletion(-)
+
+diff --git a/docs/GENERATORS.md b/docs/GENERATORS.md
+index 2018085..a177a45 100644
+--- a/docs/GENERATORS.md
++++ b/docs/GENERATORS.md
+@@ -123,6 +123,7 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
+ | `step-walk` | a walk through memory whose first test the compiler made apart |
+ | `move-case` | a case of a `switch` goes to another place in it |
+ | `fill-loop` | `memset(p, 0, n * 4)` as a loop |
++| `move-global` | a global is declared at another place among the globals |
+ | `step-inside` | `v = x; x += 1; f(v);` -> `f(x++);` |
+ | `assign-inside` | `v = e; if (v == 0)` <-> `if ((v = e) == 0)` |
+ | `fold-tail` | a tail that an arm repeats goes |
+diff --git a/internal/permute/rewrites.go b/internal/permute/rewrites.go
+index d3278ad..1b79b8e 100644
+--- a/internal/permute/rewrites.go
++++ b/internal/permute/rewrites.go
+@@ -1863,3 +1863,32 @@ func splitMask(c *change) bool {
+ 	*at = all
+ 	return true
+ }
++
++// moveGlobal declares a global at another place among the globals: the Microsoft compilers take the operand of the one
++// declared first, so the order decides which value of a commutative expression is loaded.
++func moveGlobal(c *change) bool {
++	var at []int
++	for i, it := range c.f.Items {
++		if it.Kind == csrc.Global || it.Kind == csrc.Raw && strings.HasPrefix(it.Text, "extern ") && !strings.Contains(it.Text, "(") {
++			at = append(at, i)
++		}
++	}
++	if len(at) < 2 {
++		return false
++	}
++	from, to := c.r.Intn(len(at)), c.r.Intn(len(at)-1)
++	if to >= from {
++		to++
++	}
++	held := make([]*csrc.Item, len(at))
++	for i, n := range at {
++		held[i] = c.f.Items[n]
++	}
++	moved := held[from]
++	held = append(held[:from], held[from+1:]...)
++	held = append(held[:to], append([]*csrc.Item{moved}, held[to:]...)...)
++	for i, n := range at {
++		c.f.Items[n] = held[i]
++	}
++	return true
++}
+diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
+index c103aed..136da48 100644
+--- a/internal/permute/rewrites_test.go
++++ b/internal/permute/rewrites_test.go
+@@ -86,6 +86,7 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+ 		"step-walk":         {"if (!p->f4) { return 1; } for (;;) { if (!p->f8) { return 1; } p = (S1 *)((int)p + 4); } // words", "while (p->f4) { p = (S1 *)((int)p + 4); } return 1; // words"},
+ 		"move-case":         {"switch (a) { case 1: return 5; case 2: case 4: p->f4 = 1; break; default: return 7; } return 0;", "switch (a) { case 2: case 4: p->f4 = 1; break; default: return 7; case 1: return 5; } return 0;"},
+ 		"fill-loop":         {"if (a) { memset((void *)p, 0, a * 4); } return 0;", "int v1; int *v0; v0 = (int *)p; for (v1 = 0; v1 < a; v1++) { v0[v1] = 0; } return 0;"},
++		"move-global":       {"return g_00410000 + g_00410004;", "return g_00410000 + g_00410004; // globals"},
+ 		"empty-branch":      {"if (a) { } else { p->f4 = 1; } return 0;", "if (!a) { p->f4 = 1; } return 0;"},
+ 	}
+ 	for _, w := range table {
+@@ -107,7 +108,8 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+ 			}
+ 			ret := "int"
+ 			for mark, with := range map[string][2]string{" // char": {"2000(int)", "2000(unsigned char)"}, " // wide": {"3000(int, int, int)", "3000(int, __int64)"}, " // void": {}, " // words": {"unsigned char f8", "int f8"},
+-				" // struct": {"g_00410004;\n", "g_00410004;\nstruct G410000 { int f0; int f4; };\n"}} {
++				" // globals": {"int g_00410000;\nextern int g_00410004;", "int g_00410004;\nextern int g_00410000;"},
++				" // struct":  {"g_00410004;\n", "g_00410004;\nstruct G410000 { int f0; int f4; };\n"}} {
+ 				if strings.HasSuffix(b, mark) {
+ 					b = strings.TrimSuffix(b, mark)
+ 					if h = strings.Replace(h, with[0], with[1], 1); mark == " // void" {
+diff --git a/internal/permute/table.go b/internal/permute/table.go
+index 8841c6f..0d948d1 100644
+--- a/internal/permute/table.go
++++ b/internal/permute/table.go
+@@ -93,6 +93,7 @@ var table = []rewrite{
+ 	{name: "step-walk", tree: stepWalk, weight: 1},
+ 	{name: "move-case", tree: moveCase, weight: 2},
+ 	{name: "fill-loop", tree: fillLoop, weight: 1},
++	{name: "move-global", tree: moveGlobal, weight: 3},
+ }
+ 
+ var totalWeight = func() int {
+-- 
+2.43.0
+

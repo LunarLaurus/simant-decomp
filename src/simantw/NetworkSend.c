@@ -2,9 +2,9 @@
 // OPEN: DIFFERENT size differs: the object's function "_NetworkSend" is 444 bytes, declared 451
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
 // DISTANCE order=185 size=7 slots=53 regs_local=4 regs_eval=17 bytes=339 (patch 0005)
+extern unsigned char LifeB[];
 extern int ForSaleState[];
 extern unsigned char LifeA[];
-extern unsigned char LifeB[];
 extern unsigned char LifeR[];
 extern unsigned char MapA[];
 extern unsigned char MapB[];

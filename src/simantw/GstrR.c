@@ -1,14 +1,14 @@
 // 7:03c2 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_GstrR" is 362 bytes, declared 332
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=131 size=30 slots=3 regs_local=13 regs_eval=1 bytes=250 (patch 0005)
+// DISTANCE order=129 size=30 slots=3 regs_local=13 regs_eval=2 bytes=250 (patch 0005)
+extern int RpopT;
 extern char __far * __far * __far AdviceStrs;
 extern int __far BlkQueens;
 extern int BpopT;
 extern int __far FlyAwayR;
 extern int HealthR;
 extern int __far JustToBeMean;
-extern int RpopT;
 extern int __far TilesDugR;
 static int g_1048_aca8;
 extern void __far EditMessage();

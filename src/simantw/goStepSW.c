@@ -1,8 +1,9 @@
 // 7:741c OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_goStepSW" is 300 bytes, declared 306
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=29 size=6 slots=8 regs_local=0 regs_eval=1 bytes=188 (patch 0005)
+// DISTANCE order=29 size=6 slots=0 regs_local=0 regs_eval=1 bytes=186 (patch 0005)
 struct point { int x; int y; };
+extern int __far hScrollMax;
 extern struct point __far MapPnt;
 extern struct point __far AMapPnt;
 extern struct point __far BMapPnt;
@@ -10,7 +11,6 @@ extern struct point __far RMapPnt;
 extern int MapPlane;
 extern int __far EditColumns;
 extern int __far EditRows;
-extern int __far hScrollMax;
 extern void __far ScrollUpS(void);
 extern void __far ScrollRightS(void);
 extern void __far UpdateEdit(void);
