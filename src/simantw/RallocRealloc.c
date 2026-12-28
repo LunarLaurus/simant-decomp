@@ -1,7 +1,7 @@
-// 2:5892 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_RallocRealloc" is 176 bytes, declared 163
+// 2:5892 OPEN flags=/AM /G2 /Ox /Ow /Gs
+// OPEN: DIFFERENT size differs: the object's function "_RallocRealloc" is 166 bytes, declared 163
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=24 size=13 slots=10 regs_local=2 regs_eval=0 bytes=110 (patch 0005)
+// DISTANCE order=13 size=3 slots=5 regs_local=1 regs_eval=0 bytes=50 (patch 0005)
 #include "winapi.h"
 struct ralloc_block { void __far *data; HANDLE handle; long size; DWORD used; int tag; };
 extern void __far RallocFindMem(long bytes);

@@ -1,7 +1,7 @@
-// 5:3faa OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_FillMapLegs" is 420 bytes, declared 503
+// 5:3faa OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_FillMapLegs" is 438 bytes, declared 503
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=201 size=83 slots=70 regs_local=27 regs_eval=14 bytes=386 (patch 0005)
+// DISTANCE order=199 size=65 slots=63 regs_local=27 regs_eval=15 bytes=402 (patch 0005)
 extern unsigned char MapA[][64];
 extern int __far SRand1(int range);
 

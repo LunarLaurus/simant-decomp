@@ -1,7 +1,7 @@
-// 2:1f04 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ConvertMaskBitmap2" is 1278 bytes, declared 1385
+// 2:1f04 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_ConvertMaskBitmap2" is 1204 bytes, declared 1385
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=633 size=107 slots=241 regs_local=56 regs_eval=49 bytes=1226 (patch 0005)
+// DISTANCE order=620 size=181 slots=218 regs_local=54 regs_eval=50 bytes=1159 (patch 0005)
 extern int __far _aFldiv();
 extern int __far _aFlmul();
 extern int __far _aFlrem();

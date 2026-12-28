@@ -1,7 +1,7 @@
-// 1:1876 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoMenuEntry" is 524 bytes, declared 503
+// 1:1876 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_DoMenuEntry" is 520 bytes, declared 503
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=112 size=21 slots=13 regs_local=12 regs_eval=4 bytes=327 (patch 0005)
+// DISTANCE order=111 size=17 slots=13 regs_local=12 regs_eval=5 bytes=331 (patch 0005)
 #include "winapi.h"
 extern int __far CurGameType;
 extern int MeLocX;

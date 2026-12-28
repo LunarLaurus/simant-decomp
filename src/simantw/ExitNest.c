@@ -1,7 +1,7 @@
-// 6:84a4 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ExitNest" is 476 bytes, declared 477
+// 6:84a4 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_ExitNest" is 474 bytes, declared 477
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=13 size=1 slots=18 regs_local=0 regs_eval=0 bytes=145 (patch 0005)
+// DISTANCE order=11 size=3 slots=0 regs_local=1 regs_eval=0 bytes=136 (patch 0005)
 extern int MePlane, MeLocX, MeLocY, MeType, MeDir;
 extern int __far MeGoalPlane;
 extern int __far MeGoalX;

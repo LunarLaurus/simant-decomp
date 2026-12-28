@@ -1,7 +1,7 @@
-// 2:332a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoBitmap" is 824 bytes, declared 678
+// 2:332a OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_DoBitmap" is 822 bytes, declared 678
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=320 size=146 slots=86 regs_local=22 regs_eval=14 bytes=625 (patch 0005)
+// DISTANCE order=320 size=144 slots=86 regs_local=22 regs_eval=13 bytes=623 (patch 0005)
 #include "winapi.h"
 extern HANDLE clipDC;
 extern int __far egargb;

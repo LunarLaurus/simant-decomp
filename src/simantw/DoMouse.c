@@ -1,7 +1,7 @@
-// 1:13f6 OPEN flags=/AM /G2 /Oswg /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoMouse" is 734 bytes, declared 1077
+// 1:13f6 OPEN flags=/AM /G2 /Ox /Gs
+// OPEN: DIFFERENT size differs: the object's function "_DoMouse" is 688 bytes, declared 1077
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=410 size=343 slots=96 regs_local=10 regs_eval=10 bytes=535 (patch 0005)
+// DISTANCE order=407 size=389 slots=79 regs_local=9 regs_eval=9 bytes=488 (patch 0005)
 extern int bHelp;
 extern int lastProxObj;
 extern int mouse_state;

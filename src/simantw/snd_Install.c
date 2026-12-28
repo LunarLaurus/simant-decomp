@@ -1,7 +1,7 @@
-// 2:793a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_snd_Install" is 1088 bytes, declared 804
+// 2:793a OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_snd_Install" is 1070 bytes, declared 804
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=399 size=284 slots=94 regs_local=24 regs_eval=7 bytes=643 (patch 0005)
+// DISTANCE order=383 size=266 slots=93 regs_local=21 regs_eval=8 bytes=633 (patch 0005)
 #include "winapi.h"
 extern int wSoundBlasterMsg;
 static int g_1048_bf78;

@@ -1,7 +1,7 @@
-// 7:9142 OPEN flags=/AM /G2 /Ox /Gs
+// 7:9142 OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT size differs: the object's function "_ch_LookUpHandle" is 168 bytes, declared 163
 // OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=6 size=5 slots=4 regs_local=0 regs_eval=1 bytes=99 (patch 0005)
+// DISTANCE order=4 size=5 slots=2 regs_local=0 regs_eval=1 bytes=99 (patch 0005)
 #include "winapi.h"
 struct ch_pair { int first; int second; };
 struct ch_table { int count; int f02; struct ch_pair pairs[1]; };

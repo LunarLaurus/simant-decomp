@@ -1,7 +1,7 @@
-// 7:de62 OPEN flags=/AM /G2 /Ox /Gs
+// 7:de62 OPEN flags=/AM /G2 /Oxaz /Gs
 // OPEN: DIFFERENT size differs: the object's function "_win_DoProxMenu" is 1070 bytes, declared 993
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=259 size=77 slots=70 regs_local=23 regs_eval=10 bytes=765 (patch 0005)
+// DISTANCE order=259 size=77 slots=70 regs_local=23 regs_eval=10 bytes=764 (patch 0005)
 #include "winapi.h"
 #include "window.h"
 struct event {

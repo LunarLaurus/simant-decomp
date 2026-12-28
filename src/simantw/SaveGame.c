@@ -1,7 +1,7 @@
-// 3:a23e OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_SaveGame" is 774 bytes, declared 626
+// 3:a23e OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_SaveGame" is 770 bytes, declared 626
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=325 size=148 slots=64 regs_local=16 regs_eval=15 bytes=530 (patch 0005)
+// DISTANCE order=325 size=144 slots=62 regs_local=16 regs_eval=15 bytes=537 (patch 0005)
 extern int errno;
 extern int __far gGameNeedsSaving;
 extern char __far *sys_errlist[];

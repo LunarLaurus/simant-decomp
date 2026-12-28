@@ -1,7 +1,7 @@
-// 5:03f4 OPEN flags=/AM /G2 /Ox /Gs size=231
+// 5:03f4 OPEN flags=/AM /G2 /Ox /Ow /Gs size=231
 // OPEN: size differs: ours is 228 bytes, declared 231. The program keeps the walking pointer in a second local;
 // a second pointer comes nearer in order but makes the function too long.
-// DISTANCE order=9 size=3 slots=15 regs_local=12 regs_eval=1 bytes=141 (patched gate)
+// DISTANCE order=6 size=7 slots=13 regs_local=12 regs_eval=1 bytes=139 (patch 0005)
 /* Loads a string list resource and makes a table of far pointers to its strings, ended by a null. */
 extern int __far db_LoadObject(int id, int type, int how);
 extern void __far * __far mem_Lock(int mem);

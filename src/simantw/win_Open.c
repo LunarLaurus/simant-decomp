@@ -1,7 +1,7 @@
-// 7:ca2e OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_win_Open" is 1588 bytes, declared 1385
+// 7:ca2e OPEN flags=/AM /G2 /Ox /Ow /Gs
+// OPEN: DIFFERENT size differs: the object's function "_win_Open" is 1572 bytes, declared 1385
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=678 size=203 slots=134 regs_local=37 regs_eval=18 bytes=1127 (patch 0005)
+// DISTANCE order=675 size=187 slots=126 regs_local=39 regs_eval=17 bytes=1132 (patch 0005)
 #include "winapi.h"
 #include "window.h"
 extern HANDLE hInst;

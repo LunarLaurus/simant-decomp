@@ -1,7 +1,7 @@
-// 1:673a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_SpiderDialog" is 700 bytes, declared 537
+// 1:673a OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_SpiderDialog" is 674 bytes, declared 537
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=123 size=163 slots=54 regs_local=20 regs_eval=7 bytes=374 (patch 0005)
+// DISTANCE order=119 size=137 slots=46 regs_local=16 regs_eval=7 bytes=373 (patch 0005)
 #include "winapi.h"
 struct rect { int left, top, right, bottom; };
 extern int __far AnTab;

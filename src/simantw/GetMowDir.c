@@ -1,7 +1,7 @@
-// 7:1f5c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT byte 149 (7:1ff1): _BoyMsgCnt is at 9:7d4a, the program has offset 3b7d
+// 7:1f5c OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_GetMowDir" is 222 bytes, declared 225
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=50 size=0 slots=5 regs_local=12 regs_eval=3 bytes=149 (patch 0005)
+// DISTANCE order=47 size=3 slots=3 regs_local=12 regs_eval=3 bytes=185 (patch 0005)
 extern int BoyHere;
 extern int __far BoyMessOn;
 extern int __far BoyMsgCnt;

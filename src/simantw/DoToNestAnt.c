@@ -1,7 +1,7 @@
-// 6:1676 OPEN flags=/AM /G2 /Os /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoToNestAnt" is 934 bytes, declared 915
+// 6:1676 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_DoToNestAnt" is 866 bytes, declared 915
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=246 size=19 slots=120 regs_local=22 regs_eval=2 bytes=745 (patch 0005)
+// DISTANCE order=221 size=49 slots=81 regs_local=29 regs_eval=4 bytes=698 (patch 0005)
 extern unsigned char __based(__segname("SEG8")) AlistM[];
 extern unsigned char __based(__segname("SEG8")) AlistS[];
 extern unsigned char __based(__segname("SEG8")) AlistT[];

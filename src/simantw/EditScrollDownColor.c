@@ -1,7 +1,7 @@
-// 4:4e1a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_EditScrollDownColor" is 418 bytes, declared 246
+// 4:4e1a OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_EditScrollDownColor" is 410 bytes, declared 246
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=211 size=172 slots=78 regs_local=23 regs_eval=2 bytes=239 (patch 0005)
+// DISTANCE order=208 size=164 slots=73 regs_local=23 regs_eval=3 bytes=244 (patch 0005)
 int __far
 EditScrollDownColor(long a1,unsigned char *a2,int *a3,int a4,
                    int a5,int a6,int a7)

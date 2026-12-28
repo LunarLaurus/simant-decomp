@@ -1,7 +1,7 @@
-// 5:4704 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_MoveSpider" is 3362 bytes, declared 3165
+// 5:4704 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_MoveSpider" is 3356 bytes, declared 3165
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=815 size=197 slots=142 regs_local=82 regs_eval=36 bytes=2351 (patch 0005)
+// DISTANCE order=814 size=191 slots=141 regs_local=66 regs_eval=35 bytes=2341 (patch 0005)
 extern int __far AlistT;
 extern int __far AlistX;
 extern int __far AlistY;

@@ -1,7 +1,7 @@
-// 7:72de OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_goStepSE" is 306 bytes, declared 318
+// 7:72de OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_goStepSE" is 300 bytes, declared 318
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=21 size=12 slots=2 regs_local=0 regs_eval=1 bytes=199 (patch 0005)
+// DISTANCE order=19 size=18 slots=0 regs_local=0 regs_eval=1 bytes=195 (patch 0005)
 struct point { int x; int y; };
 extern struct point __far MapPnt;
 extern struct point __far AMapPnt;

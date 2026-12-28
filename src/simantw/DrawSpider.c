@@ -1,7 +1,7 @@
-// 3:1d6a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DrawSpider" is 1542 bytes, declared 1402
+// 3:1d6a OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_DrawSpider" is 1536 bytes, declared 1402
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=396 size=140 slots=86 regs_local=35 regs_eval=20 bytes=1060 (patch 0005)
+// DISTANCE order=384 size=134 slots=88 regs_local=31 regs_eval=28 bytes=1056 (patch 0005)
 extern int __far BodX;
 extern int __far BodY;
 extern int __far CurBalloonCnt;

@@ -1,7 +1,7 @@
-// 4:5a1c OPEN flags=/AM /G2 /Ox /Gs
+// 4:5a1c OPEN flags=/AM /G2 /Oxaz /Gs
 // OPEN: DIFFERENT size differs: the object's function "_DisplayCard" is 2084 bytes, declared 1725
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=688 size=359 slots=269 regs_local=68 regs_eval=37 bytes=1566 (patch 0005)
+// DISTANCE order=676 size=359 slots=272 regs_local=55 regs_eval=43 bytes=1570 (patch 0005)
 static int DAT_1048_c284;
 extern void __far WinPrintf();
 extern void __far clip_SetWin();

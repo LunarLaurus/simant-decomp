@@ -1,7 +1,7 @@
-// 2:3b48 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoFastMonoBitmap" is 396 bytes, declared 337
+// 2:3b48 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_DoFastMonoBitmap" is 390 bytes, declared 337
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=165 size=59 slots=27 regs_local=6 regs_eval=9 bytes=298 (patch 0005)
+// DISTANCE order=165 size=53 slots=25 regs_local=6 regs_eval=8 bytes=300 (patch 0005)
 #include "winapi.h"
 extern HANDLE clipDC;
 extern int __far _aFldiv();

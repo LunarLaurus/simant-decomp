@@ -1,7 +1,7 @@
-// 3:0e5c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ScrollEditArrays" is 778 bytes, declared 734
+// 3:0e5c OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_ScrollEditArrays" is 774 bytes, declared 734
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=318 size=44 slots=44 regs_local=17 regs_eval=20 bytes=539 (patch 0005)
+// DISTANCE order=296 size=40 slots=39 regs_local=21 regs_eval=13 bytes=547 (patch 0005)
 extern int editWidth, editHeight;
 extern int editWidth;
 static int g_1048_1442;

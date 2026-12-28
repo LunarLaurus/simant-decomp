@@ -1,7 +1,7 @@
-// 3:94e4 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "SAVEASDLG" is 962 bytes, declared 1083
+// 3:94e4 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "SAVEASDLG" is 938 bytes, declared 1083
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=543 size=121 slots=106 regs_local=33 regs_eval=12 bytes=828 (patch 0005)
+// DISTANCE order=535 size=145 slots=106 regs_local=33 regs_eval=12 bytes=804 (patch 0005)
 static int g_1048_c170;
 static int __far g_1038_93a0;
 extern void __far UpdateListBox();

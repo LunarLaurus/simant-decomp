@@ -1,7 +1,7 @@
-// 3:e91e OPEN flags=/AM /G2 /Ox /Gs
+// 3:e91e OPEN flags=/AM /G2 /Oxaz /Gs
 // OPEN: DIFFERENT size differs: the object's function "_ToggleMiniMapCursor" is 196 bytes, declared 203
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=25 size=7 slots=0 regs_local=4 regs_eval=0 bytes=119 (patch 0005)
+// DISTANCE order=22 size=7 slots=0 regs_local=0 regs_eval=0 bytes=118 (patch 0005)
 extern int __far MapPnt;
 extern int editHeight;
 extern int editWidth;

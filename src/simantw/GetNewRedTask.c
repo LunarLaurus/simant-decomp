@@ -1,7 +1,7 @@
-// 6:9940 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GetNewRedTask" is 216 bytes, declared 215
+// 6:9940 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_GetNewRedTask" is 214 bytes, declared 215
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=33 size=1 slots=5 regs_local=3 regs_eval=0 bytes=129 (patch 0005)
+// DISTANCE order=32 size=1 slots=5 regs_local=3 regs_eval=0 bytes=146 (patch 0005)
 #include "winapi.h"
 extern POINT __far LastFoodDrop;
 extern int MeLocX;

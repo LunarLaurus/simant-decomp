@@ -1,7 +1,7 @@
-// 6:0e66 OPEN flags=/AM /G2 /Os /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoRandAntA" is 1006 bytes, declared 974
+// 6:0e66 OPEN flags=/AM /G2 /Ox /Gs
+// OPEN: DIFFERENT size differs: the object's function "_DoRandAntA" is 960 bytes, declared 974
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=246 size=32 slots=112 regs_local=46 regs_eval=5 bytes=792 (patch 0005)
+// DISTANCE order=229 size=14 slots=87 regs_local=41 regs_eval=6 bytes=763 (patch 0005)
 extern unsigned char __based(__segname("SEG8")) AlistM[];
 extern unsigned char __based(__segname("SEG8")) AlistS[];
 extern unsigned char __based(__segname("SEG8")) AlistT[];

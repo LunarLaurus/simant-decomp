@@ -1,7 +1,7 @@
-// 1:cf3a OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_AboutDialog" is 1214 bytes, declared 1192
+// 1:cf3a OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_AboutDialog" is 1210 bytes, declared 1192
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=354 size=22 slots=144 regs_local=20 regs_eval=13 bytes=909 (patch 0005)
+// DISTANCE order=353 size=18 slots=148 regs_local=21 regs_eval=12 bytes=898 (patch 0005)
 #include "winapi.h"
 struct point {
     int x, y;

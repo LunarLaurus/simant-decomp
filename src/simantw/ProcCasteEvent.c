@@ -1,7 +1,7 @@
-// 1:bd08 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ProcCasteEvent" is 1060 bytes, declared 881
+// 1:bd08 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_ProcCasteEvent" is 1050 bytes, declared 881
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=282 size=179 slots=46 regs_local=27 regs_eval=11 bytes=683 (patch 0005)
+// DISTANCE order=279 size=169 slots=47 regs_local=13 regs_eval=15 bytes=684 (patch 0005)
 #include "winapi.h"
 struct rect { int left, top, right, bottom; };
 extern int __far CasteAuto;

@@ -1,7 +1,7 @@
-// 6:6c8c OPEN flags=/AM /G2 /Oswg /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoFoodInR" is 626 bytes, declared 640
+// 6:6c8c OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_DoFoodInR" is 606 bytes, declared 640
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=154 size=14 slots=53 regs_local=11 regs_eval=5 bytes=486 (patch 0005)
+// DISTANCE order=152 size=34 slots=42 regs_local=23 regs_eval=0 bytes=473 (patch 0005)
 extern int __far EatCountR;
 extern int __far FoodR;
 extern int HealthR;

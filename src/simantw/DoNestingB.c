@@ -1,7 +1,7 @@
-// 6:44a8 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoNestingB" is 780 bytes, declared 797
+// 6:44a8 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_DoNestingB" is 738 bytes, declared 797
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=198 size=17 slots=52 regs_local=10 regs_eval=2 bytes=556 (patch 0005)
+// DISTANCE order=193 size=59 slots=37 regs_local=10 regs_eval=0 bytes=535 (patch 0005)
 extern unsigned char __based(__segname("SEG8")) BlistM[];
 extern unsigned char __based(__segname("SEG8")) BlistS[];
 extern unsigned char __based(__segname("SEG8")) BlistT[];

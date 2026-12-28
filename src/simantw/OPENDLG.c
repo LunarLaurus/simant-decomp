@@ -1,7 +1,7 @@
-// 3:9248 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "OPENDLG" is 628 bytes, declared 667
+// 3:9248 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "OPENDLG" is 616 bytes, declared 667
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=361 size=39 slots=68 regs_local=22 regs_eval=7 bytes=534 (patch 0005)
+// DISTANCE order=357 size=51 slots=68 regs_local=22 regs_eval=7 bytes=522 (patch 0005)
 static int g_1048_c170;
 static int __far g_1038_93a0;
 extern void __far UpdateListBox();

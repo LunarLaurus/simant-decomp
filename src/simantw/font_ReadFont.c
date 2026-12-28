@@ -1,7 +1,7 @@
-// 7:aa4c OPEN flags=/AM /G2 /Ox /Gs
+// 7:aa4c OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT size differs: the object's function "_font_ReadFont" is 432 bytes, declared 509
 // OPEN: first draft by reddington-x86gate adopt16, edited by hand so that it compiles. Names and types are guesses, and the meaning is not checked.
-// DISTANCE order=171 size=77 slots=45 regs_local=10 regs_eval=17 bytes=354 (patch 0005)
+// DISTANCE order=167 size=77 slots=45 regs_local=10 regs_eval=17 bytes=356 (patch 0005)
 extern int buffer_max_height;
 extern long __far fclose();
 extern long __far fopen();

@@ -1,7 +1,7 @@
-// 3:cb60 OPEN flags=/AM /G2 /Ox /Gs
+// 3:cb60 OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT byte 384 (3:cce0): _GInvBox is at 2:1966, the program calls offset 83cc
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=60 size=0 slots=24 regs_local=10 regs_eval=1 bytes=202 (patch 0005)
+// DISTANCE order=55 size=0 slots=24 regs_local=12 regs_eval=1 bytes=196 (patch 0005)
 extern int __far BlkWarnHealth;
 extern int BpopT;
 extern int HealthB;

@@ -1,7 +1,7 @@
-// 7:d434 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_win_Swap" is 336 bytes, declared 359
+// 7:d434 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_win_Swap" is 318 bytes, declared 359
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=137 size=23 slots=24 regs_local=12 regs_eval=4 bytes=270 (patch 0005)
+// DISTANCE order=135 size=41 slots=24 regs_local=10 regs_eval=5 bytes=255 (patch 0005)
 extern unsigned char win_handles[];
 extern int win_hwnd[];
 extern void __far win_LockWin();

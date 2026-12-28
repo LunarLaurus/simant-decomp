@@ -1,7 +1,7 @@
-// 7:ad5c OPEN flags=/AM /G2 /Ox /Gs size=99
+// 7:ad5c OPEN flags=/AM /G2 /Oxaz /Gs size=99
 // OPEN: DIFFERENT size differs: the object's function "__font_CharWidth" is 94 bytes, declared 99
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=9 size=5 slots=1 regs_local=0 regs_eval=2 bytes=60 (patch 0005)
+// DISTANCE order=7 size=5 slots=1 regs_local=0 regs_eval=2 bytes=59 (patch 0005)
 struct font { char f00[6]; int width; int spacing; char f0a[24]; int __far *widths; int proportional; int defaultChar; };
 
 int __far _font_CharWidth(int ch, struct font __far *font)

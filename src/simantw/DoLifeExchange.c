@@ -1,7 +1,7 @@
-// 5:6842 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoLifeExchange" is 3252 bytes, declared 3379
+// 5:6842 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_DoLifeExchange" is 3240 bytes, declared 3379
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=963 size=127 slots=195 regs_local=81 regs_eval=33 bytes=2763 (patch 0005)
+// DISTANCE order=959 size=139 slots=197 regs_local=81 regs_eval=33 bytes=2774 (patch 0005)
 extern unsigned char LifeA[][64];
 extern unsigned char LifeB[][64];
 extern unsigned char LifeR[][64];

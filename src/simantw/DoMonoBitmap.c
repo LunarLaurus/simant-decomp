@@ -1,7 +1,7 @@
-// 2:364c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoMonoBitmap" is 1120 bytes, declared 870
+// 2:364c OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_DoMonoBitmap" is 1106 bytes, declared 870
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=440 size=250 slots=118 regs_local=27 regs_eval=19 bytes=810 (patch 0005)
+// DISTANCE order=436 size=236 slots=116 regs_local=27 regs_eval=19 bytes=811 (patch 0005)
 #include "winapi.h"
 extern int _backColor;
 extern int _foreColor;

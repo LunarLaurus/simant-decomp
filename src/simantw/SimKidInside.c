@@ -1,7 +1,7 @@
-// 7:20b6 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_SimKidInside" is 2288 bytes, declared 2036
+// 7:20b6 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_SimKidInside" is 2302 bytes, declared 2036
 // OPEN: first draft by reddington-x86gate adopt16, edited by hand so that it compiles. Names and types are guesses, and the meaning is not checked.
-// DISTANCE order=533 size=252 slots=77 regs_local=10 regs_eval=52 bytes=1499 (patch 0005)
+// DISTANCE order=526 size=266 slots=86 regs_local=11 regs_eval=49 bytes=1503 (patch 0005)
 extern unsigned char __far AlistT[];
 extern int __far BoyDir;
 extern int BoyFrame;

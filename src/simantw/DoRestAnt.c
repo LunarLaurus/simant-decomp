@@ -1,7 +1,7 @@
-// 6:0b76 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoRestAnt" is 166 bytes, declared 168
+// 6:0b76 OPEN flags=/AM /G2 /Ox /Ow /Gs
+// OPEN: DIFFERENT byte 95 (6:0bd5): _MapA is at 10:28e8, the program has offset cb7f
 // OPEN: kept attempt found by reddington-x86gate search.
-// DISTANCE order=23 size=2 slots=0 regs_local=11 regs_eval=2 bytes=126 (patch 0005)
+// DISTANCE order=19 size=0 slots=0 regs_local=2 regs_eval=3 bytes=87 (patch 0005)
 extern unsigned char __based(__segname("SEG8")) AlistX[];
 extern unsigned char __based(__segname("SEG8")) AlistY[];
 extern unsigned char __based(__segname("SEG8")) AlistM[];

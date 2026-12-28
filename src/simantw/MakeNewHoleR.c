@@ -1,7 +1,7 @@
-// 5:1d02 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_MakeNewHoleR" is 704 bytes, declared 651
+// 5:1d02 OPEN flags=/AM /G2 /Oxaz /Gs
+// OPEN: DIFFERENT size differs: the object's function "_MakeNewHoleR" is 702 bytes, declared 651
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=261 size=53 slots=23 regs_local=26 regs_eval=1 bytes=526 (patch 0005)
+// DISTANCE order=261 size=51 slots=22 regs_local=26 regs_eval=1 bytes=526 (patch 0005)
 #include "winapi.h"
 extern int __far HoleMapR;
 extern POINT __far LastNewExitR;
