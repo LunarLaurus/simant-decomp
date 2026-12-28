@@ -271,3 +271,19 @@ source = "src/simantw/asm/invert.asm"
 address = "7:f846"
 size = 21
 flags = "/Mx"
+
+[[function]]
+name = "UnpackFileClose"
+symbol = "_UnpackFileClose"
+source = "src/simantw/asm/UnpackFileClose.asm"
+address = "7:a84c"
+size = 11
+flags = "/Mx"
+
+[[function]]
+name = "UnpackSetBuf"
+symbol = "_UnpackSetBuf"
+source = "src/simantw/asm/UnpackSetBuf.asm"
+address = "7:a79a"
+size = 22
+flags = "/Mx"
