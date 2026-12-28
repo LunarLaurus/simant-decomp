@@ -1,7 +1,7 @@
 // 3:7d5c OPEN flags=/AM /G2 /Oxaz /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ExpKillAnts" is 518 bytes, declared 478
+// OPEN: DIFFERENT size differs: the object's function "_ExpKillAnts" is 516 bytes, declared 478
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=146 size=40 slots=55 regs_local=15 regs_eval=1 bytes=374 (patch 0005)
+// DISTANCE order=143 size=38 slots=55 regs_local=15 regs_eval=1 bytes=376 (patch 0005)
 extern int __far AlistT;
 extern int __far BlistT;
 extern unsigned char LifeA[];
@@ -30,7 +30,7 @@ void __far ExpKillAnts(int a1, int a2)
     int v2;
     int v3;
     int v4;
-    int v5;
+    unsigned int v5;
     int l6;
 
     v1 = *(char *)0x8606;

@@ -1,7 +1,7 @@
 // 4:49b7 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_XferLifeTileMono" is 202 bytes, declared 180
+// OPEN: DIFFERENT size differs: the object's function "_XferLifeTileMono" is 194 bytes, declared 180
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=110 size=22 slots=27 regs_local=16 regs_eval=3 bytes=175 (patch 0005)
+// DISTANCE order=103 size=14 slots=27 regs_local=16 regs_eval=4 bytes=173 (patch 0005)
 int __far
 XferLifeTileMono(long a1,int a2,int a3,int a4,unsigned a5,int a6,
                 int a7,unsigned a8,long a9)
@@ -9,7 +9,7 @@ XferLifeTileMono(long a1,int a2,int a3,int a4,unsigned a5,int a6,
 {
   long v1;
   int in_AX;
-  unsigned v2;
+  int v2;
   unsigned v3;
   char v4;
   char v5;

@@ -1,7 +1,7 @@
 // 3:7022 OPEN flags=/AM /G2 /Ox /Ow /Gs
 // OPEN: DIFFERENT size differs: the object's function "_processExp" is 602 bytes, declared 604
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=142 size=2 slots=20 regs_local=13 regs_eval=2 bytes=387 (patch 0005)
+// DISTANCE order=141 size=2 slots=20 regs_local=13 regs_eval=2 bytes=395 (patch 0005)
 #include "winapi.h"
 extern int __far CurExpTool;
 extern int __far ExpCursAnimCycle;
@@ -10,7 +10,7 @@ extern int MapPlane;
 extern int __far MapPnt;
 extern int __far UDcntr;
 extern int __far editTileRect;
-extern int __far mapTileRect;
+extern unsigned int __far mapTileRect;
 extern int __far mapXsize;
 extern int __far mapYsize;
 extern int rootWnd;

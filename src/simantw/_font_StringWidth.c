@@ -1,13 +1,13 @@
 // 7:acc6 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "__font_StringWidth" is 166 bytes, declared 150
+// OPEN: DIFFERENT size differs: the object's function "__font_StringWidth" is 164 bytes, declared 150
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=94 size=16 slots=18 regs_local=5 regs_eval=3 bytes=139 (patch 0005)
+// DISTANCE order=92 size=14 slots=18 regs_local=5 regs_eval=3 bytes=139 (patch 0005)
 int __far _font_StringWidth(char *a1, long a2)
 {
     char *v1;
     unsigned v2;
     int v3;
-    unsigned v4;
+    int v4;
     int v5;
     int v6;
     int v8;

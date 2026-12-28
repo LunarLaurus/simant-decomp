@@ -1,13 +1,13 @@
 // 7:a98e OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DeleteNode" is 284 bytes, declared 190
+// OPEN: DIFFERENT size differs: the object's function "_DeleteNode" is 286 bytes, declared 190
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=110 size=94 slots=17 regs_local=21 regs_eval=0 bytes=169 (patch 0005)
+// DISTANCE order=109 size=96 slots=17 regs_local=22 regs_eval=0 bytes=170 (patch 0005)
 static int g_1048_b8de;
 
 void __far DeleteNode(unsigned a1)
 
 {
-  int v1;
+  unsigned int v1;
   int v2;
   int v3;
   unsigned v4;

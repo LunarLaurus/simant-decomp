@@ -1,7 +1,7 @@
 // 2:3e92 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_PaintStuff" is 400 bytes, declared 290
 // OPEN: first draft by reddington-x86gate adopt16, edited by hand so that it compiles. Names and types are guesses, and the meaning is not checked.
-// DISTANCE order=105 size=110 slots=26 regs_local=6 regs_eval=2 bytes=186 (patch 0005)
+// DISTANCE order=103 size=110 slots=26 regs_local=6 regs_eval=2 bytes=187 (patch 0005)
 #include "winapi.h"
 extern HANDLE clipDC;
 extern HWND clipWind;
@@ -26,7 +26,7 @@ PaintStuff(unsigned char *a1,int a2,int a3,int a4,
   char *v4;
   unsigned char *v5;
   unsigned char *v6;
-  int v7;
+  unsigned int v7;
   unsigned char l24 [32];
   int l4;
   

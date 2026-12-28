@@ -1,7 +1,7 @@
 // 3:6d24 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_AntMenu" is 284 bytes, declared 232
+// OPEN: DIFFERENT size differs: the object's function "_AntMenu" is 286 bytes, declared 232
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=92 size=52 slots=20 regs_local=10 regs_eval=0 bytes=181 (patch 0005)
+// DISTANCE order=91 size=54 slots=20 regs_local=10 regs_eval=0 bytes=182 (patch 0005)
 extern int __far MeMode;
 extern int __far MeNestStarted;
 extern int MeType;
@@ -12,7 +12,7 @@ extern int __far win_DoProxMenu();
 int __far AntMenu(long a1)
 
 {
-  char v1;
+  unsigned char v1;
   int v2;
   unsigned v4;
   char *v5;

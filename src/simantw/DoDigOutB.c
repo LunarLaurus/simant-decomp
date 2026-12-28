@@ -1,7 +1,7 @@
 // 6:4eb0 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_DoDigOutB" is 690 bytes, declared 686
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=144 size=4 slots=44 regs_local=26 regs_eval=0 bytes=508 (patch 0005)
+// DISTANCE order=137 size=4 slots=44 regs_local=26 regs_eval=0 bytes=510 (patch 0005)
 extern unsigned char __far BlistM[];
 extern unsigned char __far BlistS[];
 extern unsigned char __far BlistT[];
@@ -36,7 +36,7 @@ void __far DoDigOutB(int a1, int a2, int a3)
   char *v1;
   int v2;
   int v3;
-  unsigned char v4;
+  char v4;
   char v5;
   unsigned char v6;
   int v7;

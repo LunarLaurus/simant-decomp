@@ -1,7 +1,7 @@
 // 6:1480 OPEN flags=/AM /G2 /Os /Gs
-// OPEN: DIFFERENT size differs: the object's function "_DoDigOutAntA" is 548 bytes, declared 502
+// OPEN: DIFFERENT size differs: the object's function "_DoDigOutAntA" is 546 bytes, declared 502
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=126 size=46 slots=68 regs_local=24 regs_eval=3 bytes=386 (patch 0005)
+// DISTANCE order=122 size=44 slots=68 regs_local=24 regs_eval=3 bytes=385 (patch 0005)
 extern unsigned char __far AlistM[];
 extern unsigned char __far AlistS[];
 extern unsigned char __far AlistT[];
@@ -32,7 +32,7 @@ void __near DoDigOutAntA(int a1)
     char *l10;
     unsigned char le;
     unsigned char lc;
-    char la;
+    unsigned char la;
 
     v4 = (unsigned)*(unsigned char __far *)((char __far *)&AlistX + a1);
     v5 = (unsigned)*(unsigned char __far *)((char __far *)&AlistY + a1);

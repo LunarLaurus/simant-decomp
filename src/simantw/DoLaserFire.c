@@ -1,7 +1,7 @@
 // 1:6ec8 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_DoLaserFire" is 702 bytes, declared 719
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=127 size=17 slots=36 regs_local=18 regs_eval=19 bytes=496 (patch 0005)
+// DISTANCE order=127 size=17 slots=36 regs_local=16 regs_eval=23 bytes=497 (patch 0005)
 extern int MapPlane;
 extern int __far MapPnt;
 extern int displayType;
@@ -26,7 +26,7 @@ extern int __far win_IsWinOpen();
 void __far DoLaserFire(int a1,int a2,int a3,int a4)
 
 {
-  int v1;
+  unsigned int v1;
   int v2;
   unsigned v3;
   int v4;

@@ -343,3 +343,8 @@ compiling. Compile failures among the sourceless functions went from 46 to 29.
 from compiling. Eleven functions still needed hand edits, which are marked in their `OPEN:` comments; where a
 statement is commented out the comment says how many. Still open in `adopt16`: casts to array types, switch targets
 written as `switchD_...::`, `join_` and `unique0x` variables, and string labels that hold `<`.
+
+## search never changes the sign of a long (patch 0047)
+
+`changeType` knew `int`, `char` and `short` only. It now takes `long`, `unsigned long` and the system headers' names
+(`DWORD`, `LONG`, `WORD`, `UINT`, `BYTE`). Found on `WaitHundredths`, which is `SAME` once its `DWORD` is a `long`.

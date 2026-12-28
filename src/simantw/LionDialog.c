@@ -1,7 +1,7 @@
 // 1:80a0 OPEN flags=/AM /G2 /Ox /Gs
 // OPEN: DIFFERENT size differs: the object's function "_LionDialog" is 530 bytes, declared 449
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=117 size=81 slots=31 regs_local=9 regs_eval=0 bytes=340 (patch 0005)
+// DISTANCE order=115 size=81 slots=31 regs_local=9 regs_eval=0 bytes=340 (patch 0005)
 #include "winapi.h"
 struct rect { int left, top, right, bottom; };
 extern char displayType;
@@ -31,7 +31,7 @@ void __far LionDialog(void)
 {
   int v1;
   unsigned v2;
-  int in_DX;
+  unsigned int in_DX;
   unsigned v3;
   int v4;
   int v5;

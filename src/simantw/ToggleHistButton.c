@@ -1,7 +1,7 @@
 // 1:8b6c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ToggleHistButton" is 364 bytes, declared 400
+// OPEN: DIFFERENT size differs: the object's function "_ToggleHistButton" is 358 bytes, declared 400
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=137 size=36 slots=7 regs_local=3 regs_eval=1 bytes=300 (patch 0005)
+// DISTANCE order=136 size=42 slots=7 regs_local=3 regs_eval=1 bytes=297 (patch 0005)
 #include "winapi.h"
 static int g_1048_c084;
 static int __far g_1038_8e5c;
@@ -24,7 +24,7 @@ void __far ToggleHistButton(int a1)
   int v2;
   int *v3;
   unsigned v4;
-  int v5;
+  unsigned int v5;
   char *v6;
   
   v6 = (char *)".\n";

@@ -1,11 +1,11 @@
 // 7:a7e9 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_UnpackFileRead" is 96 bytes, declared 99
+// OPEN: DIFFERENT byte 82 (7:a83b): _Unpack is at 7:a668, the program calls offset 468b
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=39 size=3 slots=6 regs_local=3 regs_eval=2 bytes=74 (patch 0005)
+// DISTANCE order=39 size=0 slots=6 regs_local=3 regs_eval=2 bytes=75 (patch 0005)
 extern int unpackHandle;
 static int DAT_1048_b7c8;
 static int DAT_1048_b7c6;
-static int DAT_1048_b8d8;
+static unsigned int DAT_1048_b8d8;
 static int DAT_1048_b7c4;
 static int DAT_1048_b8d6;
 extern int __far Unpack();

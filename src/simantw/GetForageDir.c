@@ -1,7 +1,7 @@
 // 7:0ab0 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GetForageDir" is 346 bytes, declared 384
+// OPEN: DIFFERENT size differs: the object's function "_GetForageDir" is 350 bytes, declared 384
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=134 size=38 slots=29 regs_local=19 regs_eval=2 bytes=272 (patch 0005)
+// DISTANCE order=132 size=34 slots=29 regs_local=20 regs_eval=2 bytes=277 (patch 0005)
 static int g_1048_c4e6;
 extern int __far SRand1(int range);
 extern int __far SRand8(void);
@@ -12,7 +12,7 @@ unsigned __far GetForageDir(int a1,int a2,int a3,unsigned char a4)
   unsigned char v1;
   char v2;
   unsigned char v3;
-  unsigned char v4;
+  char v4;
   unsigned v5;
   int v6;
   char *v7;

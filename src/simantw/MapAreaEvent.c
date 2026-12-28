@@ -1,7 +1,7 @@
 // 3:e100 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_MapAreaEvent" is 532 bytes, declared 514
+// OPEN: DIFFERENT size differs: the object's function "_MapAreaEvent" is 512 bytes, declared 514
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=140 size=18 slots=36 regs_local=10 regs_eval=2 bytes=392 (patch 0005)
+// DISTANCE order=136 size=2 slots=34 regs_local=10 regs_eval=2 bytes=385 (patch 0005)
 extern int MapPlane;
 extern int __far MapPnt;
 extern int __far OptionStates;
@@ -36,7 +36,7 @@ void __far MapAreaEvent(int a1,int a2)
   int v6;
   int la;
   int l8;
-  int l4;
+  unsigned int l4;
   
   v4 = PointInRect(a1 + 8,a2,0x8110,(char *)"ip track.\n");
   if (v4 != 0) {

@@ -1,7 +1,7 @@
 // 5:119c OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GetExitDirB" is 140 bytes, declared 164
+// OPEN: DIFFERENT size differs: the object's function "_GetExitDirB" is 100 bytes, declared 164
 // OPEN: kept attempt found by reddington-x86gate search. Names and types are guesses.
-// DISTANCE order=40 size=24 slots=6 regs_local=2 regs_eval=2 bytes=89 (patch 0005)
+// DISTANCE order=38 size=64 slots=7 regs_local=2 regs_eval=2 bytes=53 (patch 0005)
 extern unsigned char MapB[];
 extern int __far SRand2();
 
@@ -12,7 +12,7 @@ char *__far GetExitDirB(int param_1, unsigned int param_2, unsigned param_3)
     int v2;
     int v1;
     unsigned int bVar2;
-    int iVar3;
+    unsigned int iVar3;
     int iVar5;
     char *pcVar4;
     char *local_a;

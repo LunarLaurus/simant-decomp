@@ -1,7 +1,7 @@
 // 4:82b6 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_MaMemMove" is 186 bytes, declared 201
+// OPEN: DIFFERENT size differs: the object's function "_MaMemMove" is 192 bytes, declared 201
 // OPEN: first draft by reddington-x86gate adopt16, edited by hand so that it compiles. Names and types are guesses, and the meaning is not checked.
-// DISTANCE order=117 size=15 slots=51 regs_local=2 regs_eval=4 bytes=171 (patch 0005)
+// DISTANCE order=117 size=9 slots=49 regs_local=3 regs_eval=4 bytes=175 (patch 0005)
 void __far MaMemMove(unsigned char *a1,unsigned char *a2,unsigned a3,int a4)
 
 {
@@ -9,7 +9,7 @@ void __far MaMemMove(unsigned char *a1,unsigned char *a2,unsigned a3,int a4)
   long le;
   long la;
   unsigned l6;
-  int l4;
+  unsigned int l4;
   
   if ((unsigned char *)a2 < (unsigned char *)a1) {
     a1 = (unsigned char *)

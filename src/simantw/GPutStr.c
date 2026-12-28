@@ -1,9 +1,9 @@
 // 2:1792 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_GPutStr" is 280 bytes, declared 229
+// OPEN: DIFFERENT size differs: the object's function "_GPutStr" is 278 bytes, declared 229
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=123 size=51 slots=13 regs_local=3 regs_eval=7 bytes=174 (patch 0005)
-extern int _backColor;
-extern int _foreColor;
+// DISTANCE order=117 size=49 slots=13 regs_local=3 regs_eval=7 bytes=171 (patch 0005)
+extern unsigned int _backColor;
+extern unsigned int _foreColor;
 extern int displayType;
 extern char grndTile[];
 extern int __far lastStrPos;

@@ -1,7 +1,7 @@
 // 2:5e30 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: DIFFERENT size differs: the object's function "_ConvertMonoMaskToTandy" is 262 bytes, declared 221
+// OPEN: DIFFERENT size differs: the object's function "_ConvertMonoMaskToTandy" is 250 bytes, declared 221
 // OPEN: first draft by reddington-x86gate adopt16. Names and types are guesses, and the meaning is not checked yet.
-// DISTANCE order=58 size=41 slots=13 regs_local=0 regs_eval=6 bytes=177 (patch 0005)
+// DISTANCE order=58 size=29 slots=16 regs_local=1 regs_eval=8 bytes=173 (patch 0005)
 #include "winapi.h"
 extern char displayType;
 extern void __far MaskMono2Tandy();
@@ -13,7 +13,7 @@ extern void __far mem_Unlock(HANDLE mem);
 int __far ConvertMonoMaskToTandy(int a1)
 
 {
-  int v1;
+  unsigned int v1;
   int v2;
   long v3;
   int v4;
