@@ -1,7 +1,7 @@
 // 6:3ca0 OPEN flags=/AM /G2 /Ox /Gs size=290
-// OPEN: DIFFERENT size differs: the object's function "_SimEggB" is 288 bytes, declared 290
-// OPEN: best attempt so far; it does not match even with based segment externs. Names inside are guesses.
-// DISTANCE order=16 size=2 slots=17 regs_local=6 regs_eval=0 bytes=197 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_SimEggB" is 286 bytes, declared 290
+// OPEN: kept attempt found by reddington-x86gate search.
+// DISTANCE order=10 size=4 slots=0 regs_local=2 regs_eval=0 bytes=191 (patch 0005)
 extern unsigned char __far BlistT[];
 extern unsigned char __far BlistM[];
 extern unsigned char __far BlistS[];
@@ -18,30 +18,26 @@ extern int __far SGRand(int range);
 extern int __far GetNewModeB(int caste);
 extern void __far EggBalloons(int x, int y, int plane);
 
-/* An egg of the black nest grows older and hatches into what the colony asks for, or dies. */
-void __far SimEggB(int x, int y)
+void SimEggB(int x, int y)
 {
+    int v0;
     int type = BlistT[Tindex];
     int made = -1;
 
-    if (!(Cycle & (BpopT > 2 ? 0x7f : 0x1f))) {
-        if ((++type & 0xf) == 8) {
-            if (!ModeAuto && (int)(modeLevels[2] >> 7) < SGRand(0xff)) {
-                type = 0;
-                TotalEggsDiedB++;
-            } else {
-                made = MakeMe;
-                type = (made << 3) + 2;
-                if (made == 2)
-                    BlistM[Tindex] = 1;
-                else
-                    BlistM[Tindex] = GetNewModeB(made);
-            }
+    v0 = 0x7f;
+    if (!(Cycle & (BpopT > 2 ? v0 : 0x1f)) && ((++type & 0xf) == 8)) {
+        if (!ModeAuto && ((int)(modeLevels[2] >> 7) < SGRand(0xff))) {
+            type = 0;
+            TotalEggsDiedB++;
+        } else {
+            made = MakeMe;
+            type = 2 + made * 8;
+            BlistM[Tindex] = made == 2 ? 1 : GetNewModeB(made);
         }
     }
-    if (OptionStates[5] && made < 0)
+    if (OptionStates[5] && (made < 0)) {
         EggBalloons(x, y, 2);
+    }
     LifeB[x][y] = type;
     BlistT[Tindex] = type;
-    BlistS[Tindex] = 0;
 }

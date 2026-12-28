@@ -1,7 +1,7 @@
 // 6:6850 OPEN flags=/AM /G2 /Ox /Gs size=186
-// OPEN: DIFFERENT size differs: the object's function "_TryMoveDirR" is 206 bytes, declared 186
-// OPEN: best attempt so far; it does not match even with based segment externs. Names inside are guesses.
-// DISTANCE order=44 size=20 slots=7 regs_local=14 regs_eval=3 bytes=136 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_TryMoveDirR" is 198 bytes, declared 186
+// OPEN: kept attempt found by reddington-x86gate search.
+// DISTANCE order=8 size=12 slots=0 regs_local=1 regs_eval=0 bytes=21 (patch 0005)
 extern unsigned char __far RlistX[];
 extern unsigned char __far RlistY[];
 extern unsigned char __far RlistT[];
@@ -12,22 +12,32 @@ extern unsigned char LifeR[][64];
 extern int __far Tindex;
 extern int __far GetOutR(int x);
 
-/* A red ant of the nest steps one square in a direction. Above the top row is the way out of the nest. */
 int __far TryMoveDirR(int x, int y, int dir)
 {
-    int nx, ny;
+    int nx;
+    int ny;
 
-    if (dir < 0)
+    if (dir < 0) {
         return 0;
-    ny = Dy8[dir] + y;
+    }
     nx = Dx8[dir] + x;
-    if (nx > 63 || nx < 0 || ny > 63)
+    ny = Dy8[dir] + y;
+    if (nx > 63) {
         return 0;
-    if (ny < 1)
+    }
+    if (nx < 0) {
+        return 0;
+    }
+    if (ny > 63) {
+        return 0;
+    }
+    if (ny < 1) {
         return GetOutR(x);
-    if (MapR[nx][ny] >= 0x1c)
+    }
+    if (MapR[nx][ny] >= 0x1c) {
         return 0;
-    LifeR[nx][ny] = RlistT[Tindex] & 0xf8 | dir;
+    }
+    LifeR[nx][ny] = dir | (RlistT[Tindex] & 0xf8);
     LifeR[x][y] = 0;
     RlistX[Tindex] = nx;
     RlistY[Tindex] = ny;

@@ -1,7 +1,8 @@
 // 6:3ba2 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 154 bytes in the program, 164 here: the program reads the cell as a word, masks it and keeps its address on the stack.
-// DISTANCE order=18 size=10 slots=5 regs_local=11 regs_eval=0 bytes=104 (patch 0005)
-extern unsigned char LifeB[][64];
+// OPEN: DIFFERENT byte 139 (6:3c2d): _BlistT is at 8:3d18, the program has offset 2607
+// OPEN: kept attempt found by reddington-x86gate search.
+// DISTANCE order=11 size=0 slots=3 regs_local=3 regs_eval=0 bytes=36 (patch 0005)
+extern char LifeB[][64];
 extern int MeColor;
 extern int __far Tindex;
 extern unsigned char __far BlistS[];
@@ -14,21 +15,19 @@ extern int __near GetWinner(int type, int other);
 
 int __far CheckNestFightB(int x, int y, int other)
 {
-    unsigned char *life = &LifeB[x][y];
+    short v1;
+    int v2;
+    int __near v0;
+    unsigned char *life = &*(LifeB[x] + y);
     int type = *(int *)life & 0xff;
-    int i;
 
-    if (IsYellowAnt(type) == 1 && MeColor) {
+    if ((IsYellowAnt(type) == (v2 = 1)) && MeColor) {
         YellowFight(2, Tindex);
         return 1;
     }
-    if (type > 0x87 && type < 0xe8) {
-        i = FindInBList(x, y, type);
-        if (i >= 0) {
-            *life = BlistT[i] = ((BlistS[i] = GetWinner(type, other)) & 0x80) + 0x70;
-            BlistM[i] = 10;
-            return 1;
-        }
+    if ((type <= 0x87) || (type >= 0xe8) || (FindInBList(x, y, type) < 0)) {
+        return 0;
     }
-    return 0;
+    *life = BlistT[v1] = ((BlistS[v1] = v0 = GetWinner(type, other)) & 0x80) + 0x70;
+    return 1;
 }

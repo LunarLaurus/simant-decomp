@@ -1,16 +1,14 @@
 // 2:1ab2 OPEN flags=/AM /G2 /Ox /Gs
 // Fills the box between two corners with a brush for the pattern. Parameter and helper names are guesses.
-// OPEN: size differs: the object's function "_GPatBox" is 204 bytes, declared 205
 // the program keeps pattern in DI and takes the minimum with top from memory
-// DISTANCE order=41 size=1 slots=6 regs_local=11 regs_eval=0 bytes=148 (patch 0005)
+// OPEN: DIFFERENT size differs: the object's function "_GPatBox" is 188 bytes, declared 205
+// OPEN: kept attempt found by reddington-x86gate search.
+// DISTANCE order=36 size=17 slots=4 regs_local=5 regs_eval=7 bytes=146 (patch 0005)
 #include "winapi.h"
-
 #define min(a, b) (((a) < (b)) ? (a) : (b))
 #define max(a, b) (((a) > (b)) ? (a) : (b))
-
 extern char displayType;
 extern HANDLE clipDC;
-
 static __inline HANDLE Brush(int color)
 {
     if (!(displayType & 1))
@@ -32,16 +30,14 @@ static __inline HANDLE Brush(int color)
     return CreateSolidBrush(0xffffffL);
 }
 
-void __far GPatBox(int left, int top, int right, int bottom, int color)
+void GPatBox(int left, int top, int right, int bottom, int color)
 {
     RECT r;
-    HANDLE brush;
+    HANDLE v0;
 
     r.left = min(right, left);
-    r.top = min(bottom, top);
     r.right = max(right, left) + 1;
     r.bottom = max(bottom, top) + 1;
-    brush = Brush(color);
-    FillRect(clipDC, &r, brush);
-    DeleteObject(brush);
+    FillRect(clipDC, &r, v0 = Brush(color));
+    DeleteObject(v0);
 }

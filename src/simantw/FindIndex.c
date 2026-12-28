@@ -1,34 +1,40 @@
 // 7:9d24 OPEN flags=/AM /G2 /Ox /Gs size=237
-// OPEN: size differs: the object's function "_FindIndex" is 240 bytes, declared 237. The program lays out the
-// "lower the top" branch first and keeps the type in DI through the loop. Tried reversed and split conditions, an
 // int parameter with casts, /Ow and /Oaz.
-// DISTANCE order=22 size=3 slots=4 regs_local=4 regs_eval=2 bytes=157 (patch 0005)
 // The entry with an id and type in a database's sorted index, or 0. It leaves the place in lastPos and lastTop.
 // Parameter and variable names are guesses.
+// OPEN: DIFFERENT size differs: the object's function "_FindIndex" is 236 bytes, declared 237
+// OPEN: kept attempt found by reddington-x86gate search.
+// DISTANCE order=20 size=1 slots=5 regs_local=0 regs_eval=2 bytes=177 (patch 0005)
 #include "db.h"
-
 extern int __far lastTop;
-extern struct db_index __far * __far lastPos;
+extern struct db_index __far *__far lastPos;
 
-struct db_index __far * __far FindIndex(int database, int id, unsigned char type)
+struct db_index __far *__far FindIndex(int database, int id, unsigned char type)
 {
-    int last, top, middle;
+    int v3;
+    int v2;
+    struct db_index __far *__far v1;
+    short top;
+    short middle;
 
     lastTop = 0;
-    last = openDBData[database].count - 1;
-    if (last != -1) {
-        top = last;
-        while (lastTop <= top) {
-            middle = (lastTop + top) / 2;
-            lastPos = openDBData[database].index + middle;
-            if (lastPos->type > type || (lastPos->type == type && lastPos->id >= id))
+    v3 = openDBData[database].count - 1;
+    if (v3 != -1) {
+        while (lastTop <= v3) {
+            lastPos = openDBData[database].index + (middle = (lastTop + top) / 2);
+            if (((unsigned int)lastPos->type <= type) && ((lastPos->type != type) || (lastPos->id < id))) {
+                lastTop = middle + (v2 = 1);
+            } else {
                 top = middle - 1;
-            else
-                lastTop = middle + 1;
+            }
         }
         lastPos = openDBData[database].index + lastTop;
-        if (lastTop <= last && lastPos->id == id && lastPos->type == type)
-            return lastPos;
+        if ((lastTop <= 0) && (lastPos->id == id) && (lastPos->type == type)) {
+            v1 = lastPos;
+            goto out;
+        }
     }
-    return 0;
+    v1 = 0;
+out:
+    return v1;
 }

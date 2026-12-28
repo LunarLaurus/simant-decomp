@@ -1,22 +1,12 @@
 // 7:ec0c OPEN flags=/AM /G2 /Oxaz /Gs size=125
-// OPEN: DIFFERENT size differs: the object's function "_win_MakeGroupSelectable" is 124 bytes, declared 125
-// OPEN: the header read MATCH without an entry in the function list, so no full check covered it.
+// OPEN: DIFFERENT byte 112 (7:ec7c): _win_UnlockWin is at 7:e3a4, the program calls offset 9006
+// OPEN: kept attempt found by reddington-x86gate search.
+// DISTANCE order=2 size=0 slots=0 regs_local=1 regs_eval=0 bytes=65 (patch 0005)
 #include "window.h"
-
-/* The object's record; only these members are read here. */
-struct object {
-    // STAND-IN: char[0x20], the members before the group are unknown
-    char f00[0x20];
-    char group;
-    char f21, f22, f23;
-    unsigned flag0 : 1;
-    unsigned selectable : 1;
-    unsigned flags : 14;
-};
-
+// STAND-IN: char[0x20], the members before the group are unknown
+struct object { char f00[0x20]; char group; char f21, f22, f23; unsigned flag0 : 1; unsigned selectable : 1; unsigned flags : 14; };
 extern void __far win_LockWin(int win);
 extern void __far win_UnlockWin(int win);
-
 static __inline void SetGroup(int id, char group, int state)
 {
     struct window __far *win;
@@ -34,7 +24,8 @@ static __inline void SetGroup(int id, char group, int state)
     win_UnlockWin(id);
 }
 
-void __far win_MakeGroupSelectable(int id, char group)
+int win_MakeGroupSelectable(int id, int group)
 {
     SetGroup(id, group, 1);
+    return 0;
 }
