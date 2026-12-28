@@ -355,4 +355,4 @@ written as `switchD_...::`, `join_` and `unique0x` variables, and string labels 
 which lists the stretches of instructions that open functions share with others. Patch 0049 makes it read 16-bit
 programs. Patch 0050 writes, with `--symbols`, a first try for a target whose runs with one donor cover half of it:
 the donor's source with the target's name and the names the paired addresses show. `goStepDown` and `goStepRight` now read
-SAME on the patched gate only (the released gate has the DS gap), so both stay OPEN.
+SAME on the patched gate only (the released gate has the DS gap), so both count: the maintainer accepts patched-gate matches (2026-12-28).

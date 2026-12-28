@@ -1,7 +1,4 @@
-// 7:7058 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: the released gate says DIFFERENT: "_MapPnt is in segment 9, but this access goes through DS, which holds DGROUP"
-// OPEN: (a gate gap, reddington/GAPS.md). The patched gate reads this source SAME 181 bytes, so it is not counted.
-// DISTANCE order=0 size=0 slots=0 regs_local=0 regs_eval=0 bytes=0 (patch 0005)
+// 7:7058 MATCH flags=/AM /G2 /Ox /Gs size=181
 struct point { int x, y; };   /* a guess */
 extern struct point __far AMapPnt;
 extern struct point __far BMapPnt;

@@ -85,6 +85,11 @@ field name in `src/simantw/` is a guess until a string, a caller or another sour
 - A source file may define more than one function, for example where a module's functions must share a file to
   match. This replaces "one function per file" for `SIMANTW.EXE`.
 
+## Maintainer's decision, 2026-12-28
+
+- The patches under `reddington/patches/` will be upstreamed, so `SAME` from the patched gate counts as a match. Say in
+  reports how many matches the released gate does not yet accept.
+
 ## Reporting
 
 - Quote the tool's own line. Never report a match from memory.

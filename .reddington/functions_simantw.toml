@@ -5313,3 +5313,19 @@ address = "2:49e4"
 size = 55
 flags = "/AM /G2 /Ox /Gs"
 
+
+[[function]]
+name = "goStepDown"
+symbol = "_goStepDown"
+source = "src/simantw/goStepDown.c"
+address = "7:7058"
+size = 181
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "goStepRight"
+symbol = "_goStepRight"
+source = "src/simantw/goStepRight.c"
+address = "7:6efe"
+size = 181
+flags = "/AM /G2 /Ox /Gs"
