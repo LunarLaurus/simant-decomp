@@ -227,8 +227,8 @@ the listed function, so the decompiler's draft, the learned one and the nearest 
 
 ## The series on Reddington 0.98.0
 
-From 2026-12-28 the patches in `reddington/patches/` are one series, numbered 0001 to 0030, on upstream v0.98.0
+From 2026-12-28 the patches in `reddington/patches/` are one series, numbered 0001 to 0031, on upstream v0.98.0
 (`git am --3way reddington/patches/*.patch`). Numbers in the sections above keep their meaning. Upstream has its own
 `adopt` and `search --drafts` now, so ours are `adopt16` and `search --draft-dir`. 0026 adds `basedon` for a 16-bit
 program and lets its `search` write `search.csv`. 0030 makes the search try writing out a case that falls into the
-next one, which is how DoSmells matched.
+next one, which is how DoSmells matched. 0031 makes it try keeping the smaller of two locals in the other one (SGSRand).

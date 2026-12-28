@@ -1,0 +1,130 @@
+From 713550e0be7fbe468ceaa1ecda3edb159ee3d312 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 04:59:10 +0000
+Subject: [PATCH] Search tries keeping the smaller of two locals in the other
+ one
+
+Which local a min or max is left in is the source's choice, and the
+compiler's registers follow it. Undo a decompiler's pick everywhere at once.
+---
+ internal/permute/decompiled.go | 48 +++++++++++++++++++++++++++++++++-
+ internal/permute/seed_test.go  | 43 ++++++++++++++++++++++++++++++
+ 2 files changed, 90 insertions(+), 1 deletion(-)
+
+diff --git a/internal/permute/decompiled.go b/internal/permute/decompiled.go
+index 677144a..64c7c2d 100644
+--- a/internal/permute/decompiled.go
++++ b/internal/permute/decompiled.go
+@@ -9,7 +9,7 @@ import (
+ // What a decompiler writes differs from what was compiled in ways random rewrites reach slowly or never. Each pass here
+ // undoes one everywhere at once; Search tries them before it guesses. A pattern found in one function's draft belongs
+ // here, so that every open function gets it.
+-var seedPasses = []func(*change) bool{splitEveryOr, everySwitch, everyByteTest, everyFall}
++var seedPasses = []func(*change) bool{splitEveryOr, everySwitch, everyByteTest, everyFall, everyOtherKeeper}
+ 
+ // equalsConstant reads "if (v == n)", one link of a chain on one value.
+ func equalsConstant(s *csrc.Stmt) (value, constant *csrc.Expr, ok bool) {
+@@ -174,3 +174,49 @@ func tailFrom(l []*csrc.Stmt) ([]*csrc.Stmt, bool) {
+ func labelInside(s *csrc.Stmt) bool {
+ 	return s.Kind == csrc.Label || slices.ContainsFunc(s.Body, labelInside) || slices.ContainsFunc(s.Else, labelInside)
+ }
++
++// everyOtherKeeper rewrites "if (b <= a) a = b;" as "if (a < b) b = a;" with b read from there on. Either local can keep
++// the smaller, or the larger, of the two, and which one does decides the registers. It is left alone inside a loop, and
++// when b is named again further on.
++func everyOtherKeeper(c *change) bool {
++	strict := map[string]string{"<": "<", "<=": "<", ">": ">", ">=": ">"}
++	made := false
++	for i, s := range c.f.Func.Body {
++		if s.Kind != csrc.If || len(s.Else) > 0 || len(s.Body) != 1 || s.E.Op != csrc.Binary || strict[s.E.Text] == "" {
++			continue
++		}
++		to, value, ok := set(s.Body[0])
++		if !ok || value.Op != csrc.Name {
++			continue
++		}
++		from := value.Text
++		l, r := s.E.Kids[0], s.E.Kids[1]
++		if from == to || l.Op != csrc.Name || r.Op != csrc.Name || l.Text != from || r.Text != to ||
++			c.declaredAs(from) == "" || c.declaredAs(from) != c.declaredAs(to) || c.namedIn(c.f.Func.Body[i+1:], from) {
++			continue
++		}
++		s.E = csrc.Bin(strict[s.E.Text], csrc.N(to), csrc.N(from))
++		s.Body[0] = assign(from, csrc.N(to))
++		rest := change{f: &csrc.File{Func: &csrc.Func{Body: c.f.Func.Body[i+1:]}}}
++		rest.rename(to, from)
++		made = true
++	}
++	return made
++}
++
++// declaredAs is the type a parameter or local is declared with, or "" for any other name.
++func (c *change) declaredAs(name string) string {
++	if p := c.param(name); p != nil {
++		return p.Type
++	}
++	if d := c.local(name); d != nil && d.Suffix == "" {
++		return d.Type
++	}
++	return ""
++}
++
++// namedIn reports whether the statements name name.
++func (c *change) namedIn(l []*csrc.Stmt, name string) bool {
++	in := change{f: &csrc.File{Func: &csrc.Func{Body: l}}}
++	return slices.ContainsFunc(in.allSlots(), func(s slot) bool { return uses(*s.at, name) })
++}
+diff --git a/internal/permute/seed_test.go b/internal/permute/seed_test.go
+index 27504b4..7045551 100644
+--- a/internal/permute/seed_test.go
++++ b/internal/permute/seed_test.go
+@@ -110,3 +110,46 @@ type distance float64
+ func (d distance) Distance() float64      { return float64(d) }
+ func (d distance) Same() bool             { return d == 0 }
+ func (d distance) Wrong() map[int]float64 { return nil }
++
++// Which of two locals keeps the smaller value is the source's choice, and the registers follow it.
++func TestSearchTriesKeepingTheSmallerOfTwoLocalsInTheOtherOne(t *testing.T) {
++	f, err := csrc.Parse("int f(int n)\n{\n\tint a;\n\tint b;\n\ta = g(n);\n\tb = g(n);\n\tif (b <= a) {\n\t\ta = b;\n\t}\n\treturn -a;\n}\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	compile := func(texts []string) ([]Compiled, error) {
++		out := make([]Compiled, len(texts))
++		for i, text := range texts {
++			far := 1.0
++			if strings.Contains(text, "a < b") && strings.Contains(text, "b = a;") && strings.Contains(text, "return -b;") {
++				far = 0
++			}
++			code := distance(far)
++			out[i] = Compiled{Index: i, Code: code, Equal: code.Same}
++		}
++		return out, nil
++	}
++	res, err := Search(Options{Seed: 1, Tries: 1, Batch: 8, Furthest: 100}, []*csrc.File{f}, compile)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !res.Found || res.Tried > 4 {
++		t.Errorf("found %v after %d spellings:\n%s", res.Found, res.Tried, res.Source)
++	}
++}
++
++// The other local still holds its own value when it is read further on.
++func TestTheKeeperStaysWhenTheOtherLocalIsReadLater(t *testing.T) {
++	for _, body := range []string{
++		"\tif (b < a) {\n\t\ta = b;\n\t}\n\treturn a + b;\n",
++		"\twhile (n) {\n\t\tif (b < a) {\n\t\t\ta = b;\n\t\t}\n\t}\n\treturn a;\n",
++	} {
++		f, err := csrc.Parse("int f(int n)\n{\n\tint a;\n\tint b;\n" + body + "}\n")
++		if err != nil {
++			t.Fatal(err)
++		}
++		if everyOtherKeeper(&change{f: f}) {
++			t.Errorf("rewrote %q", body)
++		}
++	}
++}
+-- 
+2.43.0
+
