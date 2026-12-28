@@ -195,3 +195,15 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Also in this group: `goStepRight` and `goStepDown`, adapted from the matched `goStepLeft`. Kit gate line:
   `DIFFERENT byte 34 (7:6f20): _MapPnt is in segment 9, but this access goes through DS, which holds DGROUP (segment 10)`.
   Patched gate: `SAME 181 bytes`.
+
+## A compile failure showed only the compiler's banner
+
+- Tool line: `COMPILE-FAILED compile failed: exit status 2: Microsoft (R) C/C++ Optimizing Compiler Version 7.00`.
+- Patch: `reddington/patches/0017-x86gate-compile-error-line.patch` (applies after 0016). Its test fails without the fix.
+
+## Nothing read a decompiler's C
+
+- Patch: `reddington/patches/0018-x86gate-adopt.patch` (applies after 0017). `scripts/ghidra/ExportNamedC.java` writes a
+  .c file per function with the .SYM names (Ghidra 12.1.3, headless); `adopt` turns the ones with no source into drafts.
+- The export and the drafts stay outside the repository. First run: 581 drafts, 572 in the list, 417 compile and 3 are
+  `SAME` as written.

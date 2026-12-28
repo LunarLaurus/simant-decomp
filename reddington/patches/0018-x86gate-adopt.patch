@@ -1,0 +1,790 @@
+From eaccbfa12e64715b45698cfac4c865c5c06116b9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:08:45 +0000
+Subject: [PATCH] x86gate: adopt drafts a 16-bit program's functions from
+ Ghidra's C
+
+---
+ cmd/reddington-x86gate/adopt.go               | 107 ++++++++
+ cmd/reddington-x86gate/adopt_test.go          |  52 ++++
+ cmd/reddington-x86gate/main.go                |   2 +
+ docs/settings.md                              |   1 +
+ internal/adapters/x86/ghidrac/ghidrac.go      | 231 ++++++++++++++++++
+ internal/adapters/x86/ghidrac/ghidrac_test.go | 205 ++++++++++++++++
+ .../common/.claude/skills/reddington/SKILL.md |   1 +
+ internal/settings/catalog_x86gate.go          |   3 +
+ scripts/ghidra/ExportNamedC.java              |  88 +++++++
+ 9 files changed, 690 insertions(+)
+ create mode 100644 cmd/reddington-x86gate/adopt.go
+ create mode 100644 cmd/reddington-x86gate/adopt_test.go
+ create mode 100644 internal/adapters/x86/ghidrac/ghidrac.go
+ create mode 100644 internal/adapters/x86/ghidrac/ghidrac_test.go
+ create mode 100644 scripts/ghidra/ExportNamedC.java
+
+diff --git a/cmd/reddington-x86gate/adopt.go b/cmd/reddington-x86gate/adopt.go
+new file mode 100644
+index 0000000..9d65613
+--- /dev/null
++++ b/cmd/reddington-x86gate/adopt.go
+@@ -0,0 +1,107 @@
++package main
++
++import (
++	"errors"
++	"flag"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"strings"
++
++	"reddington/internal/adapters/x86/ghidrac"
++	"reddington/internal/adapters/x86/mapsym"
++	"reddington/internal/adapters/x86/ne"
++	"reddington/internal/settings"
++)
++
++// adoptFlags are the switches a draft's header names; a search with --also tries others.
++const adoptFlags = "/AM /G2 /Ox /Gs"
++
++// runAdopt writes a first draft for each function of a 16-bit program that has a decompiler's export and no source: the
++// export of scripts/ghidra/ExportNamedC.java, with its addresses named from the .SYM file and its types made the
++// compiler's. Drafts are not matches: `open --drafted` lists them and `search` and the gate judge them.
++func runAdopt(args []string, stdout, stderr io.Writer) int {
++	flags := flag.NewFlagSet("reddington-x86gate adopt", flag.ContinueOnError)
++	flags.SetOutput(io.Discard)
++	set := settings.New(flags, settings.ProcessEnv)
++	target := set.String(settings.Target)
++	symbols := set.String(settings.X86SymbolsFile)
++	from := set.String(settings.X86GhidraC)
++	sources := set.String(settings.X86OpenSourceDir)
++	out := set.String(settings.X86Out)
++	if err := set.Parse(args); err != nil {
++		return usageError(stderr, "adopt: "+err.Error())
++	}
++	if *target == "" || *symbols == "" || *from == "" || *out == "" {
++		return usageError(stderr, "adopt needs --target, --symbols, --ghidra-c and --out")
++	}
++	fail := func(err error) int { return usageError(stderr, "adopt: "+err.Error()) }
++	data, err := os.ReadFile(*target)
++	if err != nil {
++		return fail(err)
++	}
++	img, err := ne.Parse(data)
++	if err != nil {
++		return fail(err)
++	}
++	raw, err := os.ReadFile(*symbols) //nolint:gosec // G304: the symbol file the operator names
++	if err != nil {
++		return fail(err)
++	}
++	syms, err := mapsym.Parse(raw)
++	if err != nil {
++		return fail(err)
++	}
++	program := ghidrac.Program{Data: map[int]map[int]string{}, Code: map[string]bool{}, DGroup: img.AutoData}
++	program.String = func(segment, offset int) (string, bool) {
++		if segment < 1 || segment > len(img.Segments) || offset < 0 || offset >= len(img.Segments[segment-1].Data) {
++			return "", false
++		}
++		v, _, found := strings.Cut(string(img.Segments[segment-1].Data[offset:]), "\x00")
++		return v, found
++	}
++	var functions []string
++	for _, s := range syms {
++		n, name := int(s.Segment), strings.TrimPrefix(s.Name, "_")
++		if n < 1 || n > len(img.Segments) {
++			continue
++		}
++		if img.Segments[n-1].Code {
++			program.Code[name] = true
++			functions = append(functions, name)
++			continue
++		}
++		if program.Data[n] == nil {
++			program.Data[n] = map[int]string{}
++		}
++		program.Data[n][int(s.Offset)] = name
++	}
++	if err := os.MkdirAll(*out, 0o750); err != nil {
++		return fail(err)
++	}
++	written, had := 0, 0
++	for _, name := range functions {
++		file := filepath.Base(name) + ".c"
++		if *sources != "" {
++			if _, err := os.Stat(filepath.Join(*sources, file)); err == nil {
++				had++
++				continue
++			}
++		}
++		export, err := os.ReadFile(filepath.Join(*from, file)) //nolint:gosec // G304: the export folder the operator names
++		if errors.Is(err, fs.ErrNotExist) {
++			continue
++		}
++		if err != nil {
++			return fail(err)
++		}
++		if err := os.WriteFile(filepath.Join(*out, file), []byte(program.Adopt(string(export), adoptFlags)), 0o644); err != nil { //nolint:gosec // G306: a source file
++			return fail(err)
++		}
++		written++
++	}
++	_, _ = fmt.Fprintf(stdout, "adopt: %d drafts written, %d with a source already\n", written, had)
++	return 0
++}
+diff --git a/cmd/reddington-x86gate/adopt_test.go b/cmd/reddington-x86gate/adopt_test.go
+new file mode 100644
+index 0000000..775fbbb
+--- /dev/null
++++ b/cmd/reddington-x86gate/adopt_test.go
+@@ -0,0 +1,52 @@
++package main
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"reddington/internal/adapters/x86/gate"
++	fx "reddington/internal/adapters/x86/x86fixture"
++)
++
++func TestAdoptDraftsTheFunctionsThatHaveNoSource(t *testing.T) {
++	dir := t.TempDir()
++	t.Chdir(dir)
++	exe := fx.NE([]fx.NESegment{{Code: true, Data: make([]byte, 0x20)}, {Data: make([]byte, 0x40)}}, nil, nil, nil)
++	exe[0x40+0x0e] = 2 // the automatic data segment
++	files := map[string][]byte{
++		"G.EXE": exe,
++		"G.SYM": fx.MapSym([]fx.SymSegment{
++			{Number: 1, Name: "_TEXT", Symbols: map[string]uint16{"_Done": 0, "_Todo": 0x10}},
++			{Number: 2, Name: "_DATA", Symbols: map[string]uint16{"_total": 0x10}},
++		}),
++		"src/Done.c": []byte("// 1:0000 MATCH flags=/Ox size=4\n"),
++		"c/Done.c":   []byte("// 1:0000\n\nvoid __cdecl16far Done(void)\n\n{\n}\n"),
++		"c/Todo.c":   []byte("// 1:0010\n\nvoid __cdecl16far Todo(void)\n\n{\n  DAT_1008_0010 = 0;\n  Done();\n}\n"),
++	}
++	for name, body := range files {
++		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o750); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(filepath.Join(dir, name), body, 0o600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	var stdout, stderr bytes.Buffer
++	c := run([]string{"adopt", "--target", "G.EXE", "--symbols", "G.SYM", "--ghidra-c", "c", "--source-dir", "src", "--out", "drafts"},
++		&stdout, &stderr, gate.ExecRunner{})
++	if c != 0 || !strings.Contains(stdout.String(), "adopt: 1 drafts written, 1 with a source already") {
++		t.Fatalf("exit %d, %q %q", c, stdout.String(), stderr.String())
++	}
++	got, err := os.ReadFile(filepath.Join(dir, "drafts", "Todo.c"))
++	want := "// 1:0010 OPEN flags=/AM /G2 /Ox /Gs\nextern int total;\nextern void __far Done();\n\n" +
++		"void __far Todo(void)\n\n{\n  total = 0;\n  Done();\n}\n"
++	if err != nil || string(got) != want {
++		t.Errorf("%v\n%q", err, got)
++	}
++	if _, err := os.Stat(filepath.Join(dir, "drafts", "Done.c")); err == nil {
++		t.Error("a function with a source was drafted again")
++	}
++}
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index 5da90b3..cc75f89 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -48,6 +48,8 @@ func run(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 			return runLibmatch(args[1:], stdout, stderr)
+ 		case "census":
+ 			return runCensus(args[1:], stdout, stderr)
++		case "adopt":
++			return runAdopt(args[1:], stdout, stderr)
+ 		case "twins":
+ 			return runTwins(args[1:], stdout, stderr)
+ 		case "similar":
+diff --git a/docs/settings.md b/docs/settings.md
+index 6744d65..988853c 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -326,6 +326,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.functions_sha256 | --functions-sha256 | flag only: a pin: it belongs to the command that verifies | empty | string | pinned SHA-256 of the function list; a different file is refused |
+ | x86gate.furthest | --furthest | REDDINGTON_X86GATE_FURTHEST | 45 | integer | search: the largest distance from the target a draft is worth searching from |
+ | x86gate.ghidra | --ghidra | REDDINGTON_X86GATE_GHIDRA | ghidra_functions.txt for map, none for scaffold | string | the function start list exported from Ghidra |
++| x86gate.ghidra_c | --ghidra-c | flag only: a per-run argument | empty | string | adopt: the folder scripts/ghidra/ExportNamedC.java wrote, a .c file per function |
+ | x86gate.header | --header | flag only: a per-run argument | empty | string | open: a file with the comment that opens the list (default: a line naming this command) |
+ | x86gate.import_lib | --import-lib | flag only: it selects what the gate resolves against | empty | list | an import library (such as LIBW.LIB) that names a 16-bit program's calls into other modules; repeat for several |
+ | x86gate.include_dir | --include-dir | flag only: it selects what the gate compiles against | empty | list | a project include directory, relative to the working tree and inside it; repeat for several |
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+new file mode 100644
+index 0000000..2b19ca1
+--- /dev/null
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -0,0 +1,231 @@
++// Package ghidrac turns the C that Ghidra's decompiler writes for a 16-bit program into a first draft a compiler of the
++// period can read. The draft states what the function seems to do; only the gate says whether it is right.
++package ghidrac
++
++import (
++	"maps"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++)
++
++// Program is what the draft needs to know of the program's symbols.
++type Program struct {
++	// Data is the public data names by segment number and offset.
++	Data map[int]map[int]string
++	// Code is the public function names.
++	Code map[string]bool
++	// DGroup is the automatic data segment's number: its data is near, every other data segment's is far.
++	DGroup int
++	// String returns the NUL-terminated text at a data address, when there is one. It may be nil.
++	String func(segment, offset int) (string, bool)
++}
++
++var (
++	header   = regexp.MustCompile(`^// ([0-9a-f]+:[0-9a-f]{4})`)
++	unused   = regexp.MustCompile(`(?m)^ *undefined2 unaff_\w+;\n`)
++	selector = regexp.MustCompile(`,unaff_[CDES]S\b`)
++	farPair  = regexp.MustCompile(`\b(\w+) = \((\w+) \*\)CONCAT22\([^,()]+,\(\w+ \*\)(0x[0-9a-f]+|[0-9]+)\);`)
++	part     = regexp.MustCompile(`\b(\w+)\._([0-9]+)_([124])_`)
++	absolute = regexp.MustCompile(`\*\((\w+) \*\)0x([0-9a-f]+)`)
++	labelled = regexp.MustCompile(`\bDAT_([0-9a-f]{4})_([0-9a-f]{4})\b`)
++	word     = regexp.MustCompile(`\b[A-Za-z_]\w*\b`)
++	warning  = regexp.MustCompile(`(?m)^ */\* WARNING.*\*/\n`)
++	text     = regexp.MustCompile(`\bs_\w*_([0-9a-f]{4})_([0-9a-f]{4})\b(?: \+ (0x[0-9a-f]+|[0-9]+)\b)?`)
++	nameless = regexp.MustCompile(`\b(?:DAT|PTR)_(?:\w+_)?([0-9a-f]{4})_[0-9a-f]{4}\b`)
++)
++
++// types are Ghidra's type names, in the types of a 16-bit compiler.
++var types = map[string]string{
++	"undefined": "unsigned char", "undefined1": "unsigned char", "undefined2": "int", "undefined4": "long",
++	"ulong": "unsigned long", "ushort": "unsigned short", "sbyte": "signed char", "longdouble": "long double",
++	"true": "1", "false": "0",
++	"byte": "unsigned char", "word": "unsigned", "dword": "unsigned long", "uint": "unsigned", "bool": "int",
++}
++
++var conventions = strings.NewReplacer("__cdecl16far", "__far", "__cdecl16near", "__near", "__stdcall16far", "__far __pascal")
++
++// at is the data name at an offset: the automatic data segment's first, then the only other segment that has one.
++func (p Program) at(offset int) string {
++	if n := p.Data[p.DGroup][offset]; n != "" {
++		return n
++	}
++	found := ""
++	for _, names := range p.Data {
++		if n := names[offset]; n != "" {
++			if found != "" {
++				return ""
++			}
++			found = n
++		}
++	}
++	return found
++}
++
++func hex(s string) int {
++	v, _ := strconv.ParseUint(s, 16, 32)
++	return int(v) //nolint:gosec // G115: at most 32 bits of an address
++}
++
++// segment is the number of the segment a selector stands for: Ghidra loads them at 0x1000 and then every 8.
++func segment(selector string) int { return (hex(selector)-0x1000)/8 + 1 }
++
++// intrinsics are the functions the compiler knows itself under /Oi: a declaration without their prototype is refused.
++var intrinsics = map[string]bool{
++	"memcpy": true, "memset": true, "memcmp": true, "_fmemcpy": true, "_fmemset": true, "_fmemcmp": true,
++	"strcpy": true, "strcat": true, "strcmp": true, "strlen": true, "abs": true, "labs": true, "sqrt": true,
++}
++
++// parts rewrites Ghidra's piece of a variable, name._offset_size_, as an element of the variable seen as that size.
++func parts(s string) string {
++	m := part.FindStringSubmatch(s)
++	offset, _ := strconv.Atoi(m[2])
++	size, _ := strconv.Atoi(m[3])
++	if offset%size != 0 {
++		return s
++	}
++	of := map[int]string{1: "char", 2: "int", 4: "long"}[size]
++	return "((" + of + " *)&" + m[1] + ")[" + strconv.Itoa(offset/size) + "]"
++}
++
++// farPointers gives a local its far pointer type where Ghidra assembles it from a selector and an offset into a 32-bit
++// number. The data at the offset is named when only one segment names it.
++func (p Program) farPointers(body string) string {
++	for _, m := range farPair.FindAllStringSubmatch(body, -1) {
++		offset, _ := strconv.ParseInt(m[3], 0, 32)
++		value := m[3]
++		if n := p.at(int(offset)); n != "" {
++			value = "&" + n
++		}
++		body = strings.ReplaceAll(body, m[0], m[1]+" = ("+m[2]+" __far *)"+value+";")
++		declared := regexp.MustCompile(`(?m)^( +)(?:undefined4|long) ` + regexp.QuoteMeta(m[1]) + `;$`)
++		body = declared.ReplaceAllString(body, "${1}"+m[2]+" __far *"+m[1]+";")
++	}
++	return body
++}
++
++// Adopt returns the draft of one function's export, under a header naming flags.
++func (p Program) Adopt(export, flags string) string {
++	address := ""
++	if m := header.FindStringSubmatch(export); m != nil {
++		address = m[1]
++		_, export, _ = strings.Cut(export, "\n")
++	}
++	body := strings.TrimLeft(warning.ReplaceAllString(conventions.Replace(unused.ReplaceAllString(export, "")), ""), "\n")
++	body = selector.ReplaceAllString(body, "")
++	body = part.ReplaceAllStringFunc(body, parts)
++	body = p.farPointers(body)
++	body = text.ReplaceAllStringFunc(body, func(s string) string {
++		m := text.FindStringSubmatch(s)
++		more, _ := strconv.ParseInt(m[3], 0, 32)
++		if p.String != nil {
++			if v, ok := p.String(segment(m[1]), hex(m[2])+int(more)); ok {
++				return cString(v)
++			}
++		}
++		return s
++	})
++	body = labelled.ReplaceAllStringFunc(body, func(s string) string {
++		m := labelled.FindStringSubmatch(s)
++		if n := p.Data[segment(m[1])][hex(m[2])]; n != "" {
++			return n
++		}
++		return s
++	})
++	body = absolute.ReplaceAllStringFunc(body, func(s string) string {
++		m := absolute.FindStringSubmatch(s)
++		if n := p.at(hex(m[2])); n != "" {
++			return "*(" + m[1] + " *)&" + n
++		}
++		return s
++	})
++	data := map[string]int{}
++	for segment, names := range p.Data {
++		for _, n := range names {
++			data[n] = segment
++		}
++	}
++	// A name whose address is taken and converted is an array of what it was converted to; one read as an int is an int.
++	arrays := map[string]string{}
++	for n := range data {
++		q := regexp.QuoteMeta(n)
++		body = regexp.MustCompile(`\*\(int \*\)&`+q+`\b`).ReplaceAllString(body, n)
++		// An array only when the address is all that is ever taken of it: not read through, and never named bare.
++		cast := regexp.MustCompile(`(^|[^*\w])\((\w+) \*\)&` + q + `\b`)
++		every := regexp.MustCompile(`\b` + q + `\b`)
++		if m := cast.FindAllStringSubmatch(body, -1); len(m) > 0 && len(m) == len(every.FindAllString(body, -1)) {
++			arrays[n] = m[0][2]
++			body = cast.ReplaceAllString(body, "${1}(${2} *)"+n)
++		}
++	}
++	// Ghidra writes _name for a wider access than the name's own type.
++	body = word.ReplaceAllStringFunc(body, func(w string) string {
++		if n, wide := strings.CutPrefix(w, "_"); wide {
++			if _, ok := data[n]; ok {
++				return "*(long *)&" + n
++			}
++		}
++		return w
++	})
++	body = word.ReplaceAllStringFunc(body, func(w string) string {
++		if t, ok := types[w]; ok {
++			return t
++		}
++		return w
++	})
++	used := map[string]bool{}
++	for _, w := range word.FindAllString(body, -1) {
++		used[w] = true
++	}
++	self := ""
++	if head, _, ok := strings.Cut(body, "("); ok {
++		if f := word.FindAllString(head, -1); len(f) > 0 {
++			self = f[len(f)-1]
++		}
++	}
++	var externs, statics, calls []string
++	for _, m := range nameless.FindAllStringSubmatch(body, -1) {
++		far := "__far "
++		if segment(m[1]) == p.DGroup {
++			far = ""
++		}
++		if line := "static int " + far + m[0] + ";"; !slices.Contains(statics, line) {
++			statics = append(statics, line)
++		}
++	}
++	for _, n := range slices.Sorted(maps.Keys(used)) {
++		if segment, ok := data[n]; ok {
++			far := "__far "
++			if segment == p.DGroup {
++				far = ""
++			}
++			if t, ok := arrays[n]; ok {
++				if to, known := types[t]; known {
++					t = to
++				}
++				externs = append(externs, "extern "+t+" "+far+n+"[];")
++			} else {
++				externs = append(externs, "extern int "+far+n+";")
++			}
++		} else if p.Code[n] && n != self && !intrinsics[n] {
++			result := "int"
++			alone := regexp.MustCompile(`(?m)^\s*` + regexp.QuoteMeta(n) + `\(`)
++			if len(alone.FindAllString(body, -1)) == len(regexp.MustCompile(`\b`+regexp.QuoteMeta(n)+`\(`).FindAllString(body, -1)) {
++				result = "void"
++			}
++			calls = append(calls, "extern "+result+" __far "+n+"();")
++		}
++	}
++	head := "// " + address + " OPEN flags=" + flags + "\n"
++	if all := slices.Concat(externs, statics, calls); len(all) > 0 {
++		head += strings.Join(all, "\n") + "\n\n"
++	}
++	return head + body
++}
++
++// cString writes text as a C string literal.
++func cString(s string) string {
++	q := strconv.QuoteToASCII(s)
++	return strings.ReplaceAll(q, `\x`, `" "\x`)
++}
+diff --git a/internal/adapters/x86/ghidrac/ghidrac_test.go b/internal/adapters/x86/ghidrac/ghidrac_test.go
+new file mode 100644
+index 0000000..90dd07b
+--- /dev/null
++++ b/internal/adapters/x86/ghidrac/ghidrac_test.go
+@@ -0,0 +1,205 @@
++package ghidrac
++
++import "testing"
++
++// Made-up names and addresses, in the shape Ghidra writes a 16-bit function.
++const export = `// 1:0010
++
++undefined2 __cdecl16far Pick(int param_1)
++
++{
++  undefined2 uVar1;
++  undefined2 unaff_SS;
++  byte *pbVar2;
++  
++  uVar1 = Roll(8);
++  pbVar2 = (undefined1 *)&Table + param_1;
++  *(int *)0x44 = *(int *)0x44 + 1;
++  DAT_1010_0046 = vLimit;
++  if (*(int *)&Plane == 1) {
++    Show();
++  }
++  return uVar1;
++}
++`
++
++func TestAdoptNamesAddressesAndDeclaresWhatTheFunctionUses(t *testing.T) {
++	p := Program{
++		// segment 2 is far data and segment 3 is the automatic data segment
++		Data:   map[int]map[int]string{2: {0x10: "Table", 0x44: "Count"}, 3: {0x46: "Last", 0x20: "Plane", 0x30: "vLimit"}},
++		Code:   map[string]bool{"Pick": true, "Roll": true, "Show": true},
++		DGroup: 3,
++	}
++	got := p.Adopt(export, "/Ox")
++	want := `// 1:0010 OPEN flags=/Ox
++extern int __far Count;
++extern int Last;
++extern int Plane;
++extern unsigned char __far Table[];
++extern int vLimit;
++extern int __far Roll();
++extern void __far Show();
++
++int __far Pick(int param_1)
++
++{
++  int uVar1;
++  unsigned char *pbVar2;
++  
++  uVar1 = Roll(8);
++  pbVar2 = (unsigned char *)Table + param_1;
++  Count = Count + 1;
++  Last = vLimit;
++  if (Plane == 1) {
++    Show();
++  }
++  return uVar1;
++}
++`
++	if got != want {
++		t.Errorf("%s", got)
++	}
++}
++
++const odd = `// 1:0010
++
++
++/* WARNING: Removing unreachable block (ram,0x1000) */
++
++void __cdecl16far Pick(void)
++
++{
++  ulong uVar1;
++  sbyte sVar2;
++  
++  uVar1 = true;
++  sVar2 = false;
++  _Count = uVar1;
++  DAT_1010_0050 = DAT_1008_0052;
++  Show(s_made_up_1008_0020,s_made_up_1008_0020 + 5);
++  Pick();
++  return;
++}
++`
++
++func TestAdoptFillsInWhatTheExportLeavesUnnamed(t *testing.T) {
++	p := Program{
++		Data:   map[int]map[int]string{2: {0x10: "Count"}},
++		Code:   map[string]bool{"Pick": true, "Show": true},
++		DGroup: 3,
++		String: func(segment, offset int) (string, bool) {
++			if segment != 2 {
++				return "", false
++			}
++			return "made \"up\"\n"[offset-0x20:], true
++		},
++	}
++	got := p.Adopt(odd, "/Ox")
++	want := `// 1:0010 OPEN flags=/Ox
++extern int __far Count;
++static int DAT_1010_0050;
++static int __far DAT_1008_0052;
++extern void __far Show();
++
++void __far Pick(void)
++
++{
++  unsigned long uVar1;
++  signed char sVar2;
++  
++  uVar1 = 1;
++  sVar2 = 0;
++  *(long *)&Count = uVar1;
++  DAT_1010_0050 = DAT_1008_0052;
++  Show("made \"up\"\n","\"up\"\n");
++  Pick();
++  return;
++}
++`
++	if got != want {
++		t.Errorf("%s", got)
++	}
++}
++
++const shapes = `// 1:0010
++
++void __cdecl16far Pick(void)
++
++{
++  long local_6;
++  int local_8 [2];
++  
++  local_6._2_2_ = local_6._0_2_;
++  Count = *(int *)&Count + 1;
++  *(undefined1 *)&Count = 0;
++  Far(&local_6,unaff_SS,unaff_CS,local_8);
++  memcpy(local_8,&Table,4);
++  return;
++}
++`
++
++func TestAdoptKeepsTheDraftCompilable(t *testing.T) {
++	p := Program{Data: map[int]map[int]string{2: {0x10: "Count", 0x20: "Table"}},
++		Code: map[string]bool{"Pick": true, "Far": true, "memcpy": true}, DGroup: 3}
++	got := p.Adopt(shapes, "/Ox")
++	want := `// 1:0010 OPEN flags=/Ox
++extern int __far Count;
++extern int __far Table;
++extern void __far Far();
++
++void __far Pick(void)
++
++{
++  long local_6;
++  int local_8 [2];
++  
++  ((int *)&local_6)[1] = ((int *)&local_6)[0];
++  Count = Count + 1;
++  *(unsigned char *)&Count = 0;
++  Far(&local_6,local_8);
++  memcpy(local_8,&Table,4);
++  return;
++}
++`
++	if got != want {
++		t.Errorf("%s", got)
++	}
++}
++
++const pointers = `// 1:0010
++
++void __cdecl16far Pick(void)
++
++{
++  undefined4 local_8;
++  undefined4 local_c;
++  
++  local_8 = (int *)CONCAT22(DAT_1010_0050,(int *)0x10);
++  local_c = (undefined1 *)CONCAT22(DAT_1010_0050,(undefined1 *)0x999);
++  *local_8 = *local_c;
++  return;
++}
++`
++
++func TestAdoptMakesFarPointersOfSelectorAndOffsetPairs(t *testing.T) {
++	p := Program{Data: map[int]map[int]string{2: {0x10: "Table"}}, Code: map[string]bool{"Pick": true}, DGroup: 3}
++	got := p.Adopt(pointers, "/Ox")
++	want := `// 1:0010 OPEN flags=/Ox
++extern int __far Table;
++
++void __far Pick(void)
++
++{
++  int __far *local_8;
++  unsigned char __far *local_c;
++  
++  local_8 = (int __far *)&Table;
++  local_c = (unsigned char __far *)0x999;
++  *local_8 = *local_c;
++  return;
++}
++`
++	if got != want {
++		t.Errorf("%s", got)
++	}
++}
+diff --git a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+index d93c09e..6a4a155 100644
+--- a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
++++ b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+@@ -28,6 +28,7 @@ section the first time you use a command in a session.
+ | read a Borland type descriptor | `typeinfo` |
+ | match getters, setters, wrappers, constructors and destructors | `rounds` (`seeds` writes one round of it) |
+ | match code that equals a matched function except for addresses | `twins` |
++| draft a 16-bit program's unwritten functions from Ghidra's C | `adopt` |
+ | find the matched source to learn from | `similar` |
+ | get a first source for any other function | `draft` |
+ | find handwritten functions and write their assembler sources | `asm` |
+diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
+index 45fa34c..5541d54 100644
+--- a/internal/settings/catalog_x86gate.go
++++ b/internal/settings/catalog_x86gate.go
+@@ -220,6 +220,9 @@ var (
+ 	// X86OpenDrafted lists only the functions that have a source.
+ 	X86OpenDrafted = define(Spec{Key: "x86gate.open_drafted", Command: "reddington-x86gate", Flag: "drafted", Kind: KindBool,
+ 		FlagOnly: "a per-run mode", Help: "open: a 16-bit program: list only the functions that have a source already, with its header's switches"})
++	// X86GhidraC is the folder of a decompiler's export.
++	X86GhidraC = define(Spec{Key: "x86gate.ghidra_c", Command: "reddington-x86gate", Flag: "ghidra-c", FlagOnly: "a per-run argument",
++		Help: "adopt: the folder scripts/ghidra/ExportNamedC.java wrote, a .c file per function"})
+ 	// X86Refresh refreshes a scaffolded project.
+ 	X86Refresh = define(Spec{Key: "x86gate.refresh", Command: "reddington-x86gate", Flag: "refresh", FlagOnly: "a per-run argument",
+ 		Help: "a scaffolded project: write the template's own files again from its record"})
+diff --git a/scripts/ghidra/ExportNamedC.java b/scripts/ghidra/ExportNamedC.java
+new file mode 100644
+index 0000000..6abc6ea
+--- /dev/null
++++ b/scripts/ghidra/ExportNamedC.java
+@@ -0,0 +1,88 @@
++// Names the functions and globals of a 16-bit program from its .SYM file and writes each function's decompiled C to a
++// file, for `reddington-x86gate adopt --ghidra-c`. Arguments: the .SYM file and the output folder, which must exist.
++// Usage: analyzeHeadless PROJECTDIR NAME -import GAME.EXE -scriptPath scripts/ghidra -postScript ExportNamedC.java GAME.SYM OUT
++// @category Reddington
++import ghidra.app.decompiler.DecompInterface;
++import ghidra.app.decompiler.DecompileResults;
++import ghidra.app.script.GhidraScript;
++import ghidra.program.model.address.Address;
++import ghidra.program.model.listing.Function;
++import ghidra.program.model.mem.MemoryBlock;
++import ghidra.program.model.symbol.SourceType;
++import java.io.PrintWriter;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.ArrayList;
++import java.util.List;
++
++public class ExportNamedC extends GhidraScript {
++    @Override
++    public void run() throws Exception {
++        String[] args = getScriptArgs();
++        List<MemoryBlock> blocks = new ArrayList<>();
++        for (MemoryBlock b : currentProgram.getMemory().getBlocks()) {
++            println("block " + b.getName() + " " + b.getStart() + " " + b.getSize());
++            blocks.add(b);
++        }
++        List<String[]> code = new ArrayList<>();
++        for (String[] f : symbols(Files.readAllBytes(Path.of(args[0])))) {
++            int seg = Integer.parseInt(f[0]);
++            if (seg < 1 || seg > blocks.size()) {
++                continue;
++            }
++            Address at = blocks.get(seg - 1).getStart().add(Integer.parseInt(f[1]));
++            String name = f[2].startsWith("_") ? f[2].substring(1) : f[2];
++            if (blocks.get(seg - 1).isExecute()) {
++                Function fn = getFunctionAt(at);
++                if (fn == null) {
++                    disassemble(at);
++                    fn = createFunction(at, name);
++                }
++                if (fn != null) {
++                    fn.setName(name, SourceType.USER_DEFINED);
++                    code.add(new String[] {f[0], f[1], name});
++                }
++            } else {
++                createLabel(at, name, true, SourceType.USER_DEFINED);
++            }
++        }
++        DecompInterface decompiler = new DecompInterface();
++        decompiler.openProgram(currentProgram);
++        int written = 0;
++        for (String[] c : code) {
++            Address at = blocks.get(Integer.parseInt(c[0]) - 1).getStart().add(Integer.parseInt(c[1]));
++            DecompileResults result = decompiler.decompileFunction(getFunctionAt(at), 60, monitor);
++            if (!result.decompileCompleted()) {
++                continue;
++            }
++            try (PrintWriter out = new PrintWriter(Path.of(args[1], c[2] + ".c").toFile())) {
++                out.printf("// %s:%04x%n", Integer.toHexString(Integer.parseInt(c[0])), Integer.parseInt(c[1]));
++                out.print(result.getDecompiledFunction().getC());
++            }
++            written++;
++        }
++        println("wrote " + written + " of " + code.size() + " functions");
++    }
++
++    private static int word(byte[] b, int at) {
++        return (b[at] & 0xff) | (b[at + 1] & 0xff) << 8;
++    }
++
++    // Each entry is {segment, offset, name}. A .SYM file chains its segment definitions by paragraph.
++    private static List<String[]> symbols(byte[] b) {
++        List<String[]> out = new ArrayList<>();
++        int count = word(b, 10);
++        int at = word(b, 12) * 16;
++        for (int s = 0; s < count && at != 0; s++) {
++            String number = Integer.toString(word(b, at + 6));
++            int table = at + word(b, at + 4);
++            for (int i = 0; i < word(b, at + 2); i++) {
++                int p = at + word(b, table + 2 * i);
++                String name = new String(b, p + 3, b[p + 2] & 0xff, java.nio.charset.StandardCharsets.ISO_8859_1);
++                out.add(new String[] {number, Integer.toString(word(b, p)), name});
++            }
++            at = word(b, at) * 16;
++        }
++        return out;
++    }
++}
+-- 
+2.43.0
+

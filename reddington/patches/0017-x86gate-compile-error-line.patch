@@ -1,0 +1,64 @@
+From 379b6b832efb248ca559bd2dbe82796588e076c8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:08:45 +0000
+Subject: [PATCH] x86gate: a compile failure names the compiler's first error,
+ not its banner
+
+---
+ internal/adapters/x86/gate/compileerror_test.go | 15 +++++++++++++++
+ internal/adapters/x86/gate/types.go             | 12 +++++++++++-
+ 2 files changed, 26 insertions(+), 1 deletion(-)
+ create mode 100644 internal/adapters/x86/gate/compileerror_test.go
+
+diff --git a/internal/adapters/x86/gate/compileerror_test.go b/internal/adapters/x86/gate/compileerror_test.go
+new file mode 100644
+index 0000000..9c27622
+--- /dev/null
++++ b/internal/adapters/x86/gate/compileerror_test.go
+@@ -0,0 +1,15 @@
++package gate
++
++import (
++	"errors"
++	"strings"
++	"testing"
++)
++
++func TestACompileErrorNamesTheCompilersFirstError(t *testing.T) {
++	e := &CompileError{Err: errors.New("exit status 2"), Output: "Made-up Compiler Version 1\r\nCopyright\r\n\r\n" +
++		"a.c\r\na.c(3) : error C2065: 'x' : undeclared identifier\r\na.c(4) : error C2000: later\r\n"}
++	if got := e.Error(); !strings.HasSuffix(got, "a.c(3) : error C2065: 'x' : undeclared identifier") {
++		t.Error(got)
++	}
++}
+diff --git a/internal/adapters/x86/gate/types.go b/internal/adapters/x86/gate/types.go
+index 8b0d2e6..a560f3f 100644
+--- a/internal/adapters/x86/gate/types.go
++++ b/internal/adapters/x86/gate/types.go
+@@ -130,12 +130,22 @@ type CompileError struct {
+ }
+ 
+ func (e *CompileError) Error() string {
+-	return fmt.Sprintf("compile failed: %v: %s", e.Err, firstLine(e.Output))
++	return fmt.Sprintf("compile failed: %v: %s", e.Err, firstError(e.Output))
+ }
+ 
+ // Unwrap returns the underlying fault.
+ func (e *CompileError) Unwrap() error { return e.Err }
+ 
++// firstError is the first line that reports an error, since a compiler's first line is often only its banner.
++func firstError(s string) string {
++	for _, l := range strings.Split(s, "\n") {
++		if strings.Contains(l, "error ") {
++			return strings.TrimSpace(l)
++		}
++	}
++	return firstLine(s)
++}
++
+ func firstLine(s string) string {
+ 	for _, l := range strings.Split(s, "\n") {
+ 		if l = strings.TrimSpace(l); l != "" {
+-- 
+2.43.0
+
