@@ -12,7 +12,7 @@ int __far IsItHole(int x, int y)
 
     if (IsValidA(x, y)) {
         if (TERRAINset == 0) {
-            return MapA[x][0] == 0x50;
+            return MapA[x][y] == 0x50;
         } else if ((tile = MapA[x][y]) < 0x80) {
             return 0;
         }
