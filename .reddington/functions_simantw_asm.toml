@@ -287,3 +287,19 @@ source = "src/simantw/asm/UnpackSetBuf.asm"
 address = "7:a79a"
 size = 22
 flags = "/Mx"
+
+[[function]]
+name = "PlotLine"
+symbol = "_PlotLine"
+source = "src/simantw/asm/PlotLine.asm"
+address = "4:6fbe"
+size = 489
+flags = "/Mx"
+
+[[function]]
+name = "PlotMonoLine"
+symbol = "_PlotMonoLine"
+source = "src/simantw/asm/PlotMonoLine.asm"
+address = "4:71a7"
+size = 431
+flags = "/Mx"

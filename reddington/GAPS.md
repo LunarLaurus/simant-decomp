@@ -310,3 +310,11 @@ call that was not one.
   reverses upstream's choice to refuse that case (its test is changed): the object is cast to the member's class.
 - Not done: the divide-by-2 cases refused with `ADC`. An `shr; adc` probe gives the same refusal, but the idiom the
   report means is not known. The bytes of one case are needed.
+
+## A forward jump in a MASM object was masked
+
+- Patch 0042: the gate resolves a jump fixed up against the function's own code. `PlotLine` and `PlotMonoLine` read
+  `SAME`. Its test fails without it.
+- `asm16` can also write a compiled C function out as assembly that reads `SAME` (the bitmap converters do). Such a
+  source is not a match: they are C (`enter`, the compiler's signed division) and stay open.
+
