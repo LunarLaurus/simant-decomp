@@ -5216,3 +5216,11 @@ source = "src/simantw/GetNewMode.c"
 address = "7:0910"
 size = 192
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "InitSow"
+symbol = "_InitSow"
+source = "src/simantw/InitSow.c"
+address = "7:3ef8"
+size = 146
+flags = "/AM /G2 /Ox /Gs"
