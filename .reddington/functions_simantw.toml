@@ -5486,3 +5486,11 @@ source = "src/simantw/DigTileB.c"
 address = "5:1fe4"
 size = 505
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "DigMyTile"
+symbol = "_DigMyTile"
+source = "src/simantw/DigMyTile.c"
+address = "5:1914"
+size = 498
+flags = "/AM /G2 /Ox /Gs"
