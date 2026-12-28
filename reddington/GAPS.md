@@ -32,7 +32,7 @@ Also waiting on patch 0001, in `reddington/pending/`, each `SAME` with the patch
 - Patch: `reddington/patches/0002-inline-asm-for-listed-sources.patch` (applies after 0001). A list entry with
   `inline_asm = true` lets that source alone hold an assembly block; `_emit`, `.byte`, `naked` and `__based` stay refused.
 - The maintainer's rule: assembly where the program's function was assembly, never to force a match.
-- Waiting on it: the sources in `reddington/pending/` (`SRand1` to `SRand256`, `XFlipLong`, `BlockMove`). The patched
+- Waiting on it: the sources in `reddington/pending/` (`SRand1` to `SRand256`, `BlockMove`). The patched
   gate prints `SAME` for each, for example `SAME 35 bytes at 5:158a (resolved 0, masked 0); 2 references to the module's
   own uninitialised data` for `SRand1`. They are not counted. To take one in: rename it to `src/simantw/<Name>.c` and add
   its list entry with `inline_asm = true`.

@@ -164,7 +164,7 @@ generator in `tools/`: entries were added by hand in its format.
   - `win_SortRect` needs `/Oa` (or `/Ow`) beside `/Ox`: found by a switch sweep.
   - `win_RectVOutline` and `win_RectHOutline` reach the exe's bytes only when the stack byte of edge flags is changed
     through a pointer to it (a guess at the original form).
-- Some functions were written in assembly: `SRand1` to `SRand256`, `XFlipLong` and `BlockMove` are `SAME` with a
+- Some functions were written in assembly: `SRand1` to `SRand256` and `BlockMove` are `SAME` with a
   patched gate and wait in `reddington/pending/`; `UnpackSetBuf`, `invert`, `FlipWord`, `FlipLong`, `MemRChr`,
   `ClearBuffer` and `DoInt3` look like MASM files (see `reddington/GAPS.md`).
 - Open, first difference. Switch sweeps of 2026-12-25: `win_RectFillOutline` with `/Ow /Oe /Oz /Op /Oi /Os /Ot /Oa`,
@@ -261,3 +261,4 @@ read 16-bit programs; on the current list it finds nothing left to copy.
   `basedon` drafts from the closest matched source, `search --draft-dir` crosses them.
   44 unfinished sources also hold strictly nearer attempts found by the search.
 - 2026-12-28, later: 654 with the patched gate, 599 with the released one, on a series of 34 patches.
+- 2026-12-28: `XFlipLong` was held as assembly. Plain C reads `SAME` under the released gate, so it is now counted.
