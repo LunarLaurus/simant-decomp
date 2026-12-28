@@ -1,6 +1,5 @@
-// 7:b442 OPEN flags=/AM /G2 /Ox /Gs
-// OPEN: 114 bytes, the program 111: it keeps the table address in ax. Tried the table as char[][6] and records, an index local and pointer forms.
-// DISTANCE order=3 size=3 slots=0 regs_local=0 regs_eval=4 bytes=63 (patch 0005)
+// 7:b442 MATCH flags=/AM /G2 /Ox /Gs size=111
+// Draw in the colours of the object's record, or of its highlight record when it is lit.
 /* The object's colour record; only these members are read here. */
 struct object {
     // STAND-IN: char[0x24], the members before the flags are unknown
@@ -18,7 +17,10 @@ static char __far *entry;
 
 void __far win_SetColorFromObj(struct object __far *object)
 {
-    entry = win_colors[(object->flags & 4) ? object->hotColor : object->color];
+    if (object->flags & 4)
+        entry = win_colors[object->hotColor];
+    else
+        entry = win_colors[object->color];
     if (!(displayType & 1))
         GSetAttrib(entry[0] * 0x101, entry[2] * 0x101, entry[0] * 0x101);
     else

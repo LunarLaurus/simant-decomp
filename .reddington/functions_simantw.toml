@@ -5240,3 +5240,11 @@ source = "src/simantw/SGSRand.c"
 address = "5:14cc"
 size = 57
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "win_SetColorFromObj"
+symbol = "_win_SetColorFromObj"
+source = "src/simantw/win_SetColorFromObj.c"
+address = "7:b442"
+size = 111
+flags = "/AM /G2 /Ox /Gs"
