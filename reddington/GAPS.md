@@ -362,12 +362,17 @@ SAME on the patched gate only (the released gate has the DS gap), so both count:
 C 7.0 loads first the operand of a commutative expression whose global is declared first. `EggBalloons` was two bytes
 off until `editWidth` was declared before `MapPnt`. Patch 0052 adds the search rewrite `move-global`.
 
-## Functions that look like inline assembly (no patch)
+## The four tile copiers: assembly, but not MASM 5.10 and not inline (no patch)
 
 `XferTileColor`, `XferLifeTileColor`, `XferTileMono` and `XferLifeTileMono` are written by hand (`pusha`, DS saved by
-hand, segment steps through `__AHINCR`). As assembly they agree with the program except for `add ax,imm8`: MASM 5.10
-writes `05 iw`, the program has `83 C0 ib`, which C 7.0 writes. So they were very likely `__asm` blocks in C. This
-project does not allow inline assembly, so they stay OPEN with the assembly attempt kept.
+hand, segment steps through `__AHINCR`). As assembly under MASM 5.10 they differ only in `add ax,imm8`: it writes
+`05 iw`, the program has `83 C0 ib`.
+
+C 7.0's inline assembler writes `83 C0 ib`, so they were tried as `__asm` blocks (the maintainer allowed that for these
+four, with `inline_asm = true`). `XferTileColor` then has `push di` and `push si` around the block, which the program
+does not have: C 7.0 saves both when a block changes them. So the program's source was very likely an assembly file for
+an assembler that picks the short form, such as MASM 6 (a guess, not tested). They stay OPEN with the MASM 5.10
+attempt. Needed: that assembler and a Reddington profile for it.
 
 ## An unmatched source could not declare a based extern (patch 0053)
 

@@ -1,6 +1,6 @@
 ; 4:49b7 OPEN flags=/Mx
 ; OPEN: DIFFERENT at the first "add ax,imm": MASM 5.10 writes the accumulator form (05), the program has 83 C0.
-; OPEN: C 7.0 writes 83 C0, so the program's source was very likely C with __asm blocks, which this project does not use.
+; OPEN: not C __asm: C 7.0 would push SI and DI. Very likely a later assembler, such as MASM 6 (not tested).
 ; DISTANCE order=0 size=0 slots=0 regs_local=0 regs_eval=0 bytes=6 (patch 0005)
 .286
 .MODEL MEDIUM
