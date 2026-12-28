@@ -5502,3 +5502,19 @@ source = "src/simantw/CreateNewHole.c"
 address = "5:171a"
 size = 506
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "CopyName"
+symbol = "_CopyName"
+source = "src/simantw/CopyName.c"
+address = "4:7438"
+size = 78
+flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "WindowsMemCpy"
+symbol = "_WindowsMemCpy"
+source = "src/simantw/WindowsMemCpy.c"
+address = "2:150e"
+size = 81
+flags = "/AM /G2 /Ox /Gs"
