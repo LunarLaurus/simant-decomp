@@ -384,3 +384,12 @@ source. A listed source still needs `based_externs`.
 
 Two functions matched only once the count they are given was copied to a local first. The rewrite `copy-parameter`
 makes that change in search.
+
+## A named value was not reused inside the `if` it was named for (patch 0055)
+
+`name-value` gave an expression a variable and replaced later reads in the same line or list, not those in the arms
+of the statement. C 7.0 compiles `v = table[x][y]; if (v > best) best = v;` differently from two reads: the single
+read decides which segment goes in DS. That form matched `GetExitDirB` and `GetExitDirR` (found by hand).
+
+Known limit, not patched: `search` can score an attempt nearer after `drop-statement` has removed real code (seen on
+an empty loop body). Read a nearest attempt before keeping it.

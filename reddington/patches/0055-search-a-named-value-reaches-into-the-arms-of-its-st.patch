@@ -1,0 +1,80 @@
+From f070c55dce17070d5ad6dc9a3f59840007af9ac6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 16:17:28 +0000
+Subject: [PATCH] search: a named value reaches into the arms of its statement
+
+---
+ internal/permute/rewrites.go      | 19 +++++++++++++++++++
+ internal/permute/rewrites_test.go | 24 ++++++++++++++++++++++++
+ 2 files changed, 43 insertions(+)
+
+diff --git a/internal/permute/rewrites.go b/internal/permute/rewrites.go
+index 350f438..4f64a34 100644
+--- a/internal/permute/rewrites.go
++++ b/internal/permute/rewrites.go
+@@ -430,11 +430,30 @@ func nameValue(c *change) bool {
+ 			}
+ 		}
+ 	}
++	if c.one(2) { // and under the statement: what a condition reads, its arms often read again
++		st := s.in.stmt()
++		for _, l := range []*[]*csrc.Stmt{&st.Body, &st.Else} {
++			replaceRead(l, e, n)
++		}
++	}
+ 	s.in.insert(0, assign(n, e))
+ 	c.declare(ty, n)
+ 	return true
+ }
+ 
++// replaceRead puts the variable n wherever the statements of l, or those inside them, read e.
++func replaceRead(l *[]*csrc.Stmt, e *csrc.Expr, n string) {
++	for i, st := range *l {
++		for _, t := range slots(place{l, i}) {
++			if !t.stored && (*t.at).Equal(e) {
++				*t.at = csrc.N(n)
++			}
++		}
++		replaceRead(&st.Body, e, n)
++		replaceRead(&st.Else, e, n)
++	}
++}
++
+ func swapStatements(c *change) bool {
+ 	p, ok := c.pick(c.places(), func(p place) bool {
+ 		n := p.next()
+diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
+index 06d41df..3bba498 100644
+--- a/internal/permute/rewrites_test.go
++++ b/internal/permute/rewrites_test.go
+@@ -339,3 +339,27 @@ func TestTheOtherWaysToSayAStep(t *testing.T) {
+ 		t.Errorf("a step moved into a loop: %s", x.f.String())
+ 	}
+ }
++
++// A value that a condition reads is often read again under it: one variable holds it for both.
++func TestNameValueReachesIntoTheArmsOfTheStatement(t *testing.T) {
++	wrap := func(b string) string { return head + "int fn_00401000(int a, S1 *p) { " + b + " }" }
++	from := parsed(t, wrap("if (p->f4 > a) { g_00410000 = p->f4; } else { g_00410004 = p->f4; } return 0;"))
++	want := parsed(t, wrap("int v0; v0 = p->f4; if (v0 > a) { g_00410000 = v0; } else { g_00410004 = v0; } return 0;")).String()
++	var w rewrite
++	for _, x := range table {
++		if x.name == "name-value" {
++			w = x
++		}
++	}
++	r := rand.New(rand.NewSource(1))
++	for i := 0; i < 400; i++ {
++		x := &change{f: from.Clone(), r: r}
++		if w.tree(x) {
++			tidy(x.f)
++			if x.f.String() == want {
++				return
++			}
++		}
++	}
++	t.Errorf("name-value never made\n%s\nof\n%s", want, from)
++}
+-- 
+2.43.0
+
