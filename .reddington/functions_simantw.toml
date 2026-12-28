@@ -5232,3 +5232,11 @@ source = "src/simantw/DoSmells.c"
 address = "6:02fa"
 size = 79
 flags = "/AM /G2 /Ox /Gs"
+
+[[function]]
+name = "SGSRand"
+symbol = "_SGSRand"
+source = "src/simantw/SGSRand.c"
+address = "5:14cc"
+size = 57
+flags = "/AM /G2 /Ox /Gs"
