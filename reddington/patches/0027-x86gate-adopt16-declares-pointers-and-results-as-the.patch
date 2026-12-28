@@ -1,0 +1,119 @@
+From 0df0335f8cb4ab3f7f40818d43905c2e503299d9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:30:47 +0000
+Subject: [PATCH] x86gate: adopt16 declares pointers and results as they are
+ used
+
+---
+ internal/adapters/x86/ghidrac/ghidrac.go      | 22 +++++++++++---
+ internal/adapters/x86/ghidrac/ghidrac_test.go | 29 +++++++++++++++++++
+ 2 files changed, 47 insertions(+), 4 deletions(-)
+
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+index 6e19245..8fa3a42 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac.go
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -91,6 +91,7 @@ var (
+ 	call     = regexp.MustCompile(`\b([A-Z][A-Z0-9_]+)\(`)
+ 	codeVar  = regexp.MustCompile(`(?m)^( +)code \*(\w+);$`)
+ 	stacked  = regexp.MustCompile(`\(\(long\)\(unaff_SS\) << 16 \| \(unsigned\)\(([^()]+)\)\)`)
++	loaded   = regexp.MustCompile(`(?m)^ *unaff_[CDES]S = [^;]*;\n`)
+ 	register = regexp.MustCompile(`\bunaff_[CDES]S\b`)
+ 	farBuilt = regexp.MustCompile(`(?m)\b(\w+) = \(([\w ]+?) \*\)CONCAT22\(`)
+ 	part     = regexp.MustCompile(`\b(\w+)\._([0-9]+)_([124])_`)
+@@ -219,7 +220,8 @@ func (p Program) Adopt(export, flags string) string {
+ 		_, export, _ = strings.Cut(export, "\n")
+ 	}
+ 	body := strings.TrimLeft(warning.ReplaceAllString(conventions.Replace(unused.ReplaceAllString(export, "")), ""), "\n")
+-	body = selector.ReplaceAllString(body, "")
++	// What loads a segment register has no C.
++	body = loaded.ReplaceAllString(selector.ReplaceAllString(body, ""), "")
+ 	body = part.ReplaceAllStringFunc(body, parts)
+ 	body = builtPointers(p.farPointers(body))
+ 	body = text.ReplaceAllStringFunc(body, func(s string) string {
+@@ -333,7 +335,11 @@ func (p Program) Adopt(export, flags string) string {
+ 		if segment(m[1]) == p.DGroup {
+ 			far = ""
+ 		}
+-		if line := "static int " + far + m[0] + ";"; !slices.Contains(statics, line) {
++		name := far + m[0]
++		if dereferenced(body, m[0]) {
++			name = far + "*" + m[0]
++		}
++		if line := "static int " + name + ";"; !slices.Contains(statics, line) {
+ 			statics = append(statics, line)
+ 		}
+ 	}
+@@ -369,7 +375,9 @@ func (p Program) Adopt(export, flags string) string {
+ 			if segment == p.DGroup {
+ 				far = ""
+ 			}
+-			if t, ok := arrays[n]; ok {
++			if strings.Contains(body, "(*"+n+")(") {
++				externs = append(externs, "extern void (__far *"+far+n+")();")
++			} else if t, ok := arrays[n]; ok {
+ 				if to, known := types[t]; known {
+ 					t = to
+ 				}
+@@ -379,7 +387,8 @@ func (p Program) Adopt(export, flags string) string {
+ 			}
+ 		} else if p.Code[n] && n != self && !intrinsics[n] {
+ 			result := "int"
+-			alone := regexp.MustCompile(`(?m)^\s*` + regexp.QuoteMeta(n) + `\(`)
++			// A statement of its own: what comes before it ends the one before.
++			alone := regexp.MustCompile(`(?:[;{}]|\belse)\s*` + regexp.QuoteMeta(n) + `\(`)
+ 			if len(alone.FindAllString(body, -1)) == len(regexp.MustCompile(`\b`+regexp.QuoteMeta(n)+`\(`).FindAllString(body, -1)) {
+ 				result = "void"
+ 			}
+@@ -408,6 +417,11 @@ func (p Program) Adopt(export, flags string) string {
+ 	return head + body
+ }
+ 
++// dereferenced says whether the body reads or writes through a name, which makes it a pointer.
++func dereferenced(body, name string) bool {
++	return regexp.MustCompile(`(?:[=(,!&|+\-]|^|[;{}])\s*\*` + regexp.QuoteMeta(name) + `\b`).MatchString(body)
++}
++
+ // takes says whether a declared function takes as many arguments as every call of it in the body passes.
+ func takes(line, body, name string) bool {
+ 	_, list, ok := strings.Cut(line, name+"(")
+diff --git a/internal/adapters/x86/ghidrac/ghidrac_test.go b/internal/adapters/x86/ghidrac/ghidrac_test.go
+index c537c1f..1ccd89f 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac_test.go
++++ b/internal/adapters/x86/ghidrac/ghidrac_test.go
+@@ -344,3 +344,32 @@ void __far Pick(int param_1)
+ 		t.Errorf("%s", got)
+ 	}
+ }
++
++func TestAdoptDeclaresPointersAndResultsAsTheyAreUsed(t *testing.T) {
++	p := Program{
++		Data:   map[int]map[int]string{3: {0x20: "Hook"}},
++		Code:   map[string]bool{"Pick": true, "Ask": true},
++		DGroup: 3,
++	}
++	got := p.Adopt("// 1:0010\n\nvoid __cdecl16far Pick(void)\n\n{\n  int iVar1;\n  undefined2 unaff_CS;\n  \n  unaff_CS = 0x1008;\n  (*Hook)();\n  iVar1 = *DAT_1010_0046;\n  iVar1 =\n      Ask(1);\n  return;\n}\n", "/Ox")
++	want := `// 1:0010 OPEN flags=/Ox
++extern void (__far *Hook)();
++static int *DAT_1010_0046;
++extern int __far Ask();
++
++void __far Pick(void)
++
++{
++  int iVar1;
++  
++  (*Hook)();
++  iVar1 = *DAT_1010_0046;
++  iVar1 =
++      Ask(1);
++  return;
++}
++`
++	if got != want {
++		t.Errorf("got:\n%s\nwant:\n%s", got, want)
++	}
++}
+-- 
+2.43.0
+
