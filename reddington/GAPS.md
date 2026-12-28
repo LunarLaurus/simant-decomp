@@ -282,3 +282,22 @@ every statement was as likely as any other.
   (instructions only). Its tests fail without it.
 - The assembler is MASM 5.10 from Microsoft's MIT-licensed MS-DOS repository, built native with Anachron-R and kept
   outside this repository. See `anachron-r/`.
+
+## Sources for hand-written 16-bit functions were typed by hand
+
+- Patch 0037: `asm16` writes a MASM source for a named function: its instructions, with jump labels and external names
+  for calls, DGROUP data, DGROUP's selector and imported constants. Its tests fail without it.
+
+## Two loader fixups were not checked in 16-bit objects
+
+`mov ax,DGROUP` was counted as masked, and an immediate holding an imported constant (`__AHINCR`) was refused as a
+call that was not one.
+
+- Patch 0038: the OMF reader keeps a fixup's group, the gate checks DGROUP's selector against the program's fixup, and
+  an offset fixup against an import is resolved when the program fixes up the same ordinal. Its tests fail without it.
+
+## Still open for hand-written functions
+
+- MASM 5.10 writes `add ax,n` as `05`; the program has `83 c0 n` in the colour scroll and tile functions.
+- `Unpack` has byte displacements in a word-sized field that MASM 5.10 does not write from a plain number.
+- `ConvertBitmap` and `GPutPacked` keep masked fixups.

@@ -164,9 +164,9 @@ generator in `tools/`: entries were added by hand in its format.
   - `win_SortRect` needs `/Oa` (or `/Ow`) beside `/Ox`: found by a switch sweep.
   - `win_RectVOutline` and `win_RectHOutline` reach the exe's bytes only when the stack byte of edge flags is changed
     through a pointer to it (a guess at the original form).
-- Some functions were written in assembly: `SRand1` to `SRand256` and `BlockMove` are `SAME` as
-  assembler sources in `src/simantw/asm/`; `UnpackSetBuf`, `invert`, `FlipWord`, `FlipLong`, `MemRChr`,
-  `ClearBuffer` and `DoInt3` look like MASM files (see `reddington/GAPS.md`).
+- Some functions were written in assembly: 34 are `SAME` as assembler sources in `src/simantw/asm/` (random
+  numbers, block copies, bitmap tables, edit-window scrolling). Each says why in its header. The colour scroll and
+  tile functions differ only in how `add ax,n` is encoded, so they stay open.
 - Open, first difference. Switch sweeps of 2026-12-25: `win_RectFillOutline` with `/Ow /Oe /Oz /Op /Oi /Os /Ot /Oa`,
   `IsNotBarrier` with `/Oa /Ow /Oe /Og /Oo /Ot`, `UnpackFileClose` with `/Oa /Ow /Oe /Og /Oo /Oz /Os /Ot` moved
   nothing; `WaitHundredths` and `IsThisPebble` were tried with `/Oa` only. Added to every header of the 224, `/Oa` gives
@@ -264,3 +264,5 @@ read 16-bit programs; on the current list it finds nothing left to copy.
 - 2026-12-28: `XFlipLong` was held as assembly. Plain C reads `SAME` under the released gate, so it is now counted.
 - 2026-12-28: hand-written functions now gate with MASM 5.10 (patch 0036, profile `masm-5.10`): 10 `SAME` (`SRand1` to
   `SRand256`, `BlockMove`), listed apart in `.reddington/functions_simantw_asm.toml` and counted apart from C matches.
+- 2026-12-28: patch 0037 (`asm16`) writes these sources from the program and 0038 checks DGROUP's selector and
+  imported constants. 34 assembly matches, on a series of 38 patches. `FlipWord` moved from C to assembly.

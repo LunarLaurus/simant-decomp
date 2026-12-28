@@ -79,3 +79,195 @@ source = "src/simantw/asm/SRand8.asm"
 address = "5:15ee"
 size = 31
 flags = "/Mx"
+
+[[function]]
+name = "ClearBuffer"
+symbol = "_ClearBuffer"
+source = "src/simantw/asm/ClearBuffer.asm"
+address = "7:b0ef"
+size = 32
+flags = "/Mx"
+
+[[function]]
+name = "CopyCharRep"
+symbol = "_CopyCharRep"
+source = "src/simantw/asm/CopyCharRep.asm"
+address = "4:6caa"
+size = 78
+flags = "/Mx"
+
+[[function]]
+name = "DoInt3"
+symbol = "_DoInt3"
+source = "src/simantw/asm/DoInt3.asm"
+address = "7:f85b"
+size = 1
+flags = "/Mx"
+
+[[function]]
+name = "DrawChar"
+symbol = "_DrawChar"
+source = "src/simantw/asm/DrawChar.asm"
+address = "7:b033"
+size = 188
+flags = "/Mx"
+
+[[function]]
+name = "EditMultipleScrollDownAsm"
+symbol = "_EditMultipleScrollDownAsm"
+source = "src/simantw/asm/EditMultipleScrollDownAsm.asm"
+address = "4:51f3"
+size = 228
+flags = "/Mx"
+
+[[function]]
+name = "EditMultipleScrollUpAsm"
+symbol = "_EditMultipleScrollUpAsm"
+source = "src/simantw/asm/EditMultipleScrollUpAsm.asm"
+address = "4:510c"
+size = 231
+flags = "/Mx"
+
+[[function]]
+name = "EditScrollDownAsm"
+symbol = "_EditScrollDownAsm"
+source = "src/simantw/asm/EditScrollDownAsm.asm"
+address = "4:506f"
+size = 70
+flags = "/Mx"
+
+[[function]]
+name = "EditScrollLeftAsm"
+symbol = "_EditScrollLeftAsm"
+source = "src/simantw/asm/EditScrollLeftAsm.asm"
+address = "4:501f"
+size = 80
+flags = "/Mx"
+
+[[function]]
+name = "EditScrollRightAsm"
+symbol = "_EditScrollRightAsm"
+source = "src/simantw/asm/EditScrollRightAsm.asm"
+address = "4:4fd6"
+size = 73
+flags = "/Mx"
+
+[[function]]
+name = "EditScrollUpAsm"
+symbol = "_EditScrollUpAsm"
+source = "src/simantw/asm/EditScrollUpAsm.asm"
+address = "4:50b5"
+size = 87
+flags = "/Mx"
+
+[[function]]
+name = "FlipLong"
+symbol = "_FlipLong"
+source = "src/simantw/asm/FlipLong.asm"
+address = "4:7360"
+size = 15
+flags = "/Mx"
+
+[[function]]
+name = "FlipWord"
+symbol = "_FlipWord"
+source = "src/simantw/asm/FlipWord.asm"
+address = "4:7356"
+size = 10
+flags = "/Mx"
+
+[[function]]
+name = "GenNestMap"
+symbol = "_GenNestMap"
+source = "src/simantw/asm/GenNestMap.asm"
+address = "4:4754"
+size = 137
+flags = "/Mx"
+
+[[function]]
+name = "GenOverMap"
+symbol = "_GenOverMap"
+source = "src/simantw/asm/GenOverMap.asm"
+address = "4:46e9"
+size = 107
+flags = "/Mx"
+
+[[function]]
+name = "MemRChr"
+symbol = "_MemRChr"
+source = "src/simantw/asm/MemRChr.asm"
+address = "7:f774"
+size = 33
+flags = "/Mx"
+
+[[function]]
+name = "MoveTextToBalloon"
+symbol = "_MoveTextToBalloon"
+source = "src/simantw/asm/MoveTextToBalloon.asm"
+address = "4:6cf8"
+size = 95
+flags = "/Mx"
+
+[[function]]
+name = "WindowsMono_MakeTable2x2a"
+symbol = "_WindowsMono_MakeTable2x2a"
+source = "src/simantw/asm/WindowsMono_MakeTable2x2a.asm"
+address = "4:4542"
+size = 153
+flags = "/Mx"
+
+[[function]]
+name = "WindowsMono_MakeTable2x2b"
+symbol = "_WindowsMono_MakeTable2x2b"
+source = "src/simantw/asm/WindowsMono_MakeTable2x2b.asm"
+address = "4:45db"
+size = 153
+flags = "/Mx"
+
+[[function]]
+name = "WindowsMono_MakeTable4x4a"
+symbol = "_WindowsMono_MakeTable4x4a"
+source = "src/simantw/asm/WindowsMono_MakeTable4x4a.asm"
+address = "4:442c"
+size = 141
+flags = "/Mx"
+
+[[function]]
+name = "WindowsMono_MakeTable4x4b"
+symbol = "_WindowsMono_MakeTable4x4b"
+source = "src/simantw/asm/WindowsMono_MakeTable4x4b.asm"
+address = "4:44b9"
+size = 137
+flags = "/Mx"
+
+[[function]]
+name = "Windows_MakeTable1x1"
+symbol = "_Windows_MakeTable1x1"
+source = "src/simantw/asm/Windows_MakeTable1x1.asm"
+address = "4:46bb"
+size = 46
+flags = "/Mx"
+
+[[function]]
+name = "Windows_MakeTable4x4"
+symbol = "_Windows_MakeTable4x4"
+source = "src/simantw/asm/Windows_MakeTable4x4.asm"
+address = "4:4674"
+size = 71
+flags = "/Mx"
+
+[[function]]
+name = "exchange"
+symbol = "_exchange"
+source = "src/simantw/asm/exchange.asm"
+address = "4:6e05"
+size = 30
+flags = "/Mx"
+
+[[function]]
+name = "invert"
+symbol = "_invert"
+source = "src/simantw/asm/invert.asm"
+address = "7:f846"
+size = 21
+flags = "/Mx"

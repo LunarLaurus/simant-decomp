@@ -1,0 +1,244 @@
+From 8a3f120195c691e7c38d99ab591c7248db109214 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 08:21:25 +0000
+Subject: [PATCH] gate: check DGROUP's selector and imported constants in
+ 16-bit objects
+
+---
+ internal/adapters/x86/gate/gate16.go      | 15 +++++-
+ internal/adapters/x86/gate/gate16_test.go | 61 +++++++++++++++++++++++
+ internal/adapters/x86/object/object.go    |  2 +
+ internal/adapters/x86/omf/omf.go          | 22 ++++++--
+ internal/adapters/x86/x86fixture/omf16.go | 19 ++++++-
+ 5 files changed, 113 insertions(+), 6 deletions(-)
+
+diff --git a/internal/adapters/x86/gate/gate16.go b/internal/adapters/x86/gate/gate16.go
+index fbf4ac5..a5390c8 100644
+--- a/internal/adapters/x86/gate/gate16.go
++++ b/internal/adapters/x86/gate/gate16.go
+@@ -256,6 +256,13 @@ func (c *compare16) fixup(fx object.Fixup, code, target []byte, dsHolds int) str
+ 	addend := int(binary.LittleEndian.Uint16(code[fx.Offset:])) + int(fx.Displacement)
+ 	got := int(binary.LittleEndian.Uint16(target[fx.Offset:]))
+ 	switch {
++	case fx.Group == "DGROUP" && fx.Kind == object.FixupSegment:
++		r, ok := c.img.Segments[c.seg-1].Relocs[uint16(site)] //nolint:gosec // G115: inside a 64 KiB segment
++		if !ok || r.Source != ne.SourceSegment || r.Kind != ne.TargetInternal || int(r.Segment) != c.img.AutoData {
++			return "the object loads DGROUP's selector, the program does not here"
++		}
++		c.resolved++
++		return ""
+ 	case fx.Symbol != "":
+ 		a, ok := c.lookup(fx.Symbol)
+ 		if imp, isImport := c.imports[fx.Symbol]; !ok && isImport {
+@@ -381,7 +388,13 @@ func (c *compare16) toPublic(fx object.Fixup, seg, site, addend, got, ts, to, ds
+ // call's 16:16 pointer to that module's same ordinal, or the same entry name.
+ func (c *compare16) toImport(fx object.Fixup, site int, imp omf.Import) string {
+ 	name := fx.Symbol
+-	if fx.Kind != object.FixupPointer {
++	// An offset fixup against an import is a constant of that module, such as KERNEL's __AHINCR.
++	constant := fx.Kind == object.FixupOffset && !fx.Relative
++	if constant {
++		r, ok := c.img.Segments[c.seg-1].Relocs[uint16(site)] //nolint:gosec // G115: inside a 64 KiB segment
++		constant = ok && r.Source == ne.SourceOffset
++	}
++	if fx.Kind != object.FixupPointer && !constant {
+ 		return fmt.Sprintf("%s is a function of %s, but this is not a far call to it", name, imp.Module)
+ 	}
+ 	r, ok := c.img.Segments[c.seg-1].Relocs[uint16(site)] //nolint:gosec // G115: inside a 64 KiB segment
+diff --git a/internal/adapters/x86/gate/gate16_test.go b/internal/adapters/x86/gate/gate16_test.go
+index 6143ce9..8977bb5 100644
+--- a/internal/adapters/x86/gate/gate16_test.go
++++ b/internal/adapters/x86/gate/gate16_test.go
+@@ -456,3 +456,64 @@ func TestSixteenBitStaticBaseWrapsAt64K(t *testing.T) {
+ 		t.Errorf("SAME with two different bases: %s", v.Reason)
+ 	}
+ }
++
++// hugeStep is "add ax,__AHINCR": the loader writes Windows' selector step, an imported constant, into the immediate.
++func hugeStep(t *testing.T, ordinal uint16) Verdict {
++	t.Helper()
++	at := 0x10
++	seg1 := make([]byte, 0x40)
++	copy(seg1[at:], []byte{0x05, 0xff, 0xff, 0xcb})
++	prog := fx.NE([]fx.NESegment{
++		{Code: true, Data: seg1, Relocs: []fx.NEReloc{
++			{Source: fx.NESourceOffset, Flags: fx.NETargetOrdinal, Sites: []uint16{uint16(at + 1)}, Target1: 1, Target2: 114},
++		}},
++		{Data: make([]byte, 0x10)},
++	}, nil, []string{"KERNEL"}, nil)
++	cfg := workspace16(t, prog)
++	cfg.Function.Size = 4
++	cfg.Symbols = map[string]uint32{"_F": 1<<16 | uint32(at)}
++	cfg.Imports = map[string]omf.Import{"__AHINCR": {Module: "KERNEL", Ordinal: ordinal}}
++	v, _ := check16Verdict(t, cfg, fx.Module16{Name: "F", Code: []byte{0x05, 0, 0, 0xcb},
++		Refs: []fx.Ref16{{Offset: 1, Loc: fx.OMFOffset16, Symbol: "__AHINCR"}}})
++	return v
++}
++
++func TestSixteenBitAnImportedConstantIsResolved(t *testing.T) {
++	if v := hugeStep(t, 114); !v.Same || v.Masked != 0 || v.Resolved != 1 {
++		t.Fatalf("verdict %+v", v)
++	}
++	if v := hugeStep(t, 113); v.Same || !strings.Contains(v.Reason, "__AHINCR") {
++		t.Errorf("another ordinal: %+v", v)
++	}
++}
++
++// loadsDGroup is "mov ax,DGROUP": a segment fixup to the group, where the program loads segment selector's selector.
++func loadsDGroup(t *testing.T, selector uint16) Verdict {
++	t.Helper()
++	at := 0x10
++	seg1 := make([]byte, 0x40)
++	copy(seg1[at:], []byte{0xb8, 0xff, 0xff, 0xcb})
++	data := fx.NE([]fx.NESegment{
++		{Code: true, Data: seg1, Relocs: []fx.NEReloc{
++			{Source: fx.NESourceSegment, Flags: fx.NETargetInternal, Sites: []uint16{uint16(at + 1)}, Target1: selector},
++		}},
++		{Data: make([]byte, 0x10)},
++		{Data: make([]byte, 0x10)},
++	}, nil, nil, nil)
++	data[0x40+0x0e] = 2 // the automatic data segment
++	cfg := workspace16(t, data)
++	cfg.Function.Size = 4
++	cfg.Symbols = map[string]uint32{"_F": 1<<16 | uint32(at)}
++	v, _ := check16Verdict(t, cfg, fx.Module16{Name: "F", Code: []byte{0xb8, 0, 0, 0xcb},
++		Refs: []fx.Ref16{{Offset: 1, Loc: fx.OMFSegment, Group: "DGROUP"}}})
++	return v
++}
++
++func TestSixteenBitDGroupsSelectorIsResolved(t *testing.T) {
++	if v := loadsDGroup(t, 2); !v.Same || v.Masked != 0 || v.Resolved != 1 {
++		t.Fatalf("verdict %+v", v)
++	}
++	if v := loadsDGroup(t, 3); v.Same || !strings.Contains(v.Reason, "DGROUP") {
++		t.Errorf("another segment's selector: %+v", v)
++	}
++}
+diff --git a/internal/adapters/x86/object/object.go b/internal/adapters/x86/object/object.go
+index adfebac..4cef521 100644
+--- a/internal/adapters/x86/object/object.go
++++ b/internal/adapters/x86/object/object.go
+@@ -58,6 +58,8 @@ type Fixup struct {
+ 	// a constant, a string literal, a static variable); 0 when the target is a named symbol or is not known. The value
+ 	// the compiler left in the bytes is then the offset inside that segment.
+ 	TargetSegment int
++	// Group is the name of the segment group the fixup targets, such as DGROUP; empty otherwise.
++	Group string
+ 	// Displacement is an explicit displacement the fixup record carries (a 32-bit two's complement number), added to the
+ 	// value in the data bytes.
+ 	Displacement uint32
+diff --git a/internal/adapters/x86/omf/omf.go b/internal/adapters/x86/omf/omf.go
+index cd4ba21..d0654df 100644
+--- a/internal/adapters/x86/omf/omf.go
++++ b/internal/adapters/x86/omf/omf.go
+@@ -147,6 +147,7 @@ type parser struct {
+ 	extSeg  map[int]int // external number -> virtual segment index in obj.Segments
+ 	// tthreads are the target threads set by FIXUPP THREAD subrecords.
+ 	tthreads [4]struct{ method, datum int }
++	groups   []string // group number (1-based, slot 0 unused) -> name
+ 	cur      *dataRec
+ 	// backpatches are BAKPAT additions, applied once every data record has been read.
+ 	backpatches []backpatch
+@@ -162,6 +163,7 @@ func Parse(data []byte) (*object.Object, error) {
+ 	p := &parser{
+ 		obj:     &object.Object{Format: "omf"},
+ 		lnames:  []string{""},
++		groups:  []string{""},
+ 		segdefs: []int{-1},
+ 		externs: []string{""},
+ 		extSeg:  map[int]int{},
+@@ -235,8 +237,16 @@ func (p *parser) record(typ byte, b []byte) error {
+ 	big := typ&1 == 1
+ 	r := &rec{b: b}
+ 	switch typ &^ 1 {
+-	case recTHEADR &^ 1, recCOMENT &^ 1, recGRPDEF &^ 1:
+-		// THEADR/LHEADR, COMENT and GRPDEF carry nothing the gate needs. The record framing was already checked.
++	case recGRPDEF &^ 1:
++		// Only the name is needed: a fixup can target the group, as "mov ax,DGROUP" does.
++		name := ""
++		if i := r.index(); i >= 1 && i < len(p.lnames) {
++			name = p.lnames[i]
++		}
++		p.groups = append(p.groups, name)
++		return r.err
++	case recTHEADR &^ 1, recCOMENT &^ 1:
++		// THEADR/LHEADR and COMENT carry nothing the gate needs. The record framing was already checked.
+ 		return nil
+ 	case recLNAMES &^ 1:
+ 		for r.more() {
+@@ -627,6 +637,10 @@ func (p *parser) fixupp(r *rec, big bool) {
+ 		if tMethod == 0 && tDatum >= 1 && tDatum < len(p.segdefs) { // method 0: a segment of this module
+ 			targetSegment = p.segdefs[tDatum] + 1
+ 		}
++		group := ""
++		if tMethod == 1 && tDatum >= 1 && tDatum < len(p.groups) { // method 1: a group
++			group = p.groups[tDatum]
++		}
+ 		if r.err != nil {
+ 			return
+ 		}
+@@ -639,8 +653,8 @@ func (p *parser) fixupp(r *rec, big bool) {
+ 			r.err = fmt.Errorf("%w: FIXUPP before any data record", ErrCorrupt)
+ 			return
+ 		}
+-		fx := object.Fixup{Width: w, Relative: loc>>14&1 == 0, Symbol: symbol, TargetSegment: targetSegment, Displacement: disp,
+-			Kind: fixupKind[locType]}
++		fx := object.Fixup{Width: w, Relative: loc>>14&1 == 0, Symbol: symbol, Group: group, TargetSegment: targetSegment,
++			Displacement: disp, Kind: fixupKind[locType]}
+ 		if err := p.mark(dataOff, w, fx); err != nil {
+ 			r.err = err
+ 			return
+diff --git a/internal/adapters/x86/x86fixture/omf16.go b/internal/adapters/x86/x86fixture/omf16.go
+index 5fc0a76..5ab4035 100644
+--- a/internal/adapters/x86/x86fixture/omf16.go
++++ b/internal/adapters/x86/x86fixture/omf16.go
+@@ -15,6 +15,8 @@ type Ref16 struct {
+ 	Symbol   string
+ 	Segment  string
+ 	Relative bool
++	// Group, when not "", makes the target the group of this name, as "mov ax,DGROUP" does.
++	Group string
+ }
+ 
+ // Module16 is a 16-bit object as Microsoft C 7.0 writes one: the function's code segment NAME_TEXT, then _DATA, CONST and
+@@ -93,7 +95,9 @@ func OMF16(m Module16) []byte {
+ 				loc |= 0x4000
+ 			}
+ 			method, datum := 2, 0
+-			if r.Symbol != "" {
++			if r.Group != "" {
++				method, datum = 1, 1
++			} else if r.Symbol != "" {
+ 				datum = ext(r.Symbol)
+ 			} else {
+ 				method, datum = 0, segIndex(r.Segment)
+@@ -103,6 +107,16 @@ func OMF16(m Module16) []byte {
+ 		return out
+ 	}
+ 
++	group := ""
++	for _, r := range m.Refs {
++		if r.Group != "" {
++			group = r.Group
++		}
++	}
++	groupName := 0
++	if group != "" {
++		groupName = lname(group)
++	}
+ 	var ln []byte
+ 	for _, s := range lnames {
+ 		ln = append(ln, OMFName(s)...)
+@@ -112,6 +126,9 @@ func OMF16(m Module16) []byte {
+ 	for _, d := range segdefs {
+ 		out = append(out, OMFRecord(0x98, d)...)
+ 	}
++	if group != "" {
++		out = append(out, OMFRecord(0x9A, []byte{low8(groupName), 0xff, 2})...)
++	}
+ 	if len(externs) > 0 {
+ 		var e []byte
+ 		for _, s := range externs {
+-- 
+2.43.0
+
