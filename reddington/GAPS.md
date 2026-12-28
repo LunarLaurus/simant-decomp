@@ -330,3 +330,9 @@ of such names went from 31 to 77.
 
 Still open: register reads that no call sets, `SBORROW2` outside a compare, `CONCAT12`, and frames the decompiler
 names `stack0x0004`.
+
+## adopt16 --learn uses a declaration the draft cannot compile against (patch 0045)
+
+A learned `void` result that the body used, a variadic function called with too few arguments, an array the body
+assigned, `extern T a, b;` learned as one name and a two-line function head written twice all stopped drafts from
+compiling. Compile failures among the sourceless functions went from 46 to 29.

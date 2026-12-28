@@ -1,0 +1,178 @@
+From 2f6c0ad6024fbf61817060d13f32dcbb86d0bb69 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 10:04:19 +0000
+Subject: [PATCH] adopt16: use a learned declaration only where the body
+ compiles against it
+
+---
+ internal/adapters/x86/ghidrac/fit_test.go | 42 +++++++++++++++++++++++
+ internal/adapters/x86/ghidrac/ghidrac.go  | 35 ++++++++++++++-----
+ internal/adapters/x86/ghidrac/learn.go    | 35 ++++++++++++++-----
+ 3 files changed, 94 insertions(+), 18 deletions(-)
+ create mode 100644 internal/adapters/x86/ghidrac/fit_test.go
+
+diff --git a/internal/adapters/x86/ghidrac/fit_test.go b/internal/adapters/x86/ghidrac/fit_test.go
+new file mode 100644
+index 0000000..c937ac3
+--- /dev/null
++++ b/internal/adapters/x86/ghidrac/fit_test.go
+@@ -0,0 +1,42 @@
++package ghidrac
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestALearnedDeclarationThatDoesNotFitTheBodyIsNotUsed(t *testing.T) {
++	cases := []struct {
++		line, body, name string
++		want             bool
++	}{
++		{"extern void __far Set(int n);", "  Set(0);\n", "Set", true},
++		{"extern void __far Set(int n);", "  v = (int *)Set(0);\n", "Set", false},
++		{"extern void __far Set(int n);", "  if (x) Set(0);\n  else Set(1);\n", "Set", true},
++		{"extern int __far P(const char __far *f, ...);", "  P();\n", "P", false},
++		{"extern int __far P(const char __far *f, ...);", "  P(s,1);\n", "P", true},
++		{"extern unsigned __far L[];", "  L = v;\n", "L", false},
++		{"extern unsigned __far L[];", "  v = -1 - L;\n", "L", false},
++		{"extern unsigned __far L[];", "  v = L[2] + 1;\n  f(L);\n", "L", true},
++	}
++	for _, c := range cases {
++		if got := fits(c.line, c.body, c.name); got != c.want {
++			t.Errorf("%s in %q: %v", c.line, c.body, got)
++		}
++	}
++}
++
++func TestSeveralNamesInOneDeclarationAreLearnedApart(t *testing.T) {
++	k := Learn(map[string]string{"a.c": "extern HANDLE one, two;\n"})
++	if k.Lines["one"] != "extern HANDLE one;" || k.Lines["two"] != "extern HANDLE two;" {
++		t.Errorf("%q", k.Lines)
++	}
++}
++
++func TestAHeadOnTwoLinesIsReplacedWhole(t *testing.T) {
++	k := Known{Lines: map[string]string{"F": "extern int __far F(int a, int b);"}}
++	got, ok := k.declare("unsigned __far\nF(int p, int q)\n\n{\n  return p;\n}\n", "F")
++	if !ok || !strings.HasPrefix(got, "int __far F(int p, int q)\n") {
++		t.Errorf("%v %q", ok, got)
++	}
++}
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+index 4094771..f1fc621 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac.go
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -356,7 +356,7 @@ func (p Program) Adopt(export, flags string) string {
+ 			if _, declared := p.Declared[n]; declared {
+ 				continue
+ 			}
+-			if line, ok := p.Known.Lines[n]; ok && (isData || p.Code[n] && !intrinsics[n] && takes(line, body, n)) {
++			if line, ok := p.Known.Lines[n]; ok && (isData || p.Code[n] && !intrinsics[n]) && fits(line, body, n) {
+ 				headers = p.Known.need(line, headers)
+ 				for _, d := range p.Known.types(line) {
+ 					if !slices.Contains(shapes, d) {
+@@ -437,15 +437,32 @@ func dereferenced(body, name string) bool {
+ 	return regexp.MustCompile(`(?:[=(,!&|+\-]|^|[;{}])\s*\*` + regexp.QuoteMeta(name) + `\b`).MatchString(body)
+ }
+ 
+-// takes says whether a declared function takes as many arguments as every call of it in the body passes.
+-func takes(line, body, name string) bool {
+-	_, list, ok := strings.Cut(line, name+"(")
+-	if !ok {
+-		return false
++// fits says whether the body can be compiled against a learned declaration: every call passes as many arguments as it
++// takes, the result of a void one is not used, and an array is not assigned or calculated with.
++func fits(line, body, name string) bool {
++	q := regexp.QuoteMeta(name)
++	_, list, called := strings.Cut(line, name+"(")
++	if !called {
++		if !strings.Contains(line, name+"[") {
++			return true
++		}
++		return !regexp.MustCompile(`\b` + q + ` (?:=[^=]|[*/%] |<<|>>)|[\w)\]] [-*/%] ` + q + `\b[^\[]`).MatchString(body)
++	}
++	list = strings.TrimSuffix(list, ");")
++	want, least := parameters(list), 0
++	if fixed, variadic := strings.CutSuffix(list, "..."); variadic {
++		least = len(split(strings.TrimRight(fixed, ", ")))
+ 	}
+-	want := parameters(strings.TrimSuffix(list, ");"))
+-	for _, m := range regexp.MustCompile(`\b`+regexp.QuoteMeta(name)+`\(`).FindAllStringIndex(body, -1) {
+-		if want >= 0 && arguments(body[m[1]:]) != want {
++	void := regexp.MustCompile(`\bvoid (?:__far |__pascal |__cdecl )*` + q + `\(`).MatchString(line)
++	cast := regexp.MustCompile(`\((?:unsigned|signed|char|int|long|struct)\b[\w *]*\)\s*$`)
++	statement := regexp.MustCompile(`(?:^|[;{}):]|\belse)\s*$`)
++	for _, m := range regexp.MustCompile(`\b`+q+`\(`).FindAllStringIndex(body, -1) {
++		passed := arguments(body[m[1]:])
++		if want >= 0 && passed != want || passed < least {
++			return false
++		}
++		// A parenthesis before the call closes a condition, or a cast of its value.
++		if void && (!statement.MatchString(body[:m[0]]) || cast.MatchString(body[:m[0]])) {
+ 			return false
+ 		}
+ 	}
+diff --git a/internal/adapters/x86/ghidrac/learn.go b/internal/adapters/x86/ghidrac/learn.go
+index 90b7af4..8d5eb64 100644
+--- a/internal/adapters/x86/ghidrac/learn.go
++++ b/internal/adapters/x86/ghidrac/learn.go
+@@ -56,14 +56,16 @@ func Learn(sources map[string]string) Known {
+ 		}
+ 		for _, line := range externLine.FindAllString(text, -1) {
+ 			line = strings.Join(strings.Fields(based.ReplaceAllString(line, "__far")), " ")
+-			m := declared.FindStringSubmatch(line)
+-			if m == nil {
+-				continue
+-			}
+-			if isHeader {
+-				k.Headers[m[1]] = file
+-			} else {
+-				vote(m[1], line)
++			for _, one := range apart(line) {
++				m := declared.FindStringSubmatch(one)
++				if m == nil {
++					continue
++				}
++				if isHeader {
++					k.Headers[m[1]] = file
++				} else {
++					vote(m[1], one)
++				}
+ 			}
+ 		}
+ 		if isHeader {
+@@ -90,6 +92,21 @@ func Learn(sources map[string]string) Known {
+ 	return k
+ }
+ 
++var several = regexp.MustCompile(`^(extern [\w ]+?) (\*?\s*\w+(?:\s*,\s*\*?\s*\w+)+);$`)
++
++// apart is one declaration for each name of a declaration that has several.
++func apart(line string) []string {
++	m := several.FindStringSubmatch(line)
++	if m == nil {
++		return []string{line}
++	}
++	var out []string
++	for _, name := range strings.Split(m[2], ",") {
++		out = append(out, m[1]+" "+strings.TrimSpace(name)+";")
++	}
++	return out
++}
++
+ // types returns the structure definitions a declaration needs.
+ func (k *Known) types(line string) []string {
+ 	var out []string
+@@ -126,7 +143,7 @@ func (k *Known) declare(head, self string) (string, bool) {
+ 		return head, false
+ 	}
+ 	result = strings.TrimSpace(result)
+-	found := regexp.MustCompile(`(?m)^[^\n;(){}]*\b` + regexp.QuoteMeta(self) + `\(([^()\n]*)\)`).FindStringSubmatchIndex(head)
++	found := regexp.MustCompile(`(?m)^(?:[A-Za-z_][\w \t*]*\n)?[^\n;(){}]*\b` + regexp.QuoteMeta(self) + `\(([^()\n]*)\)`).FindStringSubmatchIndex(head)
+ 	if found == nil {
+ 		return head, false
+ 	}
+-- 
+2.43.0
+
