@@ -1,0 +1,124 @@
+From 6e744be59fb82dd8427faede9892ee56cf392454 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 04:51:40 +0000
+Subject: [PATCH] Search writes out a case that falls into the next one
+
+A compiler merges the equal ends of two cases, which a decompiler and a
+first draft read back as one case falling into the other. The merged
+spelling and the written-out one compile differently, so try the written-out
+one before guessing.
+---
+ internal/permute/decompiled.go | 50 +++++++++++++++++++++++++++++++++-
+ internal/permute/seed_test.go  | 34 +++++++++++++++++++++++
+ 2 files changed, 83 insertions(+), 1 deletion(-)
+
+diff --git a/internal/permute/decompiled.go b/internal/permute/decompiled.go
+index 26636e0..677144a 100644
+--- a/internal/permute/decompiled.go
++++ b/internal/permute/decompiled.go
+@@ -9,7 +9,7 @@ import (
+ // What a decompiler writes differs from what was compiled in ways random rewrites reach slowly or never. Each pass here
+ // undoes one everywhere at once; Search tries them before it guesses. A pattern found in one function's draft belongs
+ // here, so that every open function gets it.
+-var seedPasses = []func(*change) bool{splitEveryOr, everySwitch, everyByteTest}
++var seedPasses = []func(*change) bool{splitEveryOr, everySwitch, everyByteTest, everyFall}
+ 
+ // equalsConstant reads "if (v == n)", one link of a chain on one value.
+ func equalsConstant(s *csrc.Stmt) (value, constant *csrc.Expr, ok bool) {
+@@ -126,3 +126,51 @@ func everyByteTest(c *change) bool {
+ 	}
+ 	return made
+ }
++
++// everyFall writes out, at the end of a case that falls into the next one, what it falls into. A compiler merges the equal
++// ends of two cases, and a decompiler reads the merged code back as one case falling into the other.
++func everyFall(c *change) bool {
++	made := false
++	for _, p := range c.places() {
++		sw := p.stmt()
++		if sw.Kind != csrc.Switch {
++			continue
++		}
++		// From the last label back, so that a case takes what the ones below it already hold.
++		for i := len(sw.Body) - 1; i > 0; i-- {
++			if sw.Body[i].Kind != csrc.Case || sw.Body[i-1].Kind == csrc.Case || leaves(sw.Body[i-1]) {
++				continue
++			}
++			tail, ok := tailFrom(sw.Body[i:])
++			if !ok {
++				continue
++			}
++			sw.Body = slices.Insert(sw.Body, i, tail...)
++			made = true
++		}
++	}
++	return made
++}
++
++// tailFrom copies what runs from a label on up to the statement that leaves. Labels of cases are passed over; a label of a
++// goto cannot be written twice.
++func tailFrom(l []*csrc.Stmt) ([]*csrc.Stmt, bool) {
++	var out []*csrc.Stmt
++	for _, s := range l {
++		if s.Kind == csrc.Case {
++			continue
++		}
++		if labelInside(s) {
++			return nil, false
++		}
++		out = append(out, s.Clone())
++		if leaves(s) {
++			return out, true
++		}
++	}
++	return append(out, &csrc.Stmt{Kind: csrc.Break}), true
++}
++
++func labelInside(s *csrc.Stmt) bool {
++	return s.Kind == csrc.Label || slices.ContainsFunc(s.Body, labelInside) || slices.ContainsFunc(s.Else, labelInside)
++}
+diff --git a/internal/permute/seed_test.go b/internal/permute/seed_test.go
+index 3fe23f3..27504b4 100644
+--- a/internal/permute/seed_test.go
++++ b/internal/permute/seed_test.go
+@@ -76,3 +76,37 @@ func TestSearchFirstUndoesWhatADecompilerWrites(t *testing.T) {
+ 		t.Errorf("found %v after %d spellings:\n%s", res.Found, res.Tried, res.Source)
+ 	}
+ }
++
++// A compiler merges the equal ends of two cases, which reads back as one falling into the other.
++func TestSearchWritesOutACaseThatFallsIntoTheNext(t *testing.T) {
++	f, err := csrc.Parse("void f(int x)\n{\n\tswitch (x) {\n\tcase 0:\n\t\ta();\n\tcase 2:\n\t\tb();\n\t\tbreak;\n\tcase 1:\n\t\tc();\n\t\tbreak;\n\t}\n}\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	compile := func(texts []string) ([]Compiled, error) {
++		out := make([]Compiled, len(texts))
++		for i, text := range texts {
++			both := 1.0
++			if strings.Count(text, "b();") == 2 && strings.Count(text, "break;") == 3 {
++				both = 0
++			}
++			code := distance(both)
++			out[i] = Compiled{Index: i, Code: code, Equal: code.Same}
++		}
++		return out, nil
++	}
++	res, err := Search(Options{Seed: 1, Tries: 1, Batch: 8, Furthest: 100}, []*csrc.File{f}, compile)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !res.Found || res.Tried > 4 {
++		t.Errorf("found %v after %d spellings:\n%s", res.Found, res.Tried, res.Source)
++	}
++}
++
++// distance is a code that far from the program.
++type distance float64
++
++func (d distance) Distance() float64      { return float64(d) }
++func (d distance) Same() bool             { return d == 0 }
++func (d distance) Wrong() map[int]float64 { return nil }
+-- 
+2.43.0
+
