@@ -15,6 +15,19 @@ Every command is `reddington-x86gate <command>`; without one it checks a single 
 `docs/X86-GATE.md` or `docs/X86.md` (files of Reddington's own repository, not of this one) has the flags. Read that
 section the first time you use a command in a session.
 
+`reddington-x86gate help` lists the commands, and `reddington-x86gate <command> --help` prints a command's flags. A help
+request never acts.
+
+Run the gate as `reddington x86gate <command>`: a separate `reddington-x86gate` on `PATH` may be an
+older build, unless `reddington-x86gate --version` prints the version `reddington --version` prints.
+These tools are one binary: `reddington x86gate <command>` is `reddington-x86gate <command>`, and a copy or link of
+`reddington` under the second name works as it. It updates itself: `reddington --update` (or `--update --check`, or
+`--update-from <GitHub URL>`).
+The first run of a new release of the client or of
+`reddington tools` in this repository writes the template's files again, this one too, but only those no
+person changed; it names each one. `reddington refresh --check` says what it would write. Commit what it changed,
+with `.reddington/written.sha256`.
+
 ## Which command
 
 | You want to | Command |
@@ -29,10 +42,13 @@ section the first time you use a command in a session.
 | match getters, setters, wrappers, constructors and destructors | `rounds` (`seeds` writes one round of it) |
 | match code that equals a matched function except for addresses | `twins` |
 | find the matched source to learn from | `similar` |
+| write drafts from the closest matched source, then `search` them | `basedon` |
 | get a first source for any other function | `draft` |
 | find handwritten functions and write their assembler sources | `asm` |
 | turn a draft that is close into a match (the permuter) | `search` |
+| gather the near misses of all searches, find the missing rewrite | `nearmiss`, then `search --shake` or `--depth` |
 | reuse the matches of another release or program | `port` |
+| use another project's decompiled C, even if it does not build | `adopt`, then `port` and `search` |
 | prove a whole list | `regress` |
 | prove the image, with the compiled bytes in it | `stitch` |
 
@@ -40,16 +56,37 @@ The permuter has one table of rewrites (Reddington's `docs/GENERATORS.md`, not a
 repository). `search` puts rewrites together by chance and keeps what comes nearer. The worker's `permute`
 generator tries every single rewrite in order. A missing rewrite is a new row in that table, never a second engine.
 
+## Assembly and based pointers
+
+- `__asm`, `_asm` and `asm` pass only in a source file (not a header) whose functions the gate itself finds hand
+  written, from their bytes in the program (instructions no compiler writes, such as `stc`). A source, a comment or
+  the function list cannot claim it. Never use inline assembly to force a match: it is refused with
+  `forced assembly is not allowed`. Do not `#include` a source file that holds assembly.
+- `__based` passes only as `extern TYPE __based(__segname("NAME")) name;` on its own line in a source file, under the
+  16-bit Microsoft compiler, and the gate checks the segment against the program. Everything else with `__based` is
+  refused.
+- `_emit`, `__emit__`, `naked`, `__naked`, `__pragma`, `_Pragma` and `.byte` are refused always.
+
 ## Order of work
 
 1. `map`, `libmatch`, `census`: know what there is and what is not yours to write.
 2. `rounds`, then `twins`. They cost minutes. Run `twins` and `port` again whenever many new matches are in.
 3. `draft` for all the rest, then `search`, smallest functions first.
 4. `port` to the other release. `regress` on every list before a commit.
-5. Read `search.csv`. Sort what stayed open by its distance and look at the same fault in several functions. A fault
-   that many share belongs in `draft` or in the table of rewrites, with a regression test. Fix that before you write
-   one function by hand.
-6. Only then work on single functions by hand, first difference first.
+5. `nearmiss` the runs and `search` the near misses again with a larger `--shake`, or with `--depth 2` to try every
+   rewrite and every pair of them in place of chance (the two exclude each other). Look at the largest groups of what is
+   left in `faults.csv`, which groups by the instructions that are missing and not by the size. A fault that many share
+   belongs in `draft` or in the table of rewrites, with a regression test.
+6. Only then work on single functions by hand, first difference first. Each change you make by hand is a rewrite that
+   the table lacks: put it there, with a test, and search the others again.
+
+## The compiler decides the spelling
+
+Name the compiler with `--compiler` on `draft`, `adopt` and `search`. Its profile names a dialect, and each stage asks
+that dialect and nothing else: `draft` and `adopt` for `bool` or `!!`, the string-instruction switch, the frameless
+switch, dead-code endings and a second draft as C; `search` for the switch sets worth trying and the endings; the gate
+for line numbers and batches. Reddington's `docs/X86-GATE.md` has the table. A compiler habit that is missing is a
+field of the dialect, never a test of the compiler's name in a command.
 
 ## Traps
 
