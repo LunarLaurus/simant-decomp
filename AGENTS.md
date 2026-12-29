@@ -34,7 +34,7 @@ Needed: address, size, compiler switches.
    unknown part of a layout. Put a comment line directly above each one, in this form, so that tools can collect the
    known offsets later: `// STAND-IN: <type>, <field or use> at +0x<offset>, <what is unknown>`, for example
    `// STAND-IN: ThreadState, hook at +0x1034, members before it unknown`.
-4. Write the list from the header lines (never edit it by hand): `python3 -I tools/function_list.py --write`.
+4. Write the list from the header lines (never edit it by hand): `reddington tools function-list --write`.
    It names the symbol only when the source holds `fn_<address>`; otherwise the gate takes the object's only
    function, so a source defines exactly one.
    Compare with the Reddington gate:
