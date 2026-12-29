@@ -1,13 +1,14 @@
 'use strict';
 
-// Draws the progress page from progress.json. It makes no other request and builds every element with textContent,
-// so nothing in the data can become markup. Every section of the page is always drawn: one without data keeps its
+// Draws the progress page from progress.json. A report too large to publish as one file keeps its function rows in
+// further files beside it, fetched when a source file is opened or searched; the page makes no other request. It builds
+// every element with textContent, so nothing in the data can become markup. Every section of the page is always drawn: one without data keeps its
 // heading and shows "N/A: " and the reason, so nothing is left out.
 (function () {
   var CELL = 4096;
   // The sections in the order of the page. Each has section#NAME-section, p#NAME-na for the N/A line and div#NAME-data
   // for what it shows; the summary is only section#summary, which always has figures.
-  var SECTIONS = ['summary', 'programs', 'parts', 'help', 'files', 'bands', 'history', 'map', 'flags', 'documents'];
+  var SECTIONS = ['summary', 'states', 'programs', 'parts', 'help', 'files', 'bands', 'history', 'map', 'flags', 'documents'];
 
   function el(tag, text, className) {
     var node = document.createElement(tag);
@@ -110,6 +111,69 @@
         percent(own ? 100 * s.matched_bytes / own : 0) + (s.library_bytes ? ' of its ' + number(own) + ' own bytes; ' +
         number(s.library_bytes) + ' are libraries)' : ')')];
     });
+  }
+
+  var STATE_COLUMNS = ['functions', 'matched', 'partial', 'open_unscored', 'stub', 'asm_signed', 'asm_stated',
+    'not_attempted', 'types_unknown'];
+
+  // The kinds of wrong a partial function's counts are of, in the report's order, and the points of one of each. The
+  // total ranks nothing.
+  var LANES = [['order', 100], ['size', 20], ['slots', 10], ['regs_local', 5], ['regs_eval', 3], ['bytes', 1],
+    ['references', 1], ['data', 1], ['body', 1], ['masked', 1], ['no_ret', 1], ['bases', 1]];
+
+  // One row for each program whose functions' states the report holds, as text cells: the name, then each count. A count
+  // nobody can know, for a program with no list of function starts, says so.
+  function stateRows(data) {
+    var rows = [];
+    function add(name, s) {
+      if (!s) { return; }
+      rows.push([name].concat(STATE_COLUMNS.map(function (key) { return missing(s[key]) ? 'N/A' : number(s[key]); })));
+    }
+    add('The program\'s own code', data.states);
+    ((data.programs && data.programs.rows) || []).forEach(function (r) {
+      if (r.counted && r.file !== data.programs.tables_program) { add(r.file, r.states); }
+    });
+    return rows;
+  }
+
+  function renderStates(data) {
+    var rows = stateRows(data);
+    if (!rows.length) {
+      unavailable('states', 'this report was written without them; reddington tools progress writes them');
+      return;
+    }
+    var body = document.querySelector('#states tbody');
+    rows.forEach(function (values) {
+      var row = el('tr');
+      values.forEach(function (v, i) { row.appendChild(el('td', v, i ? 'num' : null)); });
+      body.appendChild(row);
+    });
+  }
+
+  // What is wrong with a partial function: the points of each lane that has any, and the parts of the order lane.
+  function laneText(counts, parts) {
+    var found = [];
+    (counts || []).forEach(function (n, i) {
+      if (!n) { return; }
+      var text = LANES[i][0] + ' ' + number(n * LANES[i][1]);
+      if (i === 0 && parts) {
+        text += ' [' + number(parts[0]) + ' inserted, ' + number(parts[1]) + ' deleted, ' + number(parts[2]) + ' moved]';
+      }
+      found.push(text);
+    });
+    return found.length ? ' (' + found.join(', ') + ')' : '';
+  }
+
+  // What a function's row says of its state. A seventh element, [kind, score, types unknown, lanes, order parts], adds
+  // to the state.
+  function stateText(f) {
+    var extra = f[6] || [0, 0, 0];
+    var text = STATE[f[2]];
+    if (extra[0] === 3) { text = 'partial, score ' + number(extra[1]) + laneText(extra[3], extra[4]); }
+    if (extra[0] === 4) { text = 'stub'; }
+    if (extra[0] === 5) { text = 'assembly'; }
+    if (extra[0] === 6) { text = 'open, assembly with no sign'; }
+    return extra[2] ? text + ', types unknown' : text;
   }
 
   function renderSummary(data) {
@@ -225,27 +289,86 @@
   var wanted = '';
 
   function isHit(f) {
-    return wanted !== '' && (hex(f[0]).indexOf(wanted) >= 0 || (f[3] + ' ' + f[4]).toLowerCase().indexOf(wanted) >= 0);
+    return wanted !== '' && (hex(f[0]).indexOf(wanted) >= 0 || (f[3] + ' ' + (f[4] || '')).toLowerCase().indexOf(wanted) >= 0);
   }
 
-  function openFile(file) {
-    var dialog = document.getElementById('file');
+  // The files of function rows of a report that was split, by name, and the source file whose dialog is shown.
+  var rowFiles = {};
+  var shown = null;
+
+  // The rows of one further file. A fetch that failed is forgotten, so that the next try asks again.
+  function rowFile(data, index) {
+    var name = data.function_files[index];
+    if (!rowFiles[name]) {
+      rowFiles[name] = fetch(name + '?v=' + encodeURIComponent(data.commit || '')).then(function (response) {
+        if (!response.ok) { throw new Error(name + ' returned ' + response.status); }
+        return response.json();
+      }).catch(function (error) {
+        delete rowFiles[name];
+        throw error;
+      });
+    }
+    return rowFiles[name];
+  }
+
+  // Puts a source file's rows on it, from as many further files as they run over: rows is [first file, place of the
+  // first row there, count].
+  function loadRows(data, file) {
+    if (file.functions) { return Promise.resolve(); }
+    var found = [];
+    var count = file.rows[2];
+    function from(index, offset) {
+      if (found.length >= count) {
+        file.functions = found;
+        return Promise.resolve();
+      }
+      return rowFile(data, index).then(function (rows) {
+        var part = rows.slice(offset, offset + count - found.length);
+        if (!part.length) { throw new Error(data.function_files[index] + ' does not hold the rows the report names'); }
+        found = found.concat(part);
+        return from(index + 1, 0);
+      });
+    }
+    return from(file.rows[0], file.rows[1]);
+  }
+
+  function fillFile(file) {
     var body = document.querySelector('#file-functions tbody');
-    document.getElementById('file-name').textContent = fileName(file);
-    document.getElementById('file-note').textContent = number(file.matched) + ' of ' + plural(file.count, 'function') +
-      ' and ' + number(file.matched_bytes) + ' of ' + number(file.bytes) + ' bytes matched. Starts at ' + hex(file.start) + '.';
     body.textContent = '';
     file.functions.forEach(function (f) {
       var row = el('tr', null, isHit(f) ? 'hit' : '');
       row.appendChild(el('td')).appendChild(el('code', hex(f[0])));
       row.appendChild(el('td', number(f[1]), 'num'));
       var state = row.appendChild(el('td'));
-      state.appendChild(f[5] ? link(STATE[f[2]], f[5]) : el('span', STATE[f[2]]));
+      state.appendChild(f[5] ? link(stateText(f), f[5]) : el('span', stateText(f)));
       var name = row.appendChild(el('td'));
       name.appendChild(el('code', f[3]));
       if (f[4] && f[3].indexOf(f[4] + '::') !== 0) { name.appendChild(el('span', 'class ' + f[4], 'note')); }
       body.appendChild(row);
     });
+  }
+
+  function openFile(data, file) {
+    var dialog = document.getElementById('file');
+    var note = document.getElementById('file-note');
+    var figures = number(file.matched) + ' of ' + plural(file.count, 'function') + ' and ' + number(file.matched_bytes) +
+      ' of ' + number(file.bytes) + ' bytes matched. Starts at ' + hex(file.start) + '.';
+    shown = file;
+    document.getElementById('file-name').textContent = fileName(file);
+    if (file.functions) {
+      note.textContent = figures;
+      fillFile(file);
+    } else {
+      note.textContent = figures + ' Loading the functions.';
+      document.querySelector('#file-functions tbody').textContent = '';
+      loadRows(data, file).then(function () {
+        if (shown !== file) { return; }
+        note.textContent = figures;
+        fillFile(file);
+      }).catch(function (error) {
+        if (shown === file) { note.textContent = figures + ' Could not load the functions: ' + error.message; }
+      });
+    }
     dialog.showModal();
     dialog.scrollTop = 0;
     document.getElementById('file-name').focus();
@@ -279,7 +402,7 @@
         block.appendChild(el('span', number(file.bytes) + ' bytes, ' + number(file.matched) + ' of ' +
           number(file.count), 'size'));
         block.appendChild(bar(file.bytes ? file.matched_bytes / file.bytes : 0));
-        block.addEventListener('click', function () { openFile(file); });
+        block.addEventListener('click', function () { openFile(data, file); });
         box.appendChild(block);
         blocks.push({ node: block, file: file, group: group });
       });
@@ -288,19 +411,43 @@
     });
 
     var find = document.getElementById('find');
-    find.addEventListener('input', function () {
-      wanted = find.value.trim().toLowerCase();
+    var loading = false;
+    // Fetches every row the search has not got, all at once; until they are here, only file names are searched.
+    function loadAll() {
+      if (loading) { return; }
+      loading = true;
+      Promise.all(data.modules.map(function (m) { return loadRows(data, m); })).then(function () {
+        loading = false;
+        search();
+      }).catch(function (error) {
+        loading = false;
+        if (wanted !== '') {
+          document.getElementById('found').textContent = 'Only file names are searched: could not load the functions, ' +
+            error.message;
+        }
+      });
+    }
+
+    function search() {
+      var missingRows = data.modules.some(function (m) { return !m.functions; });
       var functions = 0;
       var files = 0;
       groups.forEach(function (g) { g.node.open = g.open; });
       blocks.forEach(function (b) {
-        var hits = b.file.functions.filter(isHit).length;
+        var hits = (b.file.functions || []).filter(isHit).length;
         var show = wanted === '' || hits > 0 || b.file.name.toLowerCase().indexOf(wanted) >= 0;
         b.node.hidden = !show;
         if (wanted !== '' && show) { files += 1; functions += hits; b.group.open = true; }
       });
       document.getElementById('found').textContent = wanted === '' ? '' :
+        missingRows ? plural(files, 'file') + ' found by name. Loading the functions to search them.' :
         plural(files, 'file') + ' with ' + plural(functions, 'function') + ' found. Open a file to see them marked.';
+      return wanted !== '' && missingRows;
+    }
+
+    find.addEventListener('input', function () {
+      wanted = find.value.trim().toLowerCase();
+      if (search()) { loadAll(); }
     });
 
     var dialog = document.getElementById('file');
@@ -310,7 +457,7 @@
 
     var asked = /^#file=(.+)$/.exec(window.location.hash);
     var name = asked && decodeURIComponent(asked[1]);
-    data.modules.filter(function (m) { return name && m.name === name; }).slice(0, 1).forEach(openFile);
+    data.modules.filter(function (m) { return name && m.name === name; }).slice(0, 1).forEach(function (m) { openFile(data, m); });
   }
 
   // The source files to work on next, from the work queue or by the least code left.
@@ -339,7 +486,7 @@
       var item = el('li');
       var button = el('button', file.name, 'link');
       button.type = 'button';
-      button.addEventListener('click', function () { openFile(file); });
+      button.addEventListener('click', function () { openFile(data, file); });
       item.appendChild(button);
       item.appendChild(el('span', plural(file.count - file.matched, 'function') + ' left, ' +
         number(file.bytes - file.matched_bytes) + ' bytes', 'note'));
@@ -485,6 +632,7 @@
   // Draws every section of the page from a report.
   function render(data) {
     renderSummary(data);
+    renderStates(data);
     renderPrograms(data);
     renderParts(data);
     renderHelp(data);
@@ -497,7 +645,7 @@
     renderMeta(data);
   }
 
-  var api = {headline: headline, programRows: programRows, segmentRows: segmentRows, render: render, SECTIONS: SECTIONS};
+  var api = {headline: headline, stateRows: stateRows, stateText: stateText, programRows: programRows, segmentRows: segmentRows, render: render, SECTIONS: SECTIONS};
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; } // a test, not a browser
 
   fetch('progress.json')
