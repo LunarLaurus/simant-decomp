@@ -39,7 +39,7 @@ global resolved against the original and no byte masked. Count a function only o
   first import left much of that in, though this file said otherwise: 305 empty `entry()` functions, stub
   bodies in 312 objects, padding arrays in 156 sources and addresses as numbers in 152. It is all out now: each
   source defines one function, the 152 addresses are named globals (`g_0040dabc`), and the list is written by
-  `tools/function_list.py` from the header lines. The gate gives `431 SAME ... 941 resolved references, 0
+  `reddington tools function-list` from the header lines. The gate gives `431 SAME ... 941 resolved references, 0
   masked`, where the earlier sources gave 637 resolved: the numbers had been compared as bytes.
 - 272 sources still define `_fltused`, which the compiler wants when a file uses floating point; it does not
   change any function's bytes.

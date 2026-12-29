@@ -24,7 +24,7 @@ and C7-R, a native recompilation of that compiler.
 | path | what |
 |---|---|
 | `src/sa_<address>.cpp` | one function each; its first line gives address, `MATCH`, switches and size |
-| `.reddington/functions.toml` | the list the gate judges, written by `tools/function_list.py` from the header lines |
+| `.reddington/functions.toml` | the list the gate judges, written by `reddington tools function-list --write` from the header lines |
 | `.reddington/open.toml` | the launcher's program functions not matched yet, largest gap first; written by `reddington-x86gate open --table tables/functions.csv --matched .reddington/functions.toml --src src --out .reddington/open.toml` (Reddington v0.53.0), so a Reddington worker can take them |
 | `ghidra_functions.txt` | every function start Ghidra finds in `SIMANT.EXE`; progress is counted against it |
 | `ghidra_functions_simantw.txt` | the same for `SIMANTW.EXE`, as `segment:offset` the way Ghidra numbers them |
@@ -34,7 +34,7 @@ and C7-R, a native recompilation of that compiler.
 | `src/simantw/` | the matched C of `SIMANTW.EXE`, one function per file, named as `SIMANTW.SYM` names it |
 | `.reddington/functions_simantw.toml` | segment:offset, size and switches of each matched `SIMANTW.EXE` function |
 | `orig/` | put `SIMANT.EXE`, `SIMANTW.EXE` and `SIMANTW.SYM` here; they are never committed |
-| `site/`, `tools/progress.py` | the progress page |
+| `site/` | the progress page, its figures made by `reddington tools progress` |
 
 ## Checking a function
 
@@ -57,5 +57,5 @@ Work is handed in as Reddington's [working on a project][guide] describes.
 ## Progress
 
 ```sh
-python3 -I tools/progress.py --status STATUS.md --output site/progress.json
+reddington tools progress --status STATUS.md --output site/progress.json
 ```
